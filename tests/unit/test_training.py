@@ -147,5 +147,6 @@ def test_pilot_trainer_execution(tmp_path):
     history = trainer.train()
 
     assert len(history) >= 2
-    assert (tmp_path / "training_metrics.jsonl").exists()
+    assert (tmp_path / "train_logs.jsonl").exists()
+    assert (tmp_path / "train_metrics.csv").exists()
     assert (tmp_path / "checkpoint_step_5.pt").exists()

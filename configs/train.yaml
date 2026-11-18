@@ -1,11 +1,22 @@
 # Pretraining and SFT Training Configuration
+# Rule 2: Deterministic training dynamics with fixed seed and cryptographic checkpoints.
+# Rule 5: Metric logging provenance tracking.
+
+metadata:
+  dataset_version: "v1.2-ingested"
+  tokenizer_version: "bpe_16k"
+  shards_manifest: "data/manifests/token_shards_manifest.json"
+
 training:
   seed: 42
   deterministic: true
+  device: "cpu" # Default fallback, overridable to 'cuda' when available
+  torch_compile: false # Optional torch.compile flag
 
   pretrain:
     epochs: 5
     batch_size: 32
+    seq_len: 512
     gradient_accumulation_steps: 4
     learning_rate: 6.0e-4
     min_learning_rate: 6.0e-5
@@ -13,10 +24,37 @@ training:
     lr_schedule: "cosine"
     weight_decay: 0.1
     grad_clip: 1.0
-    mixed_precision: "fp16"
+    mixed_precision: "fp32" # "fp32", "fp16", or "bf16" (fp16/bf16 only on CUDA after fp32 test passes)
     log_interval_steps: 50
     eval_interval_steps: 500
     save_checkpoint_steps: 1000
+
+    early_stopping:
+      enabled: true
+      patience: 5
+      min_delta: 0.005
+
+    lr_reduce_on_plateau:
+      enabled: true
+      factor: 0.5
+      patience: 2
+
+    probe_prompts:
+      - "Supervised learning algorithms optimize"
+      - "The gradient of cross-entropy loss with respect to"
+      - "Regularization techniques such as weight decay"
+
+  smoke_test:
+    max_steps: 200
+    warmup_steps: 20
+    batch_size: 4
+    seq_len: 64
+    gradient_accumulation_steps: 1
+    learning_rate: 1.0e-3
+    min_learning_rate: 1.0e-4
+    eval_interval_steps: 50
+    save_checkpoint_steps: 100
+    max_samples: 200
 
   sft:
     epochs: 3
@@ -33,3 +71,9 @@ training:
     save_top_k: 3
     monitor_metric: "val_loss"
     mode: "min"
+    registry_file: "artifacts/checkpoints/checkpoint_registry.json"
+
+  logging:
+    jsonl_path: "artifacts/checkpoints/train_logs.jsonl"
+    csv_path: "reports/tables/pretrain_metrics.csv"
+    tensorboard_dir: "artifacts/checkpoints/tensorboard"

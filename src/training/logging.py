@@ -51,8 +51,10 @@ class TrainingRunLogger:
             from torch.utils.tensorboard import SummaryWriter
             self.tb_dir.mkdir(parents=True, exist_ok=True)
             self.tb_writer = SummaryWriter(log_dir=str(self.tb_dir))
-        except Exception:
+        except Exception as e:
             self.tb_writer = None
+            # Honest logging notice per Rule 5
+            print(f"  • [Logger Notice] TensorBoard is not installed ({e.__class__.__name__}). Proceeding with primary JSONL and CSV logging.")
 
         self.csv_initialized = self.csv_path.exists() and self.csv_path.stat().st_size > 0
         self.csv_headers = [

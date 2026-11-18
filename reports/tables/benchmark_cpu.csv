@@ -1,0 +1,2 @@
+device,precision,parameters,batch_size,seq_len,tokens_per_step,measured_steps,mean_step_time_ms,tokens_per_sec,peak_memory_mb,measurement_status
+cpu,fp32,41951744,4,512,2048,25,4515.76,453.52,1108.46,MEASURED_EMPIRICAL

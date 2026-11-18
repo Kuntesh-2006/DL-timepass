@@ -1,4 +1,4 @@
-﻿# Phase 5 Smoke Test & Checkpoint Resumption Verification (PowerShell)
+# Phase 5 Smoke Test & Checkpoint Resumption Verification (PowerShell)
 # Strict Rule 5 Compliance: Every reported metric is SMOKE / PILOT only.
 
 $ErrorActionPreference = "Stop"

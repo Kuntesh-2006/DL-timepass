@@ -11,6 +11,7 @@ Mandatory Test Suite:
 8. Manual attention vs fused attention numerical agreement.
 """
 
+import math
 from pathlib import Path
 import pytest
 import torch
@@ -254,3 +255,89 @@ def test_standard_band_model_from_yaml(tmp_path):
     assert ev_path.exists()
     assert ev["initialization_seed"] == 42
     assert "first_checkpoint_sha256" in ev
+
+
+def test_standard_config_init_loss_and_single_batch_overfit():
+    """Test standard config (vocab 16384, 8 layers, 512 hidden):
+    1. Loss at initialization on random batch is within 0.5 of ln(vocab).
+    2. A single fixed batch can be overfit (loss drops below 0.5 in bounded steps).
+    """
+    torch.manual_seed(42)
+    cfg = ModelConfig(
+        vocab_size=16384,
+        max_seq_len=512,
+        d_model=512,
+        n_layers=8,
+        n_heads=8,
+        d_ff=2048,
+        dropout=0.0,
+        positional_encoding="rope",
+        activation="swiglu",
+        norm_type="rmsnorm",
+        tie_embeddings=True,
+        seed=42,
+    )
+    model = DecoderOnlyTransformer(cfg)
+
+    # Fixed single batch
+    inputs = torch.randint(0, cfg.vocab_size, (1, 8))
+    targets = torch.randint(0, cfg.vocab_size, (1, 8))
+
+    # 1. Check loss at initialization is within 0.5 of ln(vocab)
+    model.eval()
+    with torch.no_grad():
+        _, init_loss = model(inputs, targets=targets)
+
+    expected_ln_vocab = math.log(cfg.vocab_size)  # ln(16384) ~ 9.704
+    loss_diff = abs(init_loss.item() - expected_ln_vocab)
+    assert loss_diff <= 0.5, (
+        f"Init loss {init_loss.item():.4f} deviates from ln(vocab) {expected_ln_vocab:.4f} by {loss_diff:.4f} (> 0.5)"
+    )
+
+    # 2. Overfit single batch in bounded number of steps
+    model.train()
+    optimizer = torch.optim.AdamW(model.parameters(), lr=0.01)
+    overfit_achieved = False
+    final_step = 0
+    final_loss = init_loss.item()
+
+    max_steps = 35
+    for step in range(max_steps):
+        optimizer.zero_grad()
+        _, loss = model(inputs, targets=targets)
+        loss.backward()
+        optimizer.step()
+        final_loss = loss.item()
+        if final_loss < 0.5:
+            overfit_achieved = True
+            final_step = step + 1
+            break
+
+    assert overfit_achieved, (
+        f"Failed to drop loss below 0.5 within {max_steps} steps. Final loss was {final_loss:.4f}."
+    )
+
+
+def test_dropout_active_in_train_and_inactive_in_eval():
+    """Confirm dropout is configured, active in train mode, and disabled in eval mode."""
+    torch.manual_seed(42)
+    cfg = create_test_config(dropout=0.5)
+    model = DecoderOnlyTransformer(cfg)
+
+    x = torch.randint(0, cfg.vocab_size, (2, 16))
+
+    # 1. In eval mode: dropout is disabled -> identical outputs across forward passes
+    model.eval()
+    with torch.no_grad():
+        out_eval_1, _ = model(x)
+        out_eval_2, _ = model(x)
+
+    assert torch.equal(out_eval_1, out_eval_2), "Eval mode produced stochastic outputs; dropout was not disabled!"
+
+    # 2. In train mode: dropout is active -> outputs differ across forward passes
+    model.train()
+    out_train_1, _ = model(x)
+    out_train_2, _ = model(x)
+
+    assert not torch.allclose(out_train_1, out_train_2), "Train mode produced identical outputs; dropout was inactive!"
+

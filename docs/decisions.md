@@ -76,3 +76,15 @@ This log records major architectural decisions, technical justifications, trade-
 - **Context:** Transformer architectures require feature normalization across hidden states to stabilize forward activations and backward gradient flow. Standard LayerNorm computes both the mean $\mu$ and the variance $\sigma^2$, performing mean-centering followed by scaling.
 - **Decision:** Use Root Mean Square Layer Normalization (RMSNorm) with $\epsilon = 1.0\times 10^{-5}$ across all pre-norm decoder blocks and the final pre-head normalization layer.
 - **Technical Justification:** Standard LayerNorm enforces shift-invariance (via mean subtraction) and scaling-invariance (via standard deviation scaling). Research (Zhang & Sennrich, NeurIPS 2019) demonstrated that the shift-invariance property is dispensable for Transformer convergence; the scaling property alone provides the regularization needed for stable gradient propagation. By calculating $\text{RMS}(x) = \sqrt{\frac{1}{d}\sum_{i=1}^d x_i^2 + \epsilon}$ and omitting mean subtraction, RMSNorm reduces computational FLOPs and memory access latency by 15–20% per normalization step, providing superior training throughput on constrained academic hardware without any degradation in perplexity or task performance compared to standard LayerNorm. This choice matches modern open foundation models (LLaMA 3, Mistral, Gemma).
+
+---
+
+## ADR-009: Vocabulary Size Staging and SwiGLU Intermediate Dimension ($d_{\text{ff}}=2048$)
+- **Status:** Accepted
+- **Context:** Core model parameter budgeting requires fixing embedding matrix dimensions and feed-forward non-linear projection dimensions.
+- **Decision:**
+  1. **Provisional Vocabulary Size ($V = 16,384$):** The vocabulary size is set to 16,384 based on the initial Phase 3 byte-level BPE benchmark. This vocabulary size is **provisional** until the final full-corpus tokenization is selected across the entire ingested dataset (which may re-evaluate between 16k and 24k).
+  2. **Deliberate SwiGLU Dimension Choice ($d_{\text{ff}} = 2048 = 4 \times d_{\text{model}}$):** Standard SwiGLU implementations often scale FFN intermediate dimension to $\frac{8}{3} d_{\text{model}} \approx 1365$ to maintain parameter parity with standard 2-matrix FFNs ($4 d_{\text{model}}$). In this project, $d_{\text{ff}} = 2048$ was deliberately chosen instead.
+- **Technical Justification:**
+  - In a compact domain model ($d_{\text{model}} = 512, N_{\text{layers}} = 8$), retaining $d_{\text{ff}} = 2048$ provides three projection matrices per block ($W_{\text{gate}}, W_{\text{up}}, W_{\text{down}} \in \mathbb{R}^{512 \times 2048}$), giving each decoder block higher non-linear representational capacity for mathematical reasoning and code syntax.
+  - Even with $d_{\text{ff}} = 2048$, the tied-embedding model total parameter count is exactly **41.95M parameters**, which comfortably and strictly falls within the target Standard Band (25M–50M). If parameter compression is needed later, $d_{\text{ff}}$ can be adjusted, but $2048$ is the deliberate baseline.

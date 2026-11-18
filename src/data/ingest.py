@@ -237,13 +237,17 @@ def ingest_source(
 def verify_source_register(
     register_csv: Path = DEFAULT_REGISTER_CSV,
     raw_dir: Path = DEFAULT_RAW_DIR,
+    eval_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Verify that every raw file matches its cryptographic hash recorded in the register."""
+    """Verify that every raw and eval file matches its cryptographic hash recorded in the register."""
     register_csv = Path(register_csv)
     raw_dir = Path(raw_dir)
+    if eval_dir is None:
+        eval_dir = raw_dir.parent / "eval"
+    eval_dir = Path(eval_dir)
 
     if not register_csv.exists():
-        return {"total": 0, "verified": 0, "mismatched": [], "missing": []}
+        return {"total": 0, "verified": 0, "mismatches": [], "missing": [], "status": "FAILED"}
 
     verified = 0
     mismatched = []
@@ -257,8 +261,15 @@ def verify_source_register(
             stored_hash = row.get("file_hash", "")
             status = row.get("status", "")
 
-            # Look for matching file in raw_dir
-            matching_files = list(raw_dir.glob(f"{source_id}_*"))
+            # Blocked sources are held and not expected to have ingested files
+            if status == "blocked":
+                continue
+
+            # Look for matching file in raw_dir first, then eval_dir
+            matching_files = list(raw_dir.glob(f"{source_id}*"))
+            if not matching_files and eval_dir.exists():
+                matching_files = list(eval_dir.glob(f"**/{source_id}*"))
+
             if not matching_files:
                 if status == "ingested":
                     missing.append(source_id)
@@ -281,7 +292,7 @@ def verify_source_register(
         "verified": verified,
         "mismatches": mismatched,
         "missing": missing,
-        "status": "OK" if not mismatched and not missing else "FAILED",
+        "status": "OK" if not mismatched and not missing and total > 0 else "FAILED",
     }
 
 

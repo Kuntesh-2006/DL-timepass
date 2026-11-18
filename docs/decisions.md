@@ -50,3 +50,21 @@ This log records major architectural decisions, technical justifications, trade-
 - **Context:** Data contamination between training corpora and evaluation benchmarks invalidates claims of domain capability.
 - **Decision:** All source materials are partitioned at the document level before chunking or tokenizing. Evaluation benchmarks (`data/eval/`) remain unseen during pretraining, tokenizer training, and SFT.
 - **Consequences:** Zero test leakage. Validates generalization on unseen ML exam questions.
+
+---
+
+## ADR-006: Wikipedia and WikiText-103 Overlap Management
+- **Status:** Accepted
+- **Context:** WikiText-103 is derived from English Wikipedia Good and Featured articles. Ingesting explicit Wikipedia Machine Learning Category articles (`SRC-DOM-002`) introduces potential lexical, conceptual, and n-gram overlap with the general background anchor (`SRC-GEN-001`).
+- **Decision:** Prioritize the domain corpus during data deduplication. In Phase 2 (`src/data/deduplicate.py`), exact paragraph hashing and MinHash Jaccard similarity ($s \ge 0.85$) deduplication will execute across document boundaries before tokenization. Any overlapping passages identified between domain ML articles and general WikiText will be retained within the domain stream and suppressed from the general background stream.
+- **Consequences:** Prevents duplicate token inflation during pretraining, avoids skewed loss dynamics on duplicated text, and guarantees that domain-specific terminology retains its dedicated domain attribution.
+
+---
+
+## ADR-007: Pretraining Tokens-per-Parameter Ratio Justification
+- **Status:** Accepted
+- **Context:** The standard student architecture is configured at 42.2M non-embedding parameters (hidden dimension 512, 8 layers, 8 heads, vocab 16,384). The clean pretraining token budget is planned at 30.0M unique tokens.
+- **Decision:** Adopt a multi-epoch training regimen (4–5 epochs), consuming 120M–150M total tokens during pretraining.
+  - **Single-Epoch Ratio:** $30\text{M} / 42.2\text{M} \approx 0.71$ tokens/parameter.
+  - **Effective Multi-Epoch Ratio:** $120\text{M} / 42.2\text{M} \approx 2.84$ to $3.55$ tokens/parameter.
+- **Technical Justification:** While Chinchilla scaling laws recommend $\sim 20$ tokens per parameter for compute-optimal training of massive LLMs, training compact domain models (25–50M parameters) under academic workstation constraints prioritizes high data quality, sample efficiency, and repeated exposure to mathematical derivations over multi-billion token crawling. Empirical research (Cosmopedia, SmolLM, TinyLlama) demonstrates that 4–5 epochs over high-density textbook and tutorial data yield robust representations without catastrophic overfitting when coupled with weight decay (0.1) and dropout/embedding regularization.

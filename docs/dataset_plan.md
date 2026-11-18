@@ -14,15 +14,15 @@ This document defines the token budget, stream composition, data filtering crite
 
 ---
 
-## 2. Stream Composition Targets
+## 2. Stream Composition Targets (30M-Token Baseline)
 
 In accordance with Phase 1 governance requirements, pretraining tokens are partitioned into three dedicated streams:
 
-| Stream Category | Target Proportion | Token Budget Range (30M – 80M total) | Primary Source Repositories | Function in Model Learning |
+| Stream Category | Target Proportion | 30M Token Budget Allocation | Primary Approved Sources | Function in Model Learning |
 | :--- | :---: | :---: | :--- | :--- |
-| **Domain ML Core** | **$\ge 50\%$** | **20M – 45M tokens** | Open ML textbooks (e.g., Bishop PRML, Goodfellow DL, Hastie ESL open summaries), university course notes, official docs (Scikit-Learn, PyTorch, NumPy) | Instills domain terminology, conceptual definitions, loss gradients, and algorithmic logic. |
-| **General Anchor** | **$\ge 30\%$** | **12M – 24M tokens** | WikiText-103 raw partition, capped FineWeb-Edu educational sample | Anchors baseline English syntax, grammatical coherence, and general STEM exposition. |
-| **Code & Math Formulations** | **$\le 20\%$** | **4M – 16M tokens** | Open-source Python ML implementations (clean pedagogical code), verified LaTeX mathematical derivations | Trains structured syntax, tensor shape operations, and mathematical problem-solving steps. |
+| **Domain ML Core** | **$\ge 50\%$** | **15.5M tokens (51.7%)** | Wikipedia ML Category articles (5.5M), Scikit-Learn User Guide (3.0M), arXiv cs.LG/stat.ML abstracts (4.0M), Open ML documentation (3.0M) | Instills domain terminology, conceptual definitions, loss gradients, and algorithmic logic. |
+| **General Anchor** | **$\ge 30\%$** | **10.0M tokens (33.3%)** | Hugging Face `wikitext-103-raw-v1` article-level subsample (strictly 10M tokens) | Anchors baseline English syntax, grammatical coherence, and general STEM exposition. |
+| **Code & Formula** | **$\le 20\%$** | **4.5M tokens (15.0%)** | PyTorch and NumPy official documentation, API reference & tutorials (4.5M tokens) | Trains structured syntax, tensor shape operations, and mathematical problem-solving steps. |
 
 ---
 

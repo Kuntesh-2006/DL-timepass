@@ -53,7 +53,7 @@ For dense vector retrieval within the educational RAG system, a declared compact
 ## 3. Hardware Environment & Compute Budget
 
 - **Target Compute Specification:**
-  - **Hardware Allocation:** `[GPU model / Colab / Kaggle / cloud, VRAM, hours available - fill in]`
+  - **Hardware Allocation:** [my hardware]
   - **Batch Size & Precision:** Configurable based on final hardware allocation (default: FP16, batch size 32, gradient accumulation 4)
   - **Parameter Band:** Strictly standard band 25–50M parameters (~42.2M parameters)
 

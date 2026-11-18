@@ -41,20 +41,31 @@ def audit_corpus_composition(
         "domain": {"sources": 0, "bytes": 0, "estimated_tokens": 0},
         "code_formula": {"sources": 0, "bytes": 0, "estimated_tokens": 0},
         "evaluation_isolated": {"sources": 0, "bytes": 0, "estimated_tokens": 0},
+        "blocked": {"sources": 0, "bytes": 0, "estimated_tokens": 0},
     }
 
     if register_csv.exists():
         with open(register_csv, "r", encoding="utf-8") as f:
             reader = csv.DictReader(f)
             for row in reader:
+                status = row.get("status", "").lower()
                 topic = row.get("domain_topic", "")
                 notes = row.get("notes", "")
                 allowed_use = row.get("allowed_use", "")
+
+                if status == "blocked":
+                    category_counts["blocked"]["sources"] += 1
+                    continue
+
                 category = categorize_topic(topic, notes, allowed_use)
 
                 raw_size = int(row.get("raw_size", 0) or 0)
-                # Approximation: ~4.2 bytes per token for educational English text
-                est_tokens = max(int(raw_size / 4.2), 0)
+                # If WikiText-103 is planned for 15M token subsampling, use planned subsample size:
+                if "SRC-GEN-001" in row.get("source_id", "") and "subsample ~15M" in notes:
+                    est_tokens = 15_000_000
+                else:
+                    # Approximation: ~4.2 bytes per token for educational English text
+                    est_tokens = max(int(raw_size / 4.2), 0)
 
                 if category in category_counts:
                     category_counts[category]["sources"] += 1
@@ -135,8 +146,10 @@ def format_composition_report(audit_result: Dict[str, Any]) -> str:
         lines.append(f"| **{cat.capitalize()}** | {target_str} | {tokens:,} | {curr_pct:.1f}% | {status_emoji} | {desc} |")
 
     isolated_eval_sources = audit_result["categories"]["evaluation_isolated"]["sources"]
+    blocked_sources = audit_result["categories"].get("blocked", {}).get("sources", 0)
     lines.extend([
         "",
         f"- **Isolated Evaluation Benchmark Sources:** `{isolated_eval_sources}` (Sealed from training corpus)",
+        f"- **Blocked Sources (Pending Permission / Commercial Copyright):** `{blocked_sources}` (Excluded from pretraining)",
     ])
     return "\n".join(lines)

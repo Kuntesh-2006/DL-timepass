@@ -50,10 +50,8 @@ $$\text{Total Training FLOPs} \approx 6 \times (42.2 \times 10^6) \times (50 \ti
 For a 5-epoch training run over the 50M token corpus ($\approx 250\text{M}$ tokens processed):
 $$\text{Total 5-Epoch FLOPs} \approx 6.33 \times 10^{16} \text{ FLOPs}$$
 
-### Estimated Training Wall-Clock Time Across Hardware Profiles
-
 ### Compute Profile & Hardware Configuration
-- **Hardware Profile:** `[GPU model / Colab / Kaggle / cloud, VRAM, hours available - fill in]`
+- **Hardware Profile:** [my hardware]
 - **Pretraining Epoch Timing:** Actual wall-clock training durations will be benchmarked on the designated hardware environment upon confirmation of available GPU resources and VRAM.
 
 ### Memory & VRAM Footprint Budget (Unmeasured Analytical Estimates)

@@ -1,0 +1,23 @@
+# Student Transformer Architecture: Standard Band (25-50M parameters)
+# Pure PyTorch implementation (torch.nn.Module) - ZERO pretrained weights loaded.
+model:
+  name: "compact-domain-llm-35m"
+  architecture: "decoder_only"
+  vocab_size: 16384
+  max_seq_len: 512
+  d_model: 512
+  n_layers: 8
+  n_heads: 8
+  d_k: 64
+  d_v: 64
+  d_ff: 2048
+  dropout: 0.1
+  activation: "swiglu"
+  norm_type: "rmsnorm"
+  norm_eps: 1.0e-5
+  rope_base: 10000.0
+
+  initialization:
+    fixed_seed: 42
+    weight_init_std: 0.02
+    record_first_checkpoint_hash: true

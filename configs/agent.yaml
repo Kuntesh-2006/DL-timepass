@@ -1,0 +1,30 @@
+# ReAct Agent and Sandboxed Tool Layer Configuration
+agent:
+  max_reasoning_steps: 5
+  tool_timeout_seconds: 5.0
+  enforce_json_schema: true
+  stop_on_syntax_error: false
+  fallback_to_direct_answer: true
+
+  allowlisted_tools:
+    - name: "retrieval_tool"
+      description: "Dense vector retrieval over verified ML textbook corpus"
+      enabled: true
+      top_k: 3
+    - name: "calculator_tool"
+      description: "Deterministic AST-based math calculator (no eval/exec)"
+      enabled: true
+      max_expression_length: 200
+    - name: "csv_tool"
+      description: "Read-only inspection of tabular ML dataset metadata"
+      enabled: true
+      max_rows_return: 10
+    - name: "sql_tool"
+      description: "Read-only SQLite query tool (SELECT queries only, regex locked)"
+      enabled: true
+      timeout_seconds: 3.0
+
+  safety_guards:
+    redact_pii: true
+    block_raw_code_execution: true
+    detect_prompt_injection: true

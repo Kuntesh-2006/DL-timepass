@@ -1,0 +1,23 @@
+# Tokenizer configuration: trained exclusively on the domain train split
+tokenizer:
+  algorithm: "BPE"
+  vocab_size: 16384
+  min_frequency: 2
+  save_dir: "artifacts/tokenizer"
+  output_prefix: "bpe_ml_vocab_16k"
+
+  special_tokens:
+    pad_token: "<|pad|>"
+    unk_token: "<|unk|>"
+    bos_token: "<|bos|>"
+    eos_token: "<|eos|>"
+    user_token: "<|user|>"
+    assistant_token: "<|assistant|>"
+    system_token: "<|system|>"
+    thought_token: "<|thought|>"
+    action_token: "<|action|>"
+    observation_token: "<|observation|>"
+
+  evaluation:
+    eval_text_sample_size: 1000
+    target_fertility_range: [1.2, 1.8]

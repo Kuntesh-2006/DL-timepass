@@ -1,0 +1,52 @@
+# Architectural Decision Records (ADR)
+
+This log records major architectural decisions, technical justifications, trade-offs, and scheduled architectural migrations.
+
+---
+
+## ADR-001: Decoder-Only Architecture in Plain PyTorch
+- **Status:** Accepted
+- **Context:** Project requires a custom 25–50M parameter student model for undergraduate ML tutoring. HuggingFace `AutoModel` pretrained weights are prohibited.
+- **Decision:** Implement a standard decoder-only Transformer from scratch using PyTorch `torch.nn.Module`. Use Pre-LayerNorm (or RMSNorm) for gradient stability, Rotary Position Embeddings (RoPE) for context flexibility, and SwiGLU activations.
+- **Consequences:** Provides full control over forward pass, memory footprint, KV-cache management, and weight initialization reproducibility. Requires manual implementation of causal masking and generation loops.
+
+---
+
+## ADR-002: Custom Domain BPE Tokenizer with Document-Level Splitting
+- **Status:** Accepted
+- **Context:** General-purpose LLM tokenizers have large vocabularies (32k–128k) with substantial embedding parameter overhead. Furthermore, training a tokenizer on combined train/val/test data leaks vocabulary statistics.
+- **Decision:** Train a custom Byte-Pair Encoding (BPE) tokenizer using HuggingFace `tokenizers` library with a vocabulary size of 16,384 tokens exclusively on the training split of our domain corpus. Document-level splitting is performed prior to tokenizer training.
+- **Consequences:** Reduces embedding layer parameters to $16,384 \times 512 \approx 8.38\text{M}$ parameters (within the 25–50M budget). Preserves domain fertility for math and ML terminology (e.g., `eigenvalues`, `backpropagation`, `regularization`).
+
+---
+
+## ADR-003: Fixed Seed Initialization and Checkpoint SHA-256 Manifest
+- **Status:** Accepted
+- **Context:** Rule 2 requires proving that student weights are initialized randomly and never loaded from pretrained checkpoints.
+- **Decision:** Fix all random seeds (`torch.manual_seed(42)`, `np.random.seed(42)`, `random.seed(42)`). Save the initial untrained checkpoint (`checkpoint_step_0.pt`) and record its SHA-256 hash along with the full YAML configuration into `artifacts/checkpoints/init_manifest.json`.
+- **Consequences:** Eliminates accusations of pretrained weight contamination; enables 100% deterministic reproducibility across runs.
+
+---
+
+## ADR-004: Agent Sandbox and Disallowance of Raw Code Execution
+- **Status:** Accepted (Phase 0 Baseline)
+- **Context:** Educational assistants often attempt to solve numerical tasks by running generated Python scripts. Unconstrained execution invites security vulnerabilities (RCE, filesystem attacks).
+- **Decision:** Prohibit raw code, shell, or raw SQL execution. Support four allowlisted, schema-validated tools:
+  1. `retrieval_tool`: Vector similarity search with top-k cutoff.
+  2. `calculator_tool`: Strict AST-parsed arithmetic evaluator (`ast.parse`) with math module whitelisting (no `eval()` or `exec()`).
+  3. `csv_tool`: Read-only pandas metadata summary (`shape`, `columns`, `head`).
+  4. `sql_tool`: Read-only SQLite query tool enforcing `SELECT` statements via regex guardrails.
+- **Consequences:** Guarantees agent safety in shared student laboratory environments while delivering computational precision.
+
+> [!WARNING]
+> **TODO (Scheduled for Phase 9 & Phase 10 Refactoring):**
+> - **Zero-AST Metric Calculation (`calculate_metric`):** In Phase 9, replace the AST-based `calculator_tool` with a specialized, strict numeric JSON schema tool `calculate_metric(metric_name: Literal[...], params: Dict[str, float])` that completely eliminates string expression parsing and AST traversal.
+> - **Structured JSON Action Protocol:** In Phase 10, transition the agent layer from free-text ReAct heuristic parsing to a strictly validated structured JSON action protocol with machine-enforced Pydantic grammar schemas and constrained decoding.
+
+---
+
+## ADR-005: Strict Evaluation Protocol and Anti-Leakage Discipline
+- **Status:** Accepted
+- **Context:** Data contamination between training corpora and evaluation benchmarks invalidates claims of domain capability.
+- **Decision:** All source materials are partitioned at the document level before chunking or tokenizing. Evaluation benchmarks (`data/eval/`) remain unseen during pretraining, tokenizer training, and SFT.
+- **Consequences:** Zero test leakage. Validates generalization on unseen ML exam questions.

@@ -1,0 +1,21 @@
+{
+  "initialization_seed": 42,
+  "architecture": "pure_pytorch_decoder_only",
+  "parameters": {
+    "total_parameters": 42213888,
+    "trainable_parameters": 42213888
+  },
+  "config": {
+    "vocab_size": 16384,
+    "max_seq_len": 512,
+    "d_model": 512,
+    "n_layers": 8,
+    "n_heads": 8,
+    "d_ff": 2048,
+    "dropout": 0.1,
+    "tie_embeddings": true,
+    "seed": 42
+  },
+  "init_checkpoint_sha256": "3f717b8d1f4c36d95e37a30c2ce0330d5cb89f5d028860d7db4d60a0e98224f5",
+  "status": "randomly_initialized_from_scratch"
+}

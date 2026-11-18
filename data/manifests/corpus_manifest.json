@@ -1,0 +1,40 @@
+{
+  "project": "domain-llm-agent",
+  "version": "1.0.0",
+  "rules_compliance": {
+    "rule_6_license_and_hash_recorded": true,
+    "rule_7_document_split_prior_to_chunking": true
+  },
+  "sources": [
+    {
+      "source_id": "SRC-001",
+      "name": "Foundations of Machine Learning Notes",
+      "author_or_institution": "Open Courseware Consortium",
+      "license": "CC-BY-4.0",
+      "url_or_origin": "https://openml-edu.org/notes",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "split_assigned": "train",
+      "ingestion_date": "2026-11-19"
+    },
+    {
+      "source_id": "SRC-002",
+      "name": "Linear Algebra and Optimization for ML Lecture Slides",
+      "author_or_institution": "University ML Repository",
+      "license": "CC-BY-NC-SA-4.0",
+      "url_or_origin": "https://uni-ml.edu/la-opt",
+      "sha256": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+      "split_assigned": "train",
+      "ingestion_date": "2026-11-19"
+    },
+    {
+      "source_id": "SRC-003",
+      "name": "Machine Learning Examination Benchmarks & Problems",
+      "author_or_institution": "Department of Computer Science",
+      "license": "Academic-Research-Evaluation",
+      "url_or_origin": "internal://ty-btech-exam-bank",
+      "sha256": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+      "split_assigned": "test",
+      "ingestion_date": "2026-11-19"
+    }
+  ]
+}

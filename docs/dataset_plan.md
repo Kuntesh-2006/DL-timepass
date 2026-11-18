@@ -52,19 +52,20 @@ $$\text{Total 5-Epoch FLOPs} \approx 6.33 \times 10^{16} \text{ FLOPs}$$
 
 ### Estimated Training Wall-Clock Time Across Hardware Profiles
 
-| Hardware Profile | Achieved Tensor TFLOPS (FP16 @ ~30% MFU) | Time per 50M Token Epoch | Total Pretraining Time (5 Epochs) | Max VRAM Required |
-| :--- | :---: | :---: | :---: | :---: |
-| **Google Colab / Kaggle (1x NVIDIA T4, 16GB)** | $\approx 20\text{ TFLOPS}$ | $\approx 10.6\text{ minutes}$ | **$\approx 53\text{ minutes}$** | $< 3.5\text{ GB}$ |
-| **Workstation GPU (1x RTX 3060 / 4060, 12GB/8GB)** | $\approx 35\text{ TFLOPS}$ | $\approx 6.0\text{ minutes}$ | **$\approx 30\text{ minutes}$** | $< 3.5\text{ GB}$ |
-| **Cloud GPU (1x NVIDIA A100 40GB)** | $\approx 120\text{ TFLOPS}$ | $\approx 1.8\text{ minutes}$ | **$\approx 9\text{ minutes}$** | $< 4.0\text{ GB}$ |
-| **Multi-Core CPU (Intel/AMD 8-Core AVX2)** | $\approx 0.8\text{ TFLOPS}$ | $\approx 4.4\text{ hours}$ | **$\approx 22\text{ hours}$** | $< 2.0\text{ GB}$ |
+### Compute Profile & Hardware Configuration
+- **Hardware Profile:** `[GPU model / Colab / Kaggle / cloud, VRAM, hours available - fill in]`
+- **Pretraining Epoch Timing:** Actual wall-clock training durations will be benchmarked on the designated hardware environment upon confirmation of available GPU resources and VRAM.
 
-### VRAM & Memory Footprint Budget
-- **Model Parameters (FP16):** $42.2\text{M} \times 2 \text{ bytes} \approx 84.4\text{ MB}$
-- **Optimizer States (AdamW: FP32 weights + 2 momentum states):** $42.2\text{M} \times 16 \text{ bytes} \approx 675.2\text{ MB}$
-- **Gradients (FP16/FP32):** $\approx 84.4\text{ MB} - 168.8\text{ MB}$
-- **Activation Memory (Batch 32, Seq Len 512, 8 Layers):** $\approx 1.8\text{ GB}$
-- **Total Working Peak VRAM:** $\mathbf{\sim 2.7\text{ GB} - 3.5\text{ GB}}$, effortlessly accommodating any free GPU tier (Colab T4 16GB, Kaggle T4 16GB, or local student laptops with 6GB–8GB VRAM).
+### Memory & VRAM Footprint Budget (Unmeasured Analytical Estimates)
+
+> [!NOTE]
+> All figures below represent **unmeasured theoretical estimates** based on standard parameter precision calculations ($d_{\text{model}}=512, L=8, V=16,384, \text{seq\_len}=512, \text{batch\_size}=32$). Empirical VRAM allocation and CUDA peak memory usage must be profiled and measured during pilot training steps.
+
+- **Model Parameters (FP16):** $42.2\text{M} \times 2 \text{ bytes} \approx 84.4\text{ MB}$ (unmeasured estimate)
+- **Optimizer States (AdamW: FP32 master weights + 2 momentum states):** $42.2\text{M} \times 16 \text{ bytes} \approx 675.2\text{ MB}$ (unmeasured estimate)
+- **Gradients (FP16/FP32):** $\approx 84.4\text{ MB} - 168.8\text{ MB}$ (unmeasured estimate)
+- **Activation Memory (Batch 32, Seq Len 512, 8 Layers):** $\approx 1.8\text{ GB}$ (unmeasured estimate)
+- **Estimated Total Working VRAM:** $\mathbf{\sim 2.7\text{ GB} - 3.5\text{ GB}}$ (unmeasured analytical estimate; awaiting hardware measurement on specified device).
 
 ---
 

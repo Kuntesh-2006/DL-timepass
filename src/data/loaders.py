@@ -7,12 +7,13 @@ Enforces:
 - Recursive ingestion of openly licensed local markdown, HTML, and text course notes.
 """
 
+import csv
 import json
 from pathlib import Path
 import re
 from typing import Any, Dict, Generator, List, Optional
 from src.data.clean import clean_text
-from src.data.ingest import compute_file_sha256
+from src.data.ingest import DISALLOWED_LICENSES, compute_file_sha256, validate_license
 
 
 def load_wikitext103_raw(
@@ -206,10 +207,47 @@ def load_ai2_arc(
 
 def load_local_course_notes(
     directory_path: Path,
+    source_id: str,
+    register_csv: Path = Path("data/manifests/source_register.csv"),
     extensions: tuple = (".md", ".txt", ".html"),
 ) -> List[Dict[str, Any]]:
-    """Recursively load openly licensed ML notes, syllabus guides, and markdown materials."""
+    """Recursively load ML notes, syllabus guides, and markdown materials.
+
+    RULE 6 ENFORCEMENT:
+    Removes any hard-coded license fallback. License and allowed_use must be retrieved
+    directly from an existing source register entry in source_register.csv.
+    Fails immediately if the source register entry is missing or invalid.
+    """
     root_dir = Path(directory_path)
+    register_path = Path(register_csv)
+
+    if not register_path.exists():
+        raise ValueError(
+            f"Source register manifest not found at: {register_path}. "
+            f"Cannot load source '{source_id}' without an approved register entry (Rule 6)."
+        )
+
+    # 1. Lookup entry in source register
+    registered_entry: Optional[Dict[str, str]] = None
+    with open(register_path, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if row.get("source_id") == source_id:
+                registered_entry = row
+                break
+
+    if not registered_entry:
+        raise ValueError(
+            f"Source ID '{source_id}' is not registered in '{register_path}'. "
+            "Refusing to load unregistered local materials. Register the source with license first (Rule 6)."
+        )
+
+    # 2. Extract and validate license and allowed_use from register
+    raw_license = registered_entry.get("license")
+    verified_license = validate_license(raw_license)
+    allowed_use = registered_entry.get("allowed_use", "Pretraining Domain ML")
+    domain_topic = registered_entry.get("domain_topic", "Machine Learning Core")
+
     if not root_dir.exists():
         return []
 
@@ -231,14 +269,17 @@ def load_local_course_notes(
 
                 sha256 = compute_file_sha256(file_path)
                 documents.append({
-                    "source_id": f"COURSE_NOTE_{file_path.stem}",
+                    "source_id": f"{source_id}_{file_path.stem}",
+                    "parent_source_id": source_id,
                     "title": file_path.stem.replace("_", " ").title(),
                     "relative_path": str(file_path.relative_to(root_dir)),
                     "text": cleaned,
                     "file_hash": sha256,
                     "file_size": file_path.stat().st_size,
-                    "license": "CC-BY-4.0",
+                    "license": verified_license,
+                    "allowed_use": allowed_use,
                     "category": "domain",
+                    "domain_topic": domain_topic,
                 })
             except Exception as e:
                 print(f"Warning: Failed reading {file_path}: {e}")

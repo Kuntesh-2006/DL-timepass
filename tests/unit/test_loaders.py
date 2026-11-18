@@ -71,15 +71,40 @@ def test_sciq_and_arc_test_split_isolation(tmp_path):
 
 
 def test_load_local_course_notes(tmp_path):
-    """Test loading local educational markdown notes."""
+    """Test loading local educational markdown notes strictly with source register verification."""
+    import pytest
+
     notes_dir = tmp_path / "course_notes"
     notes_dir.mkdir()
     (notes_dir / "lecture_01_gd.md").write_text("# Gradient Descent\nMathematical formulation of SGD and Adam.", encoding="utf-8")
     (notes_dir / "lecture_02_svm.txt").write_text("Support vector machines primal and dual formulation Lagrange.", encoding="utf-8")
 
-    docs = load_local_course_notes(notes_dir)
+    register_csv = tmp_path / "source_register.csv"
+
+    # 1. Test failure when unregistered
+    with pytest.raises(ValueError) as exc:
+        load_local_course_notes(notes_dir, source_id="SRC-UNREGISTERED", register_csv=register_csv)
+    # The register file does not exist yet
+    assert "not found" in str(exc.value) or "Refusing" in str(exc.value)
+
+    # 2. Populate register with explicit custom license and allowed_use
+    register_content = (
+        "source_id,title,publisher_or_author,source_url,access_date,license,allowed_use,domain_topic,language,file_hash,raw_size,status,reviewer,notes\n"
+        "SRC-COURSE-01,ML Notes,Prof. Turing,local://notes,2026-11-19,MIT,Pretraining & Derivations,Deep Learning,en,hash123,500,ingested,Reviewer,custom license\n"
+    )
+    register_csv.write_text(register_content, encoding="utf-8")
+
+    # 3. Test failure when source_id is missing from existing register
+    with pytest.raises(ValueError) as exc2:
+        load_local_course_notes(notes_dir, source_id="SRC-MISSING", register_csv=register_csv)
+    assert "is not registered in" in str(exc2.value)
+
+    # 4. Test success with registered source_id, confirming license came from register (MIT, not hardcoded CC-BY-4.0)
+    docs = load_local_course_notes(notes_dir, source_id="SRC-COURSE-01", register_csv=register_csv)
     assert len(docs) == 2
     titles = {d["title"] for d in docs}
     assert "Lecture 01 Gd" in titles
-    assert docs[0]["license"] == "CC-BY-4.0"
+    # Confirm it got the register license 'MIT', not a hard-coded default
+    assert docs[0]["license"] == "MIT"
+    assert docs[0]["allowed_use"] == "Pretraining & Derivations"
     assert "file_hash" in docs[0]

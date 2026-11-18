@@ -1,0 +1,33 @@
+{
+  "generated_at": "2026-11-18T20:22:38.945102+00:00",
+  "tokenizer_vocab_size": 16384,
+  "dtype": "uint16",
+  "eos_token": "<eos>",
+  "eos_id": 2,
+  "shards": {
+    "train": {
+      "file_name": "train_tokens.bin",
+      "file_path": "C:\\Users\\KUNTESH KOTHAWADE\\Desktop\\DL\\domain-llm-agent\\data\\processed\\shards\\train_tokens.bin",
+      "num_documents": 632,
+      "num_tokens": 2074143,
+      "file_size_bytes": 4148286,
+      "sha256": "5466b0861abbf003d59cd402f25f05ca44821666865cee38cdb6496c6462dd05"
+    },
+    "val": {
+      "file_name": "val_tokens.bin",
+      "file_path": "C:\\Users\\KUNTESH KOTHAWADE\\Desktop\\DL\\domain-llm-agent\\data\\processed\\shards\\val_tokens.bin",
+      "num_documents": 55,
+      "num_tokens": 215809,
+      "file_size_bytes": 431618,
+      "sha256": "80ed9b6a4b44cbb978130ed02de3a95fc56ca9ef8f79f4955d1b5c99cbbf7969"
+    },
+    "test": {
+      "file_name": "test_tokens.bin",
+      "file_path": "C:\\Users\\KUNTESH KOTHAWADE\\Desktop\\DL\\domain-llm-agent\\data\\processed\\shards\\test_tokens.bin",
+      "num_documents": 57,
+      "num_tokens": 190604,
+      "file_size_bytes": 381208,
+      "sha256": "1d8533b1e32e580ffe5a9eb083ac4cb00c5cfaee106d7067362b718cd60ccd47"
+    }
+  }
+}

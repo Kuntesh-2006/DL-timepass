@@ -1,23 +1,45 @@
-# Tokenizer configuration: trained exclusively on the domain train split
-tokenizer:
-  algorithm: "BPE"
-  vocab_size: 16384
-  min_frequency: 2
-  save_dir: "artifacts/tokenizer"
-  output_prefix: "bpe_ml_vocab_16k"
+# Tokenizer Training and Evaluation Configuration (Rule 1 & Rule 7)
+version: "1.0"
+train_manifest: "data/manifests/train_manifest.json"
+train_jsonl: "data/processed/train.jsonl"
+val_jsonl: "data/processed/val.jsonl"
+test_jsonl: "data/processed/test.jsonl"
+domain_terms_file: "configs/domain_terms.txt"
+save_root: "artifacts/tokenizer"
+comparison_table: "reports/tables/tokenizer_comparison.csv"
+selection_report: "reports/tokenizer_report.md"
 
-  special_tokens:
-    pad_token: "<|pad|>"
-    unk_token: "<|unk|>"
-    bos_token: "<|bos|>"
-    eos_token: "<|eos|>"
-    user_token: "<|user|>"
-    assistant_token: "<|assistant|>"
-    system_token: "<|system|>"
-    thought_token: "<|thought|>"
-    action_token: "<|action|>"
-    observation_token: "<|observation|>"
+special_tokens:
+  - "<pad>"           # Index 0
+  - "<bos>"           # Index 1
+  - "<eos>"           # Index 2
+  - "<unk>"           # Index 3
+  - "<|system|>"      # Index 4
+  - "<|user|>"        # Index 5
+  - "<|assistant|>"   # Index 6
+  - "<|tool|>"        # Index 7
+  - "<|observation|>" # Index 8
+  - "<|end_tool|>"    # Index 9
 
-  evaluation:
-    eval_text_sample_size: 1000
-    target_fertility_range: [1.2, 1.8]
+candidates:
+  bpe_16k:
+    algorithm: "BPE"
+    vocab_size: 16384
+    min_frequency: 2
+    pre_tokenizer: "ByteLevel"
+    initial_alphabet: "ByteLevel"
+    description: "Standard Band 16k BPE: Balanced embedding memory (8.38M params) and high domain fertility."
+
+  bpe_32k:
+    algorithm: "BPE"
+    vocab_size: 32768
+    min_frequency: 2
+    pre_tokenizer: "ByteLevel"
+    initial_alphabet: "ByteLevel"
+    description: "Extended Band 32k BPE: Lower fertility but doubles embedding memory footprint (16.78M params)."
+
+shards:
+  output_dir: "data/processed/shards"
+  dtype: "uint16"
+  add_eos_boundary: true
+  manifest_path: "data/manifests/token_shards_manifest.json"

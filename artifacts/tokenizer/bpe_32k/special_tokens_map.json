@@ -1,0 +1,44 @@
+{
+  "pad_token": {
+    "token": "<pad>",
+    "id": 0
+  },
+  "bos_token": {
+    "token": "<bos>",
+    "id": 1
+  },
+  "eos_token": {
+    "token": "<eos>",
+    "id": 2
+  },
+  "unk_token": {
+    "token": "<unk>",
+    "id": 3
+  },
+  "additional_special_tokens": [
+    {
+      "token": "<|system|>",
+      "id": 4
+    },
+    {
+      "token": "<|user|>",
+      "id": 5
+    },
+    {
+      "token": "<|assistant|>",
+      "id": 6
+    },
+    {
+      "token": "<|tool|>",
+      "id": 7
+    },
+    {
+      "token": "<|observation|>",
+      "id": 8
+    },
+    {
+      "token": "<|end_tool|>",
+      "id": 9
+    }
+  ]
+}

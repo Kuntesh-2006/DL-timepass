@@ -1,0 +1,230 @@
+# Canonical Machine Learning & Deep Learning Domain Terms for Fragmentation Evaluation
+accuracy
+activation function
+adam
+adaboost
+adversarial
+algorithmic bias
+anchor
+annealing
+approximation
+architecture
+artificial intelligence
+attention mechanism
+autoencoder
+autograd
+backpropagation
+batch normalization
+batch size
+bayes theorem
+bayesian inference
+beam search
+bernoulli distribution
+bias variance tradeoff
+binary cross entropy
+bivariate
+boosting
+bootstrapping
+broadcasting
+categorical crossentropy
+centroid
+channel
+classification
+cluster analysis
+clustering
+coefficient
+collinearity
+computational graph
+confusion matrix
+contrastive learning
+convergence
+convolutional neural network
+cosine similarity
+covariance
+cross validation
+decision boundary
+decision tree
+decoder
+dimensionality reduction
+discriminator
+distance metric
+dropout
+early stopping
+eigenvalues
+eigenvectors
+embedding
+encoder
+ensemble learning
+epoch
+estimator
+evaluation metric
+expectation maximization
+exploding gradient
+f1 score
+feature engineering
+feature extraction
+feature map
+feature scaling
+feedforward
+fine tuning
+floating point
+forward pass
+gaussian distribution
+gaussian mixture model
+generalization
+generator
+gini impurity
+gradient boosting
+gradient clipping
+gradient descent
+ground truth
+hebbian learning
+hessian matrix
+hidden layer
+hidden state
+hierarchical clustering
+hyperparameter
+hyperplane
+hypothesis testing
+imputation
+inductive bias
+inference
+initialization
+interpolation
+jacobian matrix
+k means
+k nearest neighbors
+kernel function
+kernel trick
+kullback leibler divergence
+l1 regularization
+l2 regularization
+lagrange multiplier
+lasso regression
+latent space
+layer normalization
+learning rate
+learning rate decay
+linear algebra
+linear discriminant analysis
+linear regression
+logistic regression
+log likelihood
+loss function
+loss surface
+lstm
+manifold learning
+margin
+markov decision process
+matrix factorization
+matrix multiplication
+maximum a posteriori
+maximum likelihood estimation
+mean absolute error
+mean squared error
+minibatch
+minimax
+mixture model
+model checkpoint
+model evaluation
+momentum
+multihead attention
+multilayer perceptron
+multinomial distribution
+multivariate
+mutual information
+naive bayes
+nearest neighbor
+neural network
+neuron
+n gram
+normalization
+objective function
+one hot encoding
+optimization
+orthogonal
+outlier detection
+overfitting
+padding
+parameter
+partial derivative
+perceptron
+perplexity
+pipeline
+polynomial regression
+pooling
+precision
+precision recall curve
+primal dual
+principal component analysis
+prior distribution
+probability distribution
+pruning
+pseudoinverse
+quantile
+radial basis function
+random forest
+receptive field
+rectified linear unit
+recurrent neural network
+regression
+regularization
+reinforcement learning
+residual connection
+residual network
+ridge regression
+rmsprop
+roc auc
+root mean squared error
+saddle point
+scalar
+scaler
+self attention
+semisupervised learning
+sensitivity
+separable
+sequence to sequence
+sigmoid
+silhouette score
+singular value decomposition
+skip connection
+slack variable
+softmax
+softplus
+sparsity
+specificity
+spectral clustering
+standard deviation
+standardization
+stationary
+statistical significance
+stochastic gradient descent
+stratified sampling
+strides
+supervised learning
+support vector machine
+support vectors
+surrogate loss
+temperature
+tensor
+test split
+tokenization
+training split
+transfer learning
+transformer
+true negative rate
+true positive rate
+underfitting
+uniform distribution
+unsupervised learning
+validation split
+vanishing gradient
+variance
+variational autoencoder
+vector space
+weight decay
+weight initialization
+weighted average
+whitening
+word embedding
+zero shot learning

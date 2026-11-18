@@ -1,0 +1,21 @@
+{
+  "version_id": "bpe_32k",
+  "algorithm": "Byte-Level BPE",
+  "vocab_size": 32768,
+  "pre_tokenizer": "ByteLevel(add_prefix_space=False)",
+  "decoder": "ByteLevelDecoder()",
+  "special_tokens": [
+    "<pad>",
+    "<bos>",
+    "<eos>",
+    "<unk>",
+    "<|system|>",
+    "<|user|>",
+    "<|assistant|>",
+    "<|tool|>",
+    "<|observation|>",
+    "<|end_tool|>"
+  ],
+  "tokenizer_sha256": "bb7cbf7d32383b2e86410e34787ddfdf5538329300d0851f1109249d8ac8e438",
+  "description": "Extended Band 32k BPE: Lower fertility but doubles embedding memory footprint (16.78M params)."
+}

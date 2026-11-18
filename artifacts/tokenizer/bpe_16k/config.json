@@ -1,0 +1,21 @@
+{
+  "version_id": "bpe_16k",
+  "algorithm": "Byte-Level BPE",
+  "vocab_size": 16384,
+  "pre_tokenizer": "ByteLevel(add_prefix_space=False)",
+  "decoder": "ByteLevelDecoder()",
+  "special_tokens": [
+    "<pad>",
+    "<bos>",
+    "<eos>",
+    "<unk>",
+    "<|system|>",
+    "<|user|>",
+    "<|assistant|>",
+    "<|tool|>",
+    "<|observation|>",
+    "<|end_tool|>"
+  ],
+  "tokenizer_sha256": "6b5cdfa5d2c6ebc2a637f65c623215f41022dd0124430350046a475df08507b8",
+  "description": "Standard Band 16k BPE: Balanced embedding memory (8.38M params) and high domain fertility."
+}

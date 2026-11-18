@@ -1,0 +1,35 @@
+{
+  "model_name": "compact-domain-llm-42m",
+  "architecture": "pure_pytorch_decoder_only_transformer",
+  "initialization_seed": 42,
+  "config_sha256": "70c5eef33b52b54642592a16f6f0823143f5791579ae57dc579b31924f746bc8",
+  "first_checkpoint_sha256": "8f1360325f5cb0ef50d8b04dab6c4db621b46b0eb933230d3ed86d8a8712a657",
+  "parameters": {
+    "total": 41951744,
+    "unique": 41951744,
+    "trainable": 41951744,
+    "non_embedding": 33563136
+  },
+  "config": {
+    "name": "compact-domain-llm-42m",
+    "architecture": "decoder_only",
+    "vocab_size": 16384,
+    "max_seq_len": 512,
+    "d_model": 512,
+    "n_layers": 8,
+    "n_heads": 8,
+    "d_ff": 2048,
+    "dropout": 0.1,
+    "positional_encoding": "rope",
+    "rope_base": 10000.0,
+    "activation": "swiglu",
+    "norm_type": "rmsnorm",
+    "norm_eps": 1e-05,
+    "tie_embeddings": true,
+    "attn_mode": "fused",
+    "seed": 42,
+    "init_std": 0.02,
+    "scale_residual_init": true
+  },
+  "rule_2_attestation": "Weights deterministically initialized from scratch via PyTorch normal(0, 0.02) with scaled residuals. Zero pretrained LM weights loaded."
+}

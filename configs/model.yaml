@@ -1,23 +1,25 @@
 # Student Transformer Architecture: Standard Band (25-50M parameters)
 # Pure PyTorch implementation (torch.nn.Module) - ZERO pretrained weights loaded.
 model:
-  name: "compact-domain-llm-35m"
+  name: "compact-domain-llm-42m"
   architecture: "decoder_only"
-  vocab_size: 16384
-  max_seq_len: 512
-  d_model: 512
-  n_layers: 8
-  n_heads: 8
-  d_k: 64
-  d_v: 64
-  d_ff: 2048
-  dropout: 0.1
-  activation: "swiglu"
-  norm_type: "rmsnorm"
+  vocab_size: 16384           # Selected from Phase 3 BPE 16k
+  max_seq_len: 512            # Context window limit
+  d_model: 512                # Hidden dimension
+  n_layers: 8                 # Decoder layers count
+  n_heads: 8                  # Attention heads count (head_dim = 64)
+  d_ff: 2048                  # SwiGLU intermediate dimension (4 * d_model)
+  dropout: 0.1                # Dropout rate
+  positional_encoding: "rope" # Declared: Rotary Position Embedding (RoPE)
+  rope_base: 10000.0          # Base frequency for RoPE
+  activation: "swiglu"        # Declared: SwiGLU Feed-Forward Network
+  norm_type: "rmsnorm"        # Declared: Root Mean Square Layer Normalization
   norm_eps: 1.0e-5
-  rope_base: 10000.0
+  tie_embeddings: true        # Declared: Weight tying between tok_embeddings and lm_head
+  attn_mode: "fused"          # Attention kernel: 'fused' (F.scaled_dot_product_attention) or 'manual'
 
-  initialization:
-    fixed_seed: 42
-    weight_init_std: 0.02
-    record_first_checkpoint_hash: true
+initialization:
+  fixed_seed: 42              # Rule 2: strictly fixed seed
+  weight_init_std: 0.02       # Normal(0, 0.02)
+  scale_residual_init: true   # Scale residual projections by 1 / sqrt(2 * n_layers)
+  evidence_path: "artifacts/checkpoints/init_evidence.json"

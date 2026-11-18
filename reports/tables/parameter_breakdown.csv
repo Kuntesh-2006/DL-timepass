@@ -1,0 +1,13 @@
+module,parameters,percent_total
+tok_embeddings,8388608,20.0
+layer_0,4195328,10.0
+layer_1,4195328,10.0
+layer_2,4195328,10.0
+layer_3,4195328,10.0
+layer_4,4195328,10.0
+layer_5,4195328,10.0
+layer_6,4195328,10.0
+layer_7,4195328,10.0
+layers_total,33562624,80.0
+final_norm,512,0.0
+lm_head,0,0.0

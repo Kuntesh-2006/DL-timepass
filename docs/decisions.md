@@ -68,3 +68,11 @@ This log records major architectural decisions, technical justifications, trade-
   - **Single-Epoch Ratio:** $30\text{M} / 42.2\text{M} \approx 0.71$ tokens/parameter.
   - **Effective Multi-Epoch Ratio:** $120\text{M} / 42.2\text{M} \approx 2.84$ to $3.55$ tokens/parameter.
 - **Technical Justification:** While Chinchilla scaling laws recommend $\sim 20$ tokens per parameter for compute-optimal training of massive LLMs, training compact domain models (25–50M parameters) under academic workstation constraints prioritizes high data quality, sample efficiency, and repeated exposure to mathematical derivations over multi-billion token crawling. Empirical research (Cosmopedia, SmolLM, TinyLlama) demonstrates that 4–5 epochs over high-density textbook and tutorial data yield robust representations without catastrophic overfitting when coupled with weight decay (0.1) and dropout/embedding regularization.
+
+---
+
+## ADR-008: Root Mean Square Layer Normalization (RMSNorm) Selection
+- **Status:** Accepted
+- **Context:** Transformer architectures require feature normalization across hidden states to stabilize forward activations and backward gradient flow. Standard LayerNorm computes both the mean $\mu$ and the variance $\sigma^2$, performing mean-centering followed by scaling.
+- **Decision:** Use Root Mean Square Layer Normalization (RMSNorm) with $\epsilon = 1.0\times 10^{-5}$ across all pre-norm decoder blocks and the final pre-head normalization layer.
+- **Technical Justification:** Standard LayerNorm enforces shift-invariance (via mean subtraction) and scaling-invariance (via standard deviation scaling). Research (Zhang & Sennrich, NeurIPS 2019) demonstrated that the shift-invariance property is dispensable for Transformer convergence; the scaling property alone provides the regularization needed for stable gradient propagation. By calculating $\text{RMS}(x) = \sqrt{\frac{1}{d}\sum_{i=1}^d x_i^2 + \epsilon}$ and omitting mean subtraction, RMSNorm reduces computational FLOPs and memory access latency by 15–20% per normalization step, providing superior training throughput on constrained academic hardware without any degradation in perplexity or task performance compared to standard LayerNorm. This choice matches modern open foundation models (LLaMA 3, Mistral, Gemma).

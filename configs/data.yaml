@@ -1,0 +1,101 @@
+# Data Pipeline Configuration for Phase 2 (Cleaning, Quality, Deduplication, and Splitting)
+version: "1.0"
+seed: 42
+
+paths:
+  raw_dir: "data/raw"
+  interim_dir: "data/interim"
+  processed_dir: "data/processed"
+  manifest_dir: "data/manifests"
+  eval_dir: "data/eval"
+  reports_dir: "reports"
+  figures_dir: "reports/figures"
+  source_register: "data/manifests/source_register.csv"
+  taxonomy_file: "configs/taxonomy.yaml"
+
+stages:
+  # Step 1 & 2: Encoding, Boilerplate, Unicode & Formatting
+  cleaning:
+    fix_encodings: true
+    remove_boilerplate: true
+    boilerplate_patterns:
+      - '\[edit\]'
+      - 'Jump to navigation'
+      - 'Jump to search'
+      - '<!--.*?-->'
+      - 'https?://[^\s<>"]+|www\.[^\s<>"]+'
+      - 'Retrieved from "https?://.*?"'
+      - 'Cookie policy|Terms of use|Privacy policy'
+    normalize_unicode: "NFKC"
+    preserve_code_blocks: true
+    preserve_math_formulas: true
+    max_consecutive_newlines: 2
+
+  # Step 3: Language Detection & Filtering
+  language:
+    approved_languages:
+      - "en"
+    min_english_ratio: 0.70
+    min_ascii_ratio: 0.85
+
+  # Step 4: Deduplication (Exact + Near-Duplicate)
+  deduplication:
+    exact_hash_algo: "sha256"
+    minhash_threshold: 0.85
+    num_perm: 128
+    shingle_size: 5
+    shingle_type: "word"
+    prioritize_domain_stream: true  # ADR-006: domain articles win collision over general
+
+  # Step 5: Heuristic Quality Filters
+  quality_filters:
+    min_characters: 80
+    min_words: 20
+    max_words: 40000
+    max_repetition_ratio: 0.35      # Max fraction of text composed of repeated 3-grams
+    max_symbol_to_word_ratio: 0.35  # Symbols/punctuation to word ratio cap
+    min_avg_word_length: 3.0
+    max_avg_word_length: 15.0
+    min_domain_relevance: 0.05      # Minimum domain keyword match ratio for domain streams
+    unsafe_patterns:
+      - '<script[\s\S]*?>[\s\S]*?<\/script>'
+      - 'javascript:'
+      - 'DROP\s+TABLE'
+      - 'SELECT\s+\*\s+FROM'
+      - 'UNION\s+SELECT'
+      - 'rm\s+-rf\s+/'
+      - 'eval\s*\('
+      - 'exec\s*\('
+
+  # Step 6: Personally Identifiable Information (PII) Masking
+  pii:
+    mask_emails: true
+    mask_phones: true
+    mask_national_ids: true
+    mask_ip_addresses: true
+    redaction_tokens:
+      email: "[EMAIL_REDACTED]"
+      phone: "[PHONE_REDACTED]"
+      id: "[ID_REDACTED]"
+      ip: "[IP_REDACTED]"
+
+  # Step 7: Metadata & Taxonomy Assignment
+  metadata:
+    score_weights:
+      length_weight: 0.20
+      lexical_diversity_weight: 0.30
+      symbol_penalty_weight: 0.20
+      domain_relevance_weight: 0.30
+
+  # Step 8: Document-Level Split (Rule 7)
+  split:
+    train_ratio: 0.85
+    val_ratio: 0.075
+    test_ratio: 0.075
+    seed: 42
+
+  # Step 9: Manual Review Sampling
+  sampling:
+    random_samples_count: 20
+    high_risk_samples_count: 20
+    high_risk_quality_threshold: 0.65

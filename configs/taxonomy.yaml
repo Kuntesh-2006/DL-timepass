@@ -1,0 +1,154 @@
+# Domain Taxonomy and Classification Rules for ML Education Assistant
+version: "1.0"
+domain: "Machine Learning Education"
+
+topics:
+  supervised_learning:
+    description: "Algorithms learning mapping functions from labeled training datasets."
+    keywords:
+      - "supervised learning"
+      - "linear regression"
+      - "logistic regression"
+      - "support vector machine"
+      - "decision tree"
+      - "random forest"
+      - "gradient boosting"
+      - "k-nearest neighbors"
+      - "naive bayes"
+      - "classification"
+      - "regression"
+      - "loss function"
+      - "target variable"
+
+  unsupervised_learning:
+    description: "Discovering inherent structures, groupings, and patterns in unlabeled data."
+    keywords:
+      - "unsupervised learning"
+      - "clustering"
+      - "k-means"
+      - "hierarchical clustering"
+      - "dbscan"
+      - "principal component analysis"
+      - "pca"
+      - "dimensionality reduction"
+      - "eigenvalues"
+      - "eigenvectors"
+      - "t-sne"
+      - "svd"
+      - "gaussian mixture"
+
+  optimization:
+    description: "Mathematical optimization algorithms and objective loss minimization."
+    keywords:
+      - "gradient descent"
+      - "stochastic gradient descent"
+      - "sgd"
+      - "adam"
+      - "rmsprop"
+      - "learning rate"
+      - "convex optimization"
+      - "backpropagation"
+      - "loss surface"
+      - "momentum"
+      - "convergence"
+      - "hessian"
+      - "derivative"
+
+  neural_networks:
+    description: "Deep learning architectures, artificial neural networks, and forward/backward propagation."
+    keywords:
+      - "neural network"
+      - "multi-layer perceptron"
+      - "mlp"
+      - "convolutional neural network"
+      - "cnn"
+      - "recurrent neural network"
+      - "rnn"
+      - "lstm"
+      - "transformer"
+      - "attention mechanism"
+      - "self-attention"
+      - "layer normalization"
+      - "activation function"
+      - "relu"
+      - "softmax"
+
+  evaluation_and_metrics:
+    description: "Validation procedures, generalization diagnostics, and statistical evaluation metrics."
+    keywords:
+      - "cross-validation"
+      - "confusion matrix"
+      - "precision"
+      - "recall"
+      - "f1-score"
+      - "roc-auc"
+      - "bias-variance tradeoff"
+      - "overfitting"
+      - "underfitting"
+      - "regularization"
+      - "l1 regularization"
+      - "l2 regularization"
+      - "ridge"
+      - "lasso"
+
+  feature_engineering:
+    description: "Techniques for data representation, feature extraction, scaling, and transformation."
+    keywords:
+      - "feature engineering"
+      - "feature scaling"
+      - "normalization"
+      - "standardization"
+      - "one-hot encoding"
+      - "missing value imputation"
+      - "feature selection"
+      - "categorical features"
+      - "variance threshold"
+
+  probability_and_statistics:
+    description: "Foundational probability theory, random variables, hypothesis testing, and inference."
+    keywords:
+      - "probability distribution"
+      - "gaussian distribution"
+      - "normal distribution"
+      - "bayes theorem"
+      - "prior probability"
+      - "posterior probability"
+      - "likelihood"
+      - "maximum likelihood estimation"
+      - "expectation"
+      - "variance"
+      - "covariance"
+      - "hypothesis testing"
+
+  general_ml_foundations:
+    description: "Foundational data science paradigms, general vocabulary, scientific exposition, and pipelines."
+    keywords:
+      - "machine learning"
+      - "dataset"
+      - "training set"
+      - "test set"
+      - "validation set"
+      - "model training"
+      - "inference"
+      - "hyperparameter"
+      - "algorithm"
+      - "scikit-learn"
+      - "pytorch"
+      - "numpy"
+
+difficulty_levels:
+  introductory:
+    description: "High-level definitions, intuition, introductory explanations, and conceptual overviews without heavy derivations."
+    max_math_density: 0.015
+    target_audience: "Undergraduate beginners / conceptual survey"
+
+  intermediate:
+    description: "Algorithmic mechanics, code snippets, standard mathematical formulas, and step-by-step procedures."
+    min_math_density: 0.015
+    max_math_density: 0.045
+    target_audience: "Core undergraduate ML engineering students"
+
+  advanced:
+    description: "Rigorous proofs, complex matrix calculus, multi-step derivations, convergence bounds, and custom architecture math."
+    min_math_density: 0.045
+    target_audience: "Senior BTech / research thesis engineering students"

@@ -158,6 +158,28 @@ def preserve_code_and_math_normalize(
     return text.strip()
 
 
+def mask_digit_run_matrices(text: str) -> str:
+    """Mask long concatenated unspaced digit sequences in Wikipedia tables/matrices.
+
+    Excludes patterns containing decimal points (preserving float vectors and code outputs).
+    Replaces bracketed runs of 12+ consecutive digits with '[dense_matrix_sequence]'.
+    """
+    if not text:
+        return ""
+
+    def _repl(match: re.Match) -> str:
+        inner = match.group(1)
+        # If bracketed content contains a decimal point, leave it unchanged (e.g. float arrays)
+        if "." in inner:
+            return match.group(0)
+        # Check if there is an unbroken digit sequence of 12 or more digits
+        if re.search(r"\d{12,}", inner):
+            return "[dense_matrix_sequence]"
+        return match.group(0)
+
+    return re.sub(r"\[([^\]]+)\]", _repl, text)
+
+
 def clean_text(text: str) -> str:
     """Backward-compatible standard cleaning function."""
     fixed = fix_malformed_encoding(text)

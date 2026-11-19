@@ -40,6 +40,7 @@ from src.data.clean import (
     assign_metadata,
     detect_language,
     fix_malformed_encoding,
+    mask_digit_run_matrices,
     mask_pii,
     preserve_code_and_math_normalize,
     remove_boilerplate,
@@ -76,6 +77,7 @@ def parse_raw_sources(raw_dir: Path) -> List[Dict[str, Any]]:
                 documents.append({
                     "doc_id": f"SRC-GEN-001_{len(documents)+1:06d}",
                     "source_id": "SRC-GEN-001",
+                    "parent_file": f"SRC-GEN-001_{title}",
                     "title": title,
                     "stream": "general",
                     "license": "CC-BY-SA-3.0",
@@ -94,6 +96,7 @@ def parse_raw_sources(raw_dir: Path) -> List[Dict[str, Any]]:
                 documents.append({
                     "doc_id": f"SRC-DOM-002_{len(documents)+1:06d}",
                     "source_id": "SRC-DOM-002",
+                    "parent_file": f"SRC-DOM-002_{title}",
                     "title": title,
                     "stream": "domain",
                     "license": "CC-BY-SA-3.0",
@@ -112,6 +115,7 @@ def parse_raw_sources(raw_dir: Path) -> List[Dict[str, Any]]:
                 documents.append({
                     "doc_id": f"SRC-DOM-003_{len(documents)+1:06d}",
                     "source_id": "SRC-DOM-003",
+                    "parent_file": f"SRC-DOM-003_{title}",
                     "title": title,
                     "stream": "domain",
                     "license": "BSD-3-Clause",
@@ -130,6 +134,7 @@ def parse_raw_sources(raw_dir: Path) -> List[Dict[str, Any]]:
                 documents.append({
                     "doc_id": f"SRC-DOM-004_{len(documents)+1:06d}",
                     "source_id": "SRC-DOM-004",
+                    "parent_file": f"SRC-DOM-004_{title}",
                     "title": title,
                     "stream": "domain",
                     "license": "CC0-1.0",
@@ -158,6 +163,7 @@ def parse_raw_sources(raw_dir: Path) -> List[Dict[str, Any]]:
                         documents.append({
                             "doc_id": f"SRC-COD-001_{len(documents)+1:06d}",
                             "source_id": "SRC-COD-001",
+                            "parent_file": f"SRC-COD-001_{mod_title}",
                             "title": f"{mod_title} - {sec_title}",
                             "stream": "code_formula",
                             "license": "BSD-3-Clause",
@@ -175,6 +181,7 @@ def parse_raw_sources(raw_dir: Path) -> List[Dict[str, Any]]:
                         documents.append({
                             "doc_id": f"SRC-COD-001_{len(documents)+1:06d}",
                             "source_id": "SRC-COD-001",
+                            "parent_file": f"SRC-COD-001_{mod_title}",
                             "title": f"{mod_title} - {sec_title}",
                             "stream": "code_formula",
                             "license": "BSD-3-Clause",
@@ -185,6 +192,7 @@ def parse_raw_sources(raw_dir: Path) -> List[Dict[str, Any]]:
                 documents.append({
                     "doc_id": f"SRC-COD-001_{len(documents)+1:06d}",
                     "source_id": "SRC-COD-001",
+                    "parent_file": f"SRC-COD-001_{mod_title}",
                     "title": mod_title,
                     "stream": "code_formula",
                     "license": "BSD-3-Clause",
@@ -203,6 +211,7 @@ def parse_raw_sources(raw_dir: Path) -> List[Dict[str, Any]]:
                 documents.append({
                     "doc_id": f"SRC-DOM-005_{len(documents)+1:06d}",
                     "source_id": "SRC-DOM-005",
+                    "parent_file": f"SRC-DOM-005_{title}",
                     "title": title,
                     "stream": "domain",
                     "license": "CC-BY-SA-4.0",
@@ -221,10 +230,131 @@ def parse_raw_sources(raw_dir: Path) -> List[Dict[str, Any]]:
                 documents.append({
                     "doc_id": f"SRC-DOM-006_{len(documents)+1:06d}",
                     "source_id": "SRC-DOM-006",
+                    "parent_file": f"SRC-DOM-006_{title}",
                     "title": title,
                     "stream": "domain",
                     "license": "CC-BY-SA-4.0",
                     "text": f"= {title} =\n" + body,
+                })
+
+    # 8. Scikit-Learn Pedagogical Code Examples (SRC-COD-002)
+    p_cod2 = raw_dir / "SRC-COD-002_scikit_learn_examples.txt"
+    if p_cod2.exists():
+        text = p_cod2.read_text(encoding="utf-8", errors="ignore")
+        parts = re.split(r"(?m)^\s*=\s+([^=]+)\s+=\s*$", text)
+        for i in range(1, len(parts), 2):
+            mod_title = parts[i].strip()
+            body = parts[i + 1].strip()
+            if not body:
+                continue
+            parent_file = f"SRC-COD-002_{mod_title}"
+            if re.search(r"(?m)^#{20,}\s*$", body):
+                raw_sections = re.split(r"(?m)^#{20,}\s*$", body)
+                sec_num = 1
+                for sec in raw_sections:
+                    sec_clean = sec.strip()
+                    lines = [l.strip("# \t") for l in sec_clean.splitlines() if l.strip("# \t")]
+                    sec_title = lines[0][:80] if lines else f"Section {sec_num}"
+                    if len(sec_clean.split()) >= 25:
+                        documents.append({
+                            "doc_id": f"SRC-COD-002_{len(documents)+1:06d}",
+                            "source_id": "SRC-COD-002",
+                            "parent_file": parent_file,
+                            "title": f"{mod_title} - {sec_title}",
+                            "stream": "code_formula",
+                            "license": "BSD-3-Clause",
+                            "text": f"= {mod_title}: {sec_title} =\n" + sec_clean,
+                        })
+                        sec_num += 1
+            else:
+                documents.append({
+                    "doc_id": f"SRC-COD-002_{len(documents)+1:06d}",
+                    "source_id": "SRC-COD-002",
+                    "parent_file": parent_file,
+                    "title": mod_title,
+                    "stream": "code_formula",
+                    "license": "BSD-3-Clause",
+                    "text": f"= {mod_title} =\n" + body,
+                })
+
+    # 9. Python 3 Documentation Tutorials & Math Libs (SRC-COD-003)
+    p_cod3 = raw_dir / "SRC-COD-003_python_docs_tutorials.txt"
+    if p_cod3.exists():
+        text = p_cod3.read_text(encoding="utf-8", errors="ignore")
+        parts = re.split(r"(?m)^\s*=\s+([^=]+)\s+=\s*$", text)
+        for i in range(1, len(parts), 2):
+            mod_title = parts[i].strip()
+            body = parts[i + 1].strip()
+            if not body:
+                continue
+            parent_file = f"SRC-COD-003_{mod_title}"
+            if re.search(r"(?m)^[A-Za-z0-9\s_-]+\n[=-~^]{3,}\s*$", body):
+                raw_sections = re.split(r"(?m)(?=^[A-Za-z0-9\s_-]+\n[=-~^]{3,}\s*$)", body)
+                sec_num = 1
+                for sec in raw_sections:
+                    sec_clean = sec.strip()
+                    lines = [l.strip() for l in sec_clean.splitlines() if l.strip()]
+                    sec_title = lines[0][:80] if lines else f"Section {sec_num}"
+                    if len(sec_clean.split()) >= 25:
+                        documents.append({
+                            "doc_id": f"SRC-COD-003_{len(documents)+1:06d}",
+                            "source_id": "SRC-COD-003",
+                            "parent_file": parent_file,
+                            "title": f"{mod_title} - {sec_title}",
+                            "stream": "code_formula",
+                            "license": "PSF-2.0 / 0BSD",
+                            "text": f"= {mod_title}: {sec_title} =\n" + sec_clean,
+                        })
+                        sec_num += 1
+            else:
+                documents.append({
+                    "doc_id": f"SRC-COD-003_{len(documents)+1:06d}",
+                    "source_id": "SRC-COD-003",
+                    "parent_file": parent_file,
+                    "title": mod_title,
+                    "stream": "code_formula",
+                    "license": "PSF-2.0 / 0BSD",
+                    "text": f"= {mod_title} =\n" + body,
+                })
+
+    # 10. NumPy User Guide & Pedagogical Tutorials (SRC-COD-004)
+    p_cod4 = raw_dir / "SRC-COD-004_numpy_user_guide.txt"
+    if p_cod4.exists():
+        text = p_cod4.read_text(encoding="utf-8", errors="ignore")
+        parts = re.split(r"(?m)^\s*=\s+([^=]+)\s+=\s*$", text)
+        for i in range(1, len(parts), 2):
+            mod_title = parts[i].strip()
+            body = parts[i + 1].strip()
+            if not body:
+                continue
+            parent_file = f"SRC-COD-004_{mod_title}"
+            if re.search(r"(?m)^[A-Za-z0-9\s_-]+\n[=-~^]{3,}\s*$", body):
+                raw_sections = re.split(r"(?m)(?=^[A-Za-z0-9\s_-]+\n[=-~^]{3,}\s*$)", body)
+                sec_num = 1
+                for sec in raw_sections:
+                    sec_clean = sec.strip()
+                    lines = [l.strip() for l in sec_clean.splitlines() if l.strip()]
+                    sec_title = lines[0][:80] if lines else f"Section {sec_num}"
+                    if len(sec_clean.split()) >= 25:
+                        documents.append({
+                            "doc_id": f"SRC-COD-004_{len(documents)+1:06d}",
+                            "source_id": "SRC-COD-004",
+                            "parent_file": parent_file,
+                            "title": f"{mod_title} - {sec_title}",
+                            "stream": "code_formula",
+                            "license": "BSD-3-Clause",
+                            "text": f"= {mod_title}: {sec_title} =\n" + sec_clean,
+                        })
+                        sec_num += 1
+            else:
+                documents.append({
+                    "doc_id": f"SRC-COD-004_{len(documents)+1:06d}",
+                    "source_id": "SRC-COD-004",
+                    "parent_file": parent_file,
+                    "title": mod_title,
+                    "stream": "code_formula",
+                    "license": "BSD-3-Clause",
+                    "text": f"= {mod_title} =\n" + body,
                 })
 
     return documents
@@ -291,6 +421,9 @@ def run_pipeline(
             t = fix_malformed_encoding(t)
         if clean_cfg.get("remove_boilerplate", True):
             t = remove_boilerplate(t, patterns=clean_cfg.get("boilerplate_patterns"))
+        # Apply [dense_matrix_sequence] placeholder strictly to Wikipedia articles (Item 4)
+        if "SRC-DOM-002" in d.get("source_id", "") or "SRC-DOM-006" in d.get("source_id", ""):
+            t = mask_digit_run_matrices(t)
         if t.strip():
             d_copy = dict(d)
             d_copy["text"] = t

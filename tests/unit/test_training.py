@@ -275,6 +275,28 @@ def test_full_eval_covers_exact_split_tokens(tmp_path):
     assert eval_result["total_tokens_evaluated"] == expected_tokens
     assert eval_result["batches_evaluated"] == expected_batches
 
+    # Hand-written verification example (5 tokens, L=3, known answer: 2 tokens evaluated)
+    # Array: [10, 20, 30, 40, 50]
+    # Chunking with L=3 yields floor(5/3) = 1 non-overlapping sequence: [10, 20, 30] (remainder [40, 50] dropped).
+    # Causal LM targets[:, 1:] predicts token 20 from 10, and 30 from 20.
+    # Therefore, total evaluated prediction tokens is exactly (3 - 1) = 2 tokens.
+    hw_file = tmp_path / "handwritten_tokens.bin"
+    hw_tokens = np.array([10, 20, 30, 40, 50], dtype=np.uint16)
+    hw_tokens.tofile(hw_file)
+
+    hw_ds = BinaryTokenDataset(hw_file, seq_len=3)
+    hw_loader = DataLoader(hw_ds, batch_size=1, shuffle=False)
+    assert len(hw_loader) == 1
+
+    hw_cfg = ModelConfig(vocab_size=100, max_seq_len=3, d_model=32, n_layers=1, n_heads=2, d_ff=64, dropout=0.0)
+    hw_model = DecoderOnlyTransformer(hw_cfg)
+    hw_dir = tmp_path / "hw_ckpts"
+    hw_trainer = Trainer(model=hw_model, train_dataloader=hw_loader, val_dataloader=hw_loader, config=TrainerConfig(checkpoint_dir=str(hw_dir)))
+
+    hw_eval = hw_trainer.evaluate(full_eval=True)
+    assert hw_eval["total_tokens_evaluated"] == 2, f"Expected exactly 2 evaluated tokens for 5 tokens with L=3, got {hw_eval['total_tokens_evaluated']}"
+    assert hw_eval["batches_evaluated"] == 1
+
 
 def test_fp16_grad_scaler_cuda():
     """Verify FP16 mixed precision GradScaler behavior for CUDA hardware (e.g. NVIDIA T4).

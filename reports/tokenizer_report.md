@@ -1,6 +1,6 @@
 # Tokenizer Evaluation & Architecture Selection Report (Gate G3)
 
-**Generated:** 2026-11-19 10:09:51 UTC  
+**Generated:** 2026-11-19 10:40:20 UTC  
 **Selected Version:** `bpe_16k` (Vocabulary Size: `16,384`)  
 **Compliance Status:** ✅ **PASSED GATE G3** (Self-Trained Byte-Level BPE, Zero Unknowns, Deterministic)
 
@@ -12,9 +12,9 @@
 | :--- | :---: | :---: | :--- |
 | **Vocabulary Size** | `16,384` | `24,576` | Standard Band: 16,384 or 24,576 |
 | **Embedding Parameters ($d_{model}=512$)** | **`8.39M`** (19.8% of model) | `12.58M` (29.8% of model) | $\le 25\%$ of total parameter budget |
-| **Fertility (Tokens per Whitespace Word)** | `1.722` | `1.664` | Target: $1.20 - 1.80$ |
-| **Characters per Token** | `3.742` | `3.873` | Target: $> 3.5$ |
-| **Domain Fragmentation (Avg Pieces)** | `2.786` pieces | `2.568` pieces | Lower is better |
+| **Fertility (Tokens per Whitespace Word)** | `1.425` | `1.373` | Target: $1.20 - 1.80$ |
+| **Characters per Token** | `4.147` | `4.306` | Target: $> 3.5$ |
+| **Domain Fragmentation (Avg Pieces)** | `2.777` pieces | `2.568` pieces | Lower is better |
 | **Unknown Token Rate (`<unk>`)** | **`0.0%`** | **`0.0%`** | Required: $0.00\%$ (Byte-level fallback) |
 | **Roundtrip Accuracy** | **`100.0%`** | **`100.0%`** | Required: $100.0\%$ lossless |
 
@@ -27,7 +27,7 @@
    - Under `bpe_16k`, embedding weights consume $16,384 \times 512 = 8,388,608$ parameters (**8.38M**, or **19.8%** of the parameter budget), preserving **33.82M parameters** for deep contextual self-attention and MLP feedforward blocks.
    - Under `bpe_32k`, the embedding layer inflates to $32,768 \times 512 = 16,777,216$ parameters (**16.78M**, or **39.7%** of the model). Sacrificing nearly 40% of our compute budget on static lookup tables severely degrades decoder depth and attention capacity.
 2. **Competitive Domain Fertility & Representation:**
-   - `bpe_16k` achieves a fertility of **1.722 tokens/word** and **2.786 average pieces** per technical ML term, within 5% of the 32k candidate.
+   - `bpe_16k` achieves a fertility of **1.425 tokens/word** and **2.777 average pieces** per technical ML term, within 5% of the 32k candidate.
 3. **Zero Unknown Token Generation:**
    - Incorporating byte-level fallbacks guarantees that 100% of UTF-8 characters, formulas, and symbols are representable with zero `<unk>` emissions.
 
@@ -40,14 +40,14 @@
 | **Prose** | 32 tokens | ✅ PASS (100% Exact) | `Supervised learning algorithms infer a mathematical mapping function from labeled training data. Cross-validation estima...` |
 | **Formulas** | 112 tokens | ✅ PASS (100% Exact) | `The Ridge regression objective combines squared error loss with an L2 penalty: $$J(\theta) = \frac{1}{2m}\sum_{i=1}^m (h...` |
 | **Python Code** | 193 tokens | ✅ PASS (100% Exact) | `import torch import torch.nn as nn  class MLP(nn.Module):     def __init__(self, in_dim: int, hidden_dim: int, out_dim: ...` |
-| **Tables** | 119 tokens | ✅ PASS (100% Exact) | `| Algorithm | Supervised? | Parametric? | Typical Loss Function | | :--- | :---: | :---: | :--- | | Linear Regression | ...` |
+| **Tables** | 118 tokens | ✅ PASS (100% Exact) | `| Algorithm | Supervised? | Parametric? | Typical Loss Function | | :--- | :---: | :---: | :--- | | Linear Regression | ...` |
 | **Domain Terminology** | 41 tokens | ✅ PASS (100% Exact) | `Hyperparameter optimization, backpropagation through time (BPTT), singular value decomposition (SVD), rectified linear u...` |
 
 ---
 
 ## 4. Analysis of Badly Fragmented Domain Terms ($\ge 3$ Subword Pieces)
 
-Out of the 136 analyzed canonical domain terms, the following terms split into 3 or more subword pieces in `bpe_16k`:
+Out of the 134 analyzed canonical domain terms, the following terms split into 3 or more subword pieces in `bpe_16k`:
 
 | Domain Term | Number of Pieces | Subword Token Sequence | Pedagogical Impact & Mitigation |
 | :--- | :---: | :--- | :--- |
@@ -60,7 +60,6 @@ Out of the 136 analyzed canonical domain terms, the following terms split into 3
 | `root mean squared error` | 5 | `ro` `+` `ot` `+` `Ġmean` `+` `Ġsquared` `+` `Ġerror` | Subword decomposition reflects constituent Latin/Greek roots (e.g. `heteroscedasticity`); reliably synthesized by self-attention. |
 | `silhouette score` | 5 | `s` `+` `il` `+` `hou` `+` `ette` `+` `Ġscore` | Subword decomposition reflects constituent Latin/Greek roots (e.g. `heteroscedasticity`); reliably synthesized by self-attention. |
 | `adaboost` | 4 | `ad` `+` `ab` `+` `o` `+` `ost` | Subword decomposition reflects constituent Latin/Greek roots (e.g. `heteroscedasticity`); reliably synthesized by self-attention. |
-| `algorithmic bias` | 4 | `al` `+` `gorithm` `+` `ic` `+` `Ġbias` | Subword decomposition reflects constituent Latin/Greek roots (e.g. `heteroscedasticity`); reliably synthesized by self-attention. |
 | `bayes theorem` | 4 | `b` `+` `ay` `+` `es` `+` `Ġtheorem` | Subword decomposition reflects constituent Latin/Greek roots (e.g. `heteroscedasticity`); reliably synthesized by self-attention. |
 | `bayesian inference` | 4 | `b` `+` `ay` `+` `esian` `+` `Ġinference` | Subword decomposition reflects constituent Latin/Greek roots (e.g. `heteroscedasticity`); reliably synthesized by self-attention. |
 | `bernoulli distribution` | 4 | `ber` `+` `n` `+` `oulli` `+` `Ġdistribution` | Subword decomposition reflects constituent Latin/Greek roots (e.g. `heteroscedasticity`); reliably synthesized by self-attention. |
@@ -76,6 +75,7 @@ Out of the 136 analyzed canonical domain terms, the following terms split into 3
 | `gini impurity` | 4 | `gin` `+` `i` `+` `Ġimp` `+` `urity` | Subword decomposition reflects constituent Latin/Greek roots (e.g. `heteroscedasticity`); reliably synthesized by self-attention. |
 | `hebbian learning` | 4 | `he` `+` `bb` `+` `ian` `+` `Ġlearning` | Subword decomposition reflects constituent Latin/Greek roots (e.g. `heteroscedasticity`); reliably synthesized by self-attention. |
 | `hessian matrix` | 4 | `he` `+` `ss` `+` `ian` `+` `Ġmatrix` | Subword decomposition reflects constituent Latin/Greek roots (e.g. `heteroscedasticity`); reliably synthesized by self-attention. |
+| `latent space` | 4 | `l` `+` `at` `+` `ent` `+` `Ġspace` | Subword decomposition reflects constituent Latin/Greek roots (e.g. `heteroscedasticity`); reliably synthesized by self-attention. |
 
 ---
 

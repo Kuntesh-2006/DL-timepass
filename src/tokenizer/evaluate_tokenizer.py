@@ -297,7 +297,8 @@ def run_evaluation_and_sharding():
         splits_data[s_name] = docs
         print(f"Loaded {s_name} split: {len(docs)} documents.")
 
-    sample_eval_texts = splits_data["val"][:50] + splits_data["train"][:50]
+    # Evaluate fertility, unknown rate, and roundtrip on the full validation split (unbiased evaluation set)
+    sample_eval_texts = splits_data["val"]
 
     # 3. Evaluate each candidate tokenizer
     save_root = REPO_ROOT / cfg["save_root"]

@@ -18,6 +18,7 @@ from src.data.clean import (
     clean_text,
     detect_language,
     fix_malformed_encoding,
+    mask_digit_run_matrices,
     mask_pii,
     preserve_code_and_math_normalize,
     remove_boilerplate,
@@ -320,3 +321,67 @@ def test_ingest_and_hash(tmp_path):
     record = ingest_source(sample_file, license_type="CC-BY-4.0", manifest_path=manifest)
     assert record["sha256"] == compute_file_sha256(sample_file)
     assert record["license"] == "CC-BY-4.0"
+
+
+def test_mask_digit_run_matrices_preserves_floats_and_masks_kronecker():
+    """Verify that NumPy/sklearn float arrays are preserved while Wikipedia digit matrices are masked."""
+    # 1. Kronecker product matrix string: 12+ consecutive digits inside brackets without decimal points
+    kronecker_str = "Kronecker product matrix is [0501067121401502018212428] in standard coordinates."
+    masked_k = mask_digit_run_matrices(kronecker_str)
+    assert masked_k == "Kronecker product matrix is [dense_matrix_sequence] in standard coordinates."
+
+    # 2. NumPy / sklearn output snippet with long floats: contains decimal points, must be unchanged
+    numpy_snippet = "Model predicted probabilities: array([ 0.123456789012345, 0.987654321098765, 0.555555555555555 ])"
+    masked_np = mask_digit_run_matrices(numpy_snippet)
+    assert masked_np == numpy_snippet
+
+    # 3. Standard literature citation bracket: short number, unchanged
+    citation_str = "See reference [14] for mathematical proof."
+    assert mask_digit_run_matrices(citation_str) == citation_str
+
+
+def test_code_parent_file_split_isolation():
+    """Verify that all sections of one parent tutorial/module stay in the same split with zero cross-split leakage."""
+    # Create 20 parent files, each with 3 sections
+    docs = []
+    for parent_idx in range(20):
+        parent_file = f"SRC-COD_tutorial_{parent_idx:02d}"
+        for sec_idx in range(3):
+            docs.append({
+                "doc_id": f"doc_{parent_idx}_{sec_idx}",
+                "parent_file": parent_file,
+                "stream": "code_formula",
+                "text": f"Code tutorial {parent_idx} section {sec_idx}: def train_step(): pass",
+            })
+
+    # Add some domain docs so multiple streams exist
+    for dom_idx in range(40):
+        docs.append({
+            "doc_id": f"dom_doc_{dom_idx}",
+            "parent_file": f"dom_doc_{dom_idx}",
+            "stream": "domain",
+            "text": f"Domain machine learning theory lecture {dom_idx}",
+        })
+
+    train_docs, val_docs, test_docs = document_level_split(docs, 0.80, 0.10, 0.10, seed=42)
+
+    train_parents = {d["parent_file"] for d in train_docs if d.get("stream") == "code_formula"}
+    val_parents = {d["parent_file"] for d in val_docs if d.get("stream") == "code_formula"}
+    test_parents = {d["parent_file"] for d in test_docs if d.get("stream") == "code_formula"}
+
+    # Assert no parent file appears in two splits
+    assert train_parents.isdisjoint(val_parents), "Parent file leaked between Train and Val!"
+    assert train_parents.isdisjoint(test_parents), "Parent file leaked between Train and Test!"
+    assert val_parents.isdisjoint(test_parents), "Parent file leaked between Val and Test!"
+
+    # Assert at least 2 parent files in each validation and test (or >= 5 when num_parents >= 15)
+    assert len(val_parents) >= 2
+    assert len(test_parents) >= 2
+
+    # Assert that all 3 sections of any parent file appear together in the same split
+    from collections import Counter
+    split_counts = Counter(d["parent_file"] for d in train_docs if d.get("stream") == "code_formula")
+    split_counts.update(Counter(d["parent_file"] for d in val_docs if d.get("stream") == "code_formula"))
+    split_counts.update(Counter(d["parent_file"] for d in test_docs if d.get("stream") == "code_formula"))
+    for p, c in split_counts.items():
+        assert c == 3, f"Parent file {p} sections were split across multiple splits!"

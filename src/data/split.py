@@ -49,23 +49,51 @@ def document_level_split(
         stream_order = {st: idx for idx, st in enumerate(sorted(stream_groups.keys()))}
         for st in sorted(stream_groups.keys()):
             st_docs = stream_groups[st]
-            # Use deterministic index offset instead of non-deterministic hash()
             rng = random.Random(seed + stream_order[st] * 1000)
-            shuffled = list(st_docs)
-            rng.shuffle(shuffled)
 
-            m = len(shuffled)
-            if m >= 4:
-                # Stratified split with guaranteed minimum representation in validation and test
-                min_repr = 15 if st in ("code", "code_formula") and m >= 40 else 2
-                n_val = max(int(m * val_ratio), min_repr)
-                n_test = max(int(m * test_ratio), min_repr)
-                n_train = m - n_val - n_test
-                train_docs.extend(shuffled[:n_train])
-                val_docs.extend(shuffled[n_train:n_train + n_val])
-                test_docs.extend(shuffled[n_train + n_val:])
+            if st in ("code", "code_formula"):
+                # Group code stream strictly by parent FILE: all sections of one tutorial/module go to the same split
+                parent_map = defaultdict(list)
+                for d in st_docs:
+                    p_file = d.get("parent_file") or d.get("doc_id")
+                    parent_map[p_file].append(d)
+
+                sorted_parents = sorted(parent_map.keys())
+                shuffled_parents = list(sorted_parents)
+                rng.shuffle(shuffled_parents)
+
+                num_parents = len(shuffled_parents)
+                if num_parents >= 4:
+                    # Aim for at least 5 parent files in validation and test
+                    min_parents = 5 if num_parents >= 15 else 2
+                    n_val_parents = max(int(num_parents * val_ratio), min_parents)
+                    n_test_parents = max(int(num_parents * test_ratio), min_parents)
+                    n_train_parents = num_parents - n_val_parents - n_test_parents
+
+                    for p in shuffled_parents[:n_train_parents]:
+                        train_docs.extend(parent_map[p])
+                    for p in shuffled_parents[n_train_parents : n_train_parents + n_val_parents]:
+                        val_docs.extend(parent_map[p])
+                    for p in shuffled_parents[n_train_parents + n_val_parents :]:
+                        test_docs.extend(parent_map[p])
+                else:
+                    for p in shuffled_parents:
+                        train_docs.extend(parent_map[p])
             else:
-                train_docs.extend(shuffled)
+                shuffled = list(st_docs)
+                rng.shuffle(shuffled)
+
+                m = len(shuffled)
+                if m >= 4:
+                    # Stratified split with guaranteed minimum representation in validation and test
+                    n_val = max(int(m * val_ratio), 2)
+                    n_test = max(int(m * test_ratio), 2)
+                    n_train = m - n_val - n_test
+                    train_docs.extend(shuffled[:n_train])
+                    val_docs.extend(shuffled[n_train : n_train + n_val])
+                    test_docs.extend(shuffled[n_train + n_val :])
+                else:
+                    train_docs.extend(shuffled)
     else:
         rng = random.Random(seed)
         shuffled = list(sorted_docs)
@@ -87,6 +115,15 @@ def document_level_split(
     assert train_ids.isdisjoint(val_ids), "Critical Failure: Train and Validation sets share document IDs!"
     assert train_ids.isdisjoint(test_ids), "Critical Failure: Train and Test sets share document IDs!"
     assert val_ids.isdisjoint(test_ids), "Critical Failure: Validation and Test sets share document IDs!"
+
+    # Verification of zero parent_file leakage for code stream (Rule Item 2)
+    train_code_parents = {d.get("parent_file") for d in train_docs if d.get("parent_file") and d.get("stream") in ("code", "code_formula")}
+    val_code_parents = {d.get("parent_file") for d in val_docs if d.get("parent_file") and d.get("stream") in ("code", "code_formula")}
+    test_code_parents = {d.get("parent_file") for d in test_docs if d.get("parent_file") and d.get("stream") in ("code", "code_formula")}
+
+    assert train_code_parents.isdisjoint(val_code_parents), "Critical Failure: Train and Validation share code parent files!"
+    assert train_code_parents.isdisjoint(test_code_parents), "Critical Failure: Train and Test share code parent files!"
+    assert val_code_parents.isdisjoint(test_code_parents), "Critical Failure: Validation and Test share code parent files!"
 
     return train_docs, val_docs, test_docs
 
@@ -131,6 +168,7 @@ def write_split_manifests(
             doc_entries.append({
                 "doc_id": doc_id,
                 "source_id": d.get("source_id", "UNKNOWN"),
+                "parent_file": d.get("parent_file", doc_id),
                 "title": d.get("title", ""),
                 "topic": d.get("topic", "general_ml_foundations"),
                 "difficulty": d.get("difficulty", "introductory"),

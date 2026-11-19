@@ -42,7 +42,7 @@ pretty_name: Machine Learning Educational Pretraining Corpus (Standard Band)
 - **Curated By:** Senior ML Engineering Team (TY BTech Major Project)
 - **Language:** English (`en`)
 - **Domain:** Undergraduate Machine Learning, Deep Learning, and Mathematical Optimization
-- **Token Target:** Standard Band (30M–80M Clean Pretraining Tokens; Current Active Slice: 10,056,753 tokens across 5,752 documents)
+- **Token Target:** Standard Band (30M–80M Clean Pretraining Tokens; Current Active Slice: 10,137,339 tokens across 5,810 documents)
 
 ## Dataset Structure
 
@@ -68,9 +68,9 @@ Each instance in the processed JSONL manifests represents an atomic, document-le
 
 ### Splits and Token Budget
 Partitioned at the document boundary **before** chunking and tokenization (Rule 7):
-- **Train Split:** `4,890` documents | `8,426,710` tokens (85.0%)
-- **Validation Split:** `431` documents | `758,365` tokens (7.5%)
-- **Test Split:** `431` documents | `871,678` tokens (7.5%)
+- **Train Split:** `4,919` documents | `8,428,951` tokens (85.0%)
+- **Validation Split:** `444` documents | `819,150` tokens (7.5%)
+- **Test Split:** `447` documents | `889,238` tokens (7.5%)
 
 ## Dataset Governance & Provenance
 Every raw component has verified legal provenance tracked in `data/manifests/source_register.csv`:
@@ -86,7 +86,7 @@ Every raw component has verified legal provenance tracked in `data/manifests/sou
 3. **Language Detection:** Restricted strictly to English (`en`).
 4. **Deduplication:** Exact SHA-256 and MinHash LSH ($s \ge 0.85$). ADR-006 domain prioritization applied.
 5. **Quality Filtering:** Bounded by minimum length, repetition entropy, symbol ratio, and domain relevance.
-6. **Privacy:** Masked all emails (`0`), phones (`2`), IDs (`0`), and IPs (`2`).
+6. **Privacy:** Masked all emails (`0`), phones (`3`), IDs (`0`), and IPs (`2`).
 
 ## Ethical Considerations & Limitations
 - **Evaluation Benchmark Isolation:** Evaluation benchmarks (`SciQ`, `AI2 ARC`) are isolated in `data/eval/` and verified to possess **zero** document or token overlap with the pretraining corpus.

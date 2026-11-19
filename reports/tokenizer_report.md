@@ -1,6 +1,6 @@
 # Tokenizer Evaluation & Architecture Selection Report (Gate G3)
 
-**Generated:** 2026-11-19 10:40:20 UTC  
+**Generated:** 2026-11-19 13:33:56 UTC  
 **Selected Version:** `bpe_16k` (Vocabulary Size: `16,384`)  
 **Compliance Status:** ✅ **PASSED GATE G3** (Self-Trained Byte-Level BPE, Zero Unknowns, Deterministic)
 

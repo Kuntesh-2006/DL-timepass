@@ -120,6 +120,22 @@ def test_pii_masking_with_reported_counts():
     assert counts["ip"] == 1
 
 
+def test_pii_preserves_numbers_code_and_matrices():
+    """Verify that numbers, software versions, DOIs, ISBNs, and decimal matrices are NOT masked."""
+    technical_text = (
+        "Transition matrix P = [0.90 0.10; 0.50 0.50]. "
+        "Installed numpy version 1.24.3.1 and torch 2.1.0 on cluster. "
+        "Reference: doi:10.1177/109442819814003, ISBN 978-0471097259, and vector (-1321001211)."
+    )
+    masked_text, counts = mask_pii(technical_text)
+    assert counts["phone"] == 0, f"Expected 0 phone matches, got {counts['phone']}"
+    assert counts["ip"] == 0, f"Expected 0 IP matches, got {counts['ip']}"
+    assert "0.90" in masked_text
+    assert "1.24.3.1" in masked_text
+    assert "doi:10.1177/109442819814003" in masked_text
+    assert "978-0471097259" in masked_text
+
+
 def test_quality_filters_handcrafted():
     """Verify handcrafted examples trigger individual rejection criteria."""
     # 1. Too short

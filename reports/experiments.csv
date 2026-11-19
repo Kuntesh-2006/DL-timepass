@@ -1,0 +1,10 @@
+experiment_id,run_name,hypothesis,architecture,vocab_size,context_len,token_budget,data_stream,train_loss,val_loss,val_ppl,val_bpb,domain_val_loss,general_val_loss,tokens_per_sec,step_time_ms,peak_mem_mb,checkpoint_hash,status
+MAIN_RUN,Main Pretraining Standard-42M,Full domain-mixed pretraining for ML Education Assistant,standard-42m,16384,512,30000000,mixed,,,,,,,,,,,planned
+P1_GENERAL,General-Only Corpus Ablation,General anchor data alone yields suboptimal domain modelling,standard-42m,16384,512,10000000,general_only,,,,,,,,,,,planned
+P1_MIXED,Domain-Mixed Corpus Control,Curated domain-mixed data enhances domain validation cross-entropy,standard-42m,16384,512,10000000,mixed,,,,,,,,,,,planned
+P2_COMPACT_25M,Model Capacity Ablation (25M),Compact 25M model achieves higher throughput at modest perplexity penalty,compact-25m,16384,512,10000000,mixed,,,,,,,,,,,planned
+P2_STANDARD_42M,Model Capacity Control (42M),Standard 42M model achieves lower cross-entropy with higher capacity,standard-42m,16384,512,10000000,mixed,,,,,,,,,,,planned
+P3_VOCAB_16K,Tokenizer Vocabulary Control (16k),16k BPE balances embedding memory (19.9%) and domain fertility,standard-42m,16384,512,10000000,mixed,,,,,,,,,,,planned
+P3_VOCAB_24K,Tokenizer Vocabulary Ablation (24k),24k BPE improves bits-per-byte and domain fragmentation at +4.2M param cost,standard-42m,24576,512,10000000,mixed,,,,,,,,,,,planned
+P4_CONTEXT_256,Context Window Ablation (256),Short context (256) trains with higher token throughput but poorer long-context modelling,standard-42m,16384,256,10000000,mixed,,,,,,,,,,,planned
+P4_CONTEXT_512,Context Window Control (512),Full context (512) models multi-step derivations more accurately,standard-42m,16384,512,10000000,mixed,,,,,,,,,,,planned

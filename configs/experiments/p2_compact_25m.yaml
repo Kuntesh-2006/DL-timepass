@@ -1,0 +1,43 @@
+# STATUS: DRAFT (Pending corpus approval, tokenizer selection, and CUDA benchmark)
+# Experiment Configuration: P2 Model Capacity Ablation (25M parameters)
+# Compares capability and cost vs standard-42M model under identical 10M token budget
+run_id: "P2_COMPACT_25M"
+seed: 42
+device: "cuda"
+
+model:
+  name: "compact-domain-llm-25m"
+  vocab_size: 16384
+  max_seq_len: 512
+  d_model: 384                  # Scaled down hidden dim
+  n_layers: 8                   # 8 layers with d=384 -> 25.17M total params
+  n_heads: 6                    # 6 heads (head_dim = 64)
+  d_ff: 1536                    # SwiGLU 4 * d_model
+  dropout: 0.1
+  positional_encoding: "rope"
+  activation: "swiglu"
+  norm_type: "rmsnorm"
+  tie_embeddings: true
+  attn_mode: "fused"
+
+training:
+  target_tokens: 10000000       # 10M tokens
+  batch_size: 32
+  micro_batch_size: 8
+  gradient_accumulation_steps: 4
+  seq_len: 512
+  learning_rate: 8.0e-4         # Slightly higher LR appropriate for smaller model
+  min_learning_rate: 8.0e-5
+  warmup_steps: 100
+  lr_schedule: "cosine"
+  weight_decay: 0.1
+  grad_clip: 1.0
+  mixed_precision: "fp16"
+  eval_interval_steps: 50
+  save_checkpoint_steps: 250
+  log_interval_steps: 10
+
+data:
+  stream_filter: "all"
+  tokenizer_path: "artifacts/tokenizer/bpe_16k"
+  shards_dir: "data/processed/shards/bpe_16k"

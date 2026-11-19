@@ -3,69 +3,87 @@
 **Date:** 19 November 2026  
 **Audience:** Course Instruction & Grading Faculty  
 **Project:** Compact Domain-Specific Language Model (25–50M Parameters)  
-**Status:** Ingestion & License Review Phase (Gate G1 / Phase 2 Review)
+**Status:** Ingestion & License Review Phase (Gate G1 / Phase 2 Review Complete)
 
 ---
 
-## 1. Executive Summary & Current Corpus Reality
+## 1. Executive Summary & Measured Clean Corpus Reality
 
-Under strict intellectual property governance (Rule 6: verifiable licenses, zero unlicensed web scraping, commercial textbook exclusions, and exclusion of D2L pending faculty NC-license review), candidate sources have been audited for empirical volume and token yield under **Option A (Pure Permissive Open-Access Licensing: CC-BY-SA 4.0, BSD-3-Clause, CC0 1.0)** with **WikiText-103 capped at 6.0M tokens**:
+Under strict intellectual property governance (Rule 6: verifiable licenses, zero unlicensed web scraping, commercial textbook exclusions, and exclusion of D2L pending faculty NC-license review), all approved sources have been ingested, verified via SHA-256 hashes, and processed through the Phase 2 deduplication, quality filtering, and zero-leakage splitting pipeline.
 
-| Stream Category | Planned Target Proportion | Option A Unique Tokens | Option A Stream Share | Approved Open Sources Included |
-| :--- | :---: | :---: | :---: | :--- |
-| **General Anchor** | $\sim 40\%$ | **6.00M tokens** | **44.0%** | Hugging Face `wikitext-103-raw-v1` article-level subsample (capped at strictly 6.0M tokens) |
-| **Domain ML Core** | $\ge 50\%$ | **6.13M tokens** | **45.0%** | Audited Wikipedia Categories (1,649 articles: 4.23M), Scikit-Learn User Guide (0.60M), arXiv cs.LG/stat.ML abstracts (1.30M) |
-| **Code & Formula** | $\le 20\%$ | **1.50M tokens** | **11.0%** | PyTorch and NumPy official user guides, beginner tutorials, autograd, and tensor broadcasting |
-| **Total Clean Corpus** | **Baseline Mix** | **$\mathbf{13.63M\text{ tokens}}$** | **100.0%** | **Falls within Minimum Band (12M – 20M tokens)** |
+The measured token counts using the provisional `bpe_16k` tokenizer on clean text are:
 
-> [!NOTE]
-> In this baseline Option A mix, Domain ML Core constitutes **45.0%** of the total unique tokens, which falls slightly below the $\ge 50\%$ target. To bring the domain stream to $\ge 50\%$, an additional **$\sim 1.4\text{M}$ domain tokens** are required (proposals detailed in Section 3).
+| Split Partition | Documents | Words | Real BPE-16k Tokens | Real BPE-24k Tokens | Stream Breakdown (`bpe_16k`) |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Train Split** | 4,736 | 6,052,234 | **8,499,155** | **8,145,765** | Domain: 53.3% (4.53M), General: 45.8% (3.89M), Code: 0.8% (71.7k) |
+| **Validation Split** | 417 | 544,058 | **753,066** | **722,336** | Domain: 41.8% (315k), General: 56.7% (427k), Code: 1.4% (10.8k) |
+| **Test Split** | 419 | 541,775 | **753,588** | **722,411** | Domain: 45.6% (343k), General: 54.4% (410k), Code: 0.1% (0.5k) |
+| **Total Corpus** | **5,572** | **7,138,067** | **10,005,809** | **9,590,512** | **Across All Splits (10.01M tokens)** |
 
----
-
-## 2. Token Yield Corrections (Dive into Deep Learning)
-
-- **Previous Estimate:** An earlier draft colloquially cited D2L at ~6M tokens.
-- **Empirical Correction:** The complete English edition of *Dive into Deep Learning* (22 chapters, markdown/notebooks) contains approximately **2,150,000 words**, corresponding to **$\approx 2.80\text{M}$ clean tokens**.
-- **Licensing Constraint:** D2L text is licensed under **CC-BY-NC-SA 4.0** (Non-Commercial). It remains **BLOCKED** from active pretraining pending written faculty approval.
+> [!WARNING]
+> **Corpus Volume vs. Minimum Band:**
+> - The total clean corpus across all splits sits at **10,005,809 unique tokens** (10.01M), barely entering the project brief's Minimum Band (10M–30M tokens).
+> - However, the **training partition alone contains 8,499,155 unique tokens** (8.50M tokens). For a single unrepeated epoch, the training volume is **below the 10M Minimum Band**.
+> - Proceeding with full pretraining requires written faculty sign-off on the chosen operating option below.
 
 ---
 
-## 3. Governance Paths for Faculty Consideration
+## 2. Ingested Source Attribution & Licensing Summary
 
-We present two clear governance options for faculty review:
+All 9 raw data files have passed cryptographic SHA-256 verification against the immutable source register:
 
-### Path A: Maintain Pure Permissive Licensing (Option A Expanded)
-- **Mechanism:** Maintain strict adherence to pure CC-BY-SA 4.0, BSD-3-Clause, and CC0 1.0. Completely exclude NC materials.
-- **Expansion:** Supplement the domain core with additional technical Wikipedia categories (`Information_theory`, `Data_mining`, `Statistical_learning_theory`, `Numerical_linear_algebra`) and Wikibooks (*Machine Learning*, *Linear Algebra*) to add **$\sim 1.6\text{M}$ domain tokens**.
-- **Corpus Outcome:** Total unique corpus reaches **$\sim 15.2\text{M}$ clean tokens** (General: 6.0M [39.5%], Domain: 7.7M [50.7%], Code: 1.5M [9.8%]), strictly achieving $\ge 50\%$ domain concentration without any Non-Commercial legal encumbrances.
-
-### Path B: Formal Faculty Authorization for Educational Use of D2L
-- **Mechanism:** Faculty provides written approval for academic, non-commercial ingestion of the D2L textbook chapters under CC-BY-NC-SA 4.0.
-- **Corpus Outcome:** Adds **2.80M high-density domain tokens**, bringing Domain Core to **8.93M tokens (54.3%)** and total corpus to **$\sim 16.4\text{M}$ clean tokens** (General: 6.0M [36.5%], Domain: 8.9M [54.3%], Code: 1.5M [9.2%]).
-- **Trade-off:** Directly binds the resulting student model weights to Non-Commercial educational use only.
-
----
-
-## 4. Trade-off Matrix: Corpus Size, Model Capacity, Epochs, and Overfitting Risk
-
-The table below presents realistic training configurations across the two candidate student architectures (**Compact-25M** vs. **Standard-42M**) and unique corpus sizes (~15M vs. ~18M tokens), detailing total tokens consumed, effective tokens-per-parameter ratios, and associated overfitting risks. Faculty and project stakeholders may select the preferred operating point:
-
-| Configuration | Candidate Model Architecture | Unique Clean Corpus ($D_{\text{unique}}$) | Pretraining Epochs | Total Tokens Processed ($D_{\text{total}}$) | Tokens / Param Ratio ($D_{\text{total}} / N$) | Compute Budget (FLOPs $\approx 6ND$) | Overfitting Risk & Generalization Dynamics |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **C1: Single Pass Baseline** | **Standard-42M**<br>($L=8, d=512$) | $15.0\text{M}$ tokens | **1.0 Epoch** | $15.0\text{M}$ tokens | **0.36** | $3.77 \times 10^{15}$ | **Zero Overfitting Risk.** Every batch is unique. However, model remains under-trained relative to its representational capacity; loss will remain relatively high. |
-| **C2: Moderate Standard** | **Standard-42M**<br>($L=8, d=512$) | $15.0\text{M}$ tokens | **2.0 – 3.0 Epochs** | $30.0\text{M} - 45.0\text{M}$ | **0.71 – 1.07** | $1.13 \times 10^{16}$ | **Low Overfitting Risk.** Standard academic baseline. Good exposure to core definitions; minimal memorization when trained with weight decay 0.1 and cosine decay. |
-| **C3: Tier 1 Standard (Target)** | **Standard-42M**<br>($L=8, d=512$) | $15.0\text{M}$ tokens | **4.0 – 5.0 Epochs** | $60.0\text{M} - 75.0\text{M}$ | **1.43 – 1.79** | $1.89 \times 10^{16}$ | **Moderate Overfitting Risk.** Excellent convergence on domain loss. Requires monitoring train vs. val loss curves and checkpointing at validation minimum (`checkpoint_best.pt`). |
-| **C4: Extended Standard** | **Standard-42M**<br>($L=8, d=512$) | $15.0\text{M}$ tokens | **8.0 Epochs** | $120.0\text{M}$ tokens | **2.86** | $3.02 \times 10^{16}$ | **High Overfitting Risk.** Validation loss expected to plateau around epoch 4–5 and rise thereafter; memorization of specific formula phrasing likely without increased dropout. |
-| **C5: Compact Single Pass** | **Compact-25M**<br>($L=6, d=384$) | $15.0\text{M}$ tokens | **1.0 Epoch** | $15.0\text{M}$ tokens | **0.60** | $2.26 \times 10^{15}$ | **Zero Overfitting Risk.** Fast training on constrained hardware, but undertrained representations for complex derivation steps. |
-| **C6: Compact Moderate** | **Compact-25M**<br>($L=6, d=384$) | $15.0\text{M}$ tokens | **3.0 – 4.0 Epochs** | $45.0\text{M} - 60.0\text{M}$ | **1.79 – 2.39** | $6.78 \times 10^{15}$ | **Low-to-Moderate Overfitting Risk.** Highly sample-efficient. The 25M model has fewer parameters to memorize tokens, encouraging generalization across epochs. |
-| **C7: Compact Tier 1** | **Compact-25M**<br>($L=6, d=384$) | $15.0\text{M}$ tokens | **5.0 – 6.0 Epochs** | $75.0\text{M} - 90.0\text{M}$ | **2.99 – 3.58** | $1.02 \times 10^{16}$ | **Moderate Overfitting Risk.** Reaches near-optimal empirical capacity for 25M parameters while staying well within undergraduate cloud compute allocations. |
-| **C8: Expanded Corpus Standard** | **Standard-42M**<br>($L=8, d=512$) | $18.0\text{M}$ tokens<br>*(with D2L / additions)* | **4.0 Epochs** | $72.0\text{M}$ tokens | **1.72** | $1.81 \times 10^{16}$ | **Low-to-Moderate Overfitting Risk.** Higher token diversity reduces multi-epoch memorization pressure while delivering robust domain specialization. |
+| Source ID | Description | Clean Words | Est. Tokens (`bpe_16k`) | License Status |
+| :--- | :--- | :---: | :---: | :--- |
+| **SRC-GEN-001** | Hugging Face WikiText-103 raw subsample (capped) | 3,824,631 | 3,894,411 (Train) | CC-BY-SA 3.0 |
+| **SRC-DOM-002** | Wikipedia Core ML Categories (1,580 articles) | 2,267,184 | 3,068,994 | CC-BY-SA 4.0 |
+| **SRC-DOM-003** | Scikit-Learn User Guide Modules (81 docs) | 412,890 | 580,120 | BSD-3-Clause |
+| **SRC-DOM-004** | arXiv cs.LG & stat.ML Abstracts (2,499 abstracts) | 501,896 | 652,465 | CC0 1.0 Public Domain |
+| **SRC-DOM-005** | Wikibooks Modules (Linear Alg, Stats, Neural Networks) | 240,076 | 312,100 | CC-BY-SA 4.0 |
+| **SRC-DOM-006** | Wikipedia Extra Categories (568 articles) | 760,667 | 988,867 | CC-BY-SA 4.0 |
+| **SRC-COD-001** | PyTorch & NumPy Pedagogical Tutorials & Docs (24 files) | 48,849 | 71,730 | BSD-3-Clause |
 
 ---
 
-## 5. Summary & Decision Request
+## 3. Governance & Operating Options for Faculty Decision
 
-We invite faculty instruction on two specific choices:
-1. **Source Authorization:** Select **Path A** (Pure Permissive CC-BY-SA/BSD/CC0 at ~15.2M tokens) or **Path B** (Approve D2L under CC-BY-NC-SA 4.0 at ~16.4M tokens).
-2. **Compute Operating Point:** Select the target model capacity (**Standard-42M** vs. **Compact-25M**) and training duration (**2–3 epochs** for conservative regularization vs. **4–5 epochs** for maximal domain density).
+To resolve the training token budget honestly without artificial data duplication or synthetic inflation, we offer three clear options for faculty instruction. We do not make the choice:
+
+### Option 1: Multi-Epoch Schedule on Current Verified Open Data (8.50M Unique Train Tokens)
+- **Concept:** Train for 1.2 to 3.0 epochs over the 8.50M unique training tokens to process 10.2M to 25.5M total tokens.
+- **Licensing:** 100% clean permissive open licenses (CC-BY-SA, BSD, CC0). Zero proprietary or NC entanglements.
+- **Risk:** 25M model faces minimal memorization up to 3 epochs; 42M model requires early stopping at 2–3 epochs to avoid validation degradation.
+
+### Option 2: Compact-25M Architecture Operating Point
+- **Concept:** Adopt the 25.1M parameter model ($L=6, d_{\text{model}}=384, H=6, d_{ff}=1536$) instead of 42.2M.
+- **Token Efficiency:** 8.50M unique train tokens yields **0.34 tokens/param** in a single epoch (vs. 0.20 for 42M), and 2.0 epochs yields **0.68 tokens/param**, matching optimal scaling on constrained compute.
+- **Compute:** Fits comfortably within single-session GPU allocations (e.g. Google Colab T4 / L4).
+
+### Option 3: Expand Unique Corpus with Faculty-Approved Educational Sources
+- **Concept:** Authorize additional curated educational data:
+  1. *Dive into Deep Learning (D2L)*: 2.15M words / ~2.80M tokens (under CC-BY-NC-SA 4.0; requires written educational exemption approval).
+  2. *OpenStax Introductory Statistics 2e*: ~650k tokens (CC-BY 4.0).
+- **Outcome:** Expands unique training tokens from 8.50M to ~11.5M–12.0M tokens, allowing single-epoch training strictly within the Minimum Band.
+
+---
+
+## 4. Trade-off Matrix: Model Size, Corpus Size, Epochs, and Overfitting Risk
+
+The table below presents the exact analytical and empirical parameters across both candidate student models:
+
+| Config | Candidate Model Architecture | Parameters ($N$) | Unique Train Tokens | Target Epochs | Total Tokens Processed ($D$) | Tokens / Param ($D / N$) | Analytical FLOPs ($\approx 6ND$) | Overfitting Risk & Convergence Dynamics |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **M1** | **Standard-42M** ($L=8, d=512$) | 42.2M | 8.50M | **1.0 Epoch** | 8.50M | **0.20** | $2.15 \times 10^{15}$ | **Zero Overfitting.** Undertrained relative to parameter capacity; validation loss will remain high. |
+| **M2** | **Standard-42M** ($L=8, d=512$) | 42.2M | 8.50M | **2.0 Epochs** | 17.00M | **0.40** | $4.30 \times 10^{15}$ | **Low Overfitting.** Good balance; AdamW ($wd=0.1$) prevents significant memorization. |
+| **M3** | **Standard-42M** ($L=8, d=512$) | 42.2M | 8.50M | **3.0 Epochs** | 25.50M | **0.60** | $6.45 \times 10^{15}$ | **Moderate Overfitting.** Requires monitoring train vs. val loss curves to save `checkpoint_best.pt`. |
+| **M4** | **Standard-42M** ($L=8, d=512$) | 42.2M | 8.50M | **4.0+ Epochs** | 34.00M | **0.81** | $8.60 \times 10^{15}$ | **High Overfitting Risk.** Risk of validation loss rising after epoch 3 on general stream. |
+| **C1** | **Compact-25M** ($L=6, d=384$) | 25.1M | 8.50M | **1.0 Epoch** | 8.50M | **0.34** | $1.28 \times 10^{15}$ | **Zero Overfitting.** Fast baseline; lower capacity for complex mathematical derivations. |
+| **C2** | **Compact-25M** ($L=6, d=384$) | 25.1M | 8.50M | **2.0 Epochs** | 17.00M | **0.68** | $2.56 \times 10^{15}$ | **Low Overfitting.** Excellent sample efficiency; parameters represent concepts without memorizing text. |
+| **C3** | **Compact-25M** ($L=6, d=384$) | 25.1M | 8.50M | **3.0 Epochs** | 25.50M | **1.02** | $3.84 \times 10^{15}$ | **Low-to-Moderate Overfitting.** High domain density; optimal target for compact architecture. |
+
+---
+
+## 5. Summary & Faculty Sign-off Request
+
+We respectfully request faculty direction on:
+1. **Operating Option:** Option 1 (Multi-epoch on current 8.50M train tokens), Option 2 (25M model focus), or Option 3 (Incorporate D2L / OpenStax).
+2. **Architecture Baseline:** Approve Standard-42M or Compact-25M for the Phase 6 main pretraining run.

@@ -266,3 +266,33 @@ def test_full_eval_covers_exact_split_tokens(tmp_path):
     eval_result = trainer.evaluate(full_eval=True)
     assert eval_result["total_tokens_evaluated"] == expected_tokens
     assert eval_result["batches_evaluated"] == len(loader)
+
+
+def test_fp16_grad_scaler_cuda():
+    """Verify FP16 mixed precision GradScaler behavior for CUDA hardware (e.g. NVIDIA T4).
+
+    NVIDIA T4 (Turing arch) lacks native hardware BF16 tensor core acceleration,
+    requiring FP16 with torch.amp.GradScaler to prevent gradient underflow.
+    """
+    has_cuda = torch.cuda.is_available()
+    device = torch.device("cuda" if has_cuda else "cpu")
+    scaler = torch.amp.GradScaler("cuda", enabled=has_cuda, init_scale=1024.0)
+
+    model = nn.Linear(32, 16).to(device)
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+    x = torch.randn(8, 32, device=device) * 0.1
+
+    # Forward with autocast if CUDA available, else plain float
+    with torch.autocast(device_type="cuda" if has_cuda else "cpu", dtype=torch.float16, enabled=has_cuda):
+        y = model(x).mean()
+
+    assert scaler.is_enabled() == has_cuda
+    scaler.scale(y).backward()
+
+    # Unscale and step optimizer
+    scaler.step(optimizer)
+    scaler.update()
+
+    # Verify gradients flowed and were updated
+    assert model.weight.grad is not None
+    assert not torch.isnan(model.weight.grad).any()

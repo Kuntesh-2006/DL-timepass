@@ -228,8 +228,20 @@ def mask_pii(
     counts["email"] = len(emails_found)
     text = re.sub(email_pattern, tokens["email"], text)
 
-    # 2. Phone masking (International & US formats, e.g. +1-555-123-4567, (555) 123-4567)
-    phone_pattern = r"(?:\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b"
+    # 2. Tightened phone masking:
+    # Requires standard phone separators, area codes not starting with 0/1,
+    # and strictly excludes DOIs, ISBNs (978/979), ISSNs, and continuous matrix numbers.
+    phone_pattern = (
+        r"(?<![0-9a-zA-Z/.:])"
+        r"(?<!ISBN\s)(?<!ISBN:)(?<!97[89]-)"
+        r"(?:\+?1[-.\s])?"
+        r"(?:\([2-9]\d{2}\)|[2-9]\d{2})"
+        r"[-.\s]"
+        r"[2-9]\d{2}"
+        r"[-.\s]"
+        r"\d{4}"
+        r"(?![0-9])"
+    )
     phones_found = re.findall(phone_pattern, text)
     counts["phone"] = len(phones_found)
     text = re.sub(phone_pattern, tokens["phone"], text)
@@ -240,10 +252,19 @@ def mask_pii(
     counts["id"] = len(ids_found)
     text = re.sub(id_pattern, tokens["id"], text)
 
-    # 4. IPv4 address masking (ignoring semantic version strings like 1.2.3.4)
-    ip_pattern = r"\b(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\b"
-    # Filter out potential version numbers
+    # 4. Tightened IPv4 address masking (first octet 1-223 to exclude decimal matrices, ignores software version strings)
+    ip_pattern = (
+        r"(?<![0-9a-zA-Z_.])"
+        r"(?:(?:22[0-3]|2[0-1][0-9]|1[0-9]{2}|[1-9][0-9]?)\.)"
+        r"(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]?|0)\.){2}"
+        r"(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]?|0)"
+        r"(?![0-9a-zA-Z_.])"
+    )
     def ip_repl(m: re.Match) -> str:
+        start = max(0, m.start() - 20)
+        prefix = text[start:m.start()].lower()
+        if any(k in prefix for k in ["version", "v.", "v ", "numpy", "torch", "python", "scipy", "release", "build", "kernel", "libc"]):
+            return m.group(0)
         counts["ip"] += 1
         return tokens["ip"]
 

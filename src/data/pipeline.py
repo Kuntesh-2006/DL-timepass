@@ -154,6 +154,42 @@ def parse_raw_sources(raw_dir: Path) -> List[Dict[str, Any]]:
                     "text": f"= {title} =\n" + body,
                 })
 
+    # 6. Wikibooks Curated Modules (SRC-DOM-005)
+    p_dom5 = raw_dir / "SRC-DOM-005_wikibooks_modules.txt"
+    if p_dom5.exists():
+        text = p_dom5.read_text(encoding="utf-8", errors="ignore")
+        parts = re.split(r"(?m)^\s*=\s+([^=]+)\s+=\s*$", text)
+        for i in range(1, len(parts), 2):
+            title = parts[i].strip()
+            body = parts[i + 1].strip()
+            if body:
+                documents.append({
+                    "doc_id": f"SRC-DOM-005_{len(documents)+1:06d}",
+                    "source_id": "SRC-DOM-005",
+                    "title": title,
+                    "stream": "domain",
+                    "license": "CC-BY-SA-4.0",
+                    "text": f"= {title} =\n" + body,
+                })
+
+    # 7. Wikipedia Additional Technical Categories (SRC-DOM-006)
+    p_dom6 = raw_dir / "SRC-DOM-006_wikipedia_extra_categories.txt"
+    if p_dom6.exists():
+        text = p_dom6.read_text(encoding="utf-8", errors="ignore")
+        parts = re.split(r"(?m)^\s*=\s+([^=]+)\s+=\s*$", text)
+        for i in range(1, len(parts), 2):
+            title = parts[i].strip()
+            body = parts[i + 1].strip()
+            if body:
+                documents.append({
+                    "doc_id": f"SRC-DOM-006_{len(documents)+1:06d}",
+                    "source_id": "SRC-DOM-006",
+                    "title": title,
+                    "stream": "domain",
+                    "license": "CC-BY-SA-4.0",
+                    "text": f"= {title} =\n" + body,
+                })
+
     return documents
 
 

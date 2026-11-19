@@ -1,8 +1,10 @@
 """Empirical throughput, latency, and memory benchmark script for real 42M student model.
 
 Strict Rule 5 Compliance: Measures actual execution performance without extrapolation.
+Accepts CLI arguments --device and --precision, and writes reports/tables/benchmark_<device>.csv.
 """
 
+import argparse
 import csv
 from pathlib import Path
 import sys
@@ -60,7 +62,7 @@ def benchmark_configuration(
 
     step_times = []
 
-    print(f"\nRunning benchmark: device={device.type}, precision={precision}, batch_size={batch_size}, seq_len={seq_len}...")
+    print(f"\nRunning benchmark: device={device}, precision={precision}, batch_size={batch_size}, seq_len={seq_len} ({num_steps} steps)...")
 
     for step in range(num_steps):
         t0 = time.perf_counter()
@@ -90,13 +92,15 @@ def benchmark_configuration(
             step_times.append(dt)
 
     measured_steps = len(step_times)
-    mean_step_sec = sum(step_times) / measured_steps
+    mean_step_sec = sum(step_times) / max(measured_steps, 1)
     mean_step_ms = mean_step_sec * 1000.0
-    tokens_per_sec = tokens_per_step / mean_step_sec
+    tokens_per_sec = tokens_per_step / max(mean_step_sec, 1e-6)
     peak_mem_mb = get_memory_mb(device)
 
+    dev_str = device.type if device.type == "cpu" else f"cuda_{torch.cuda.get_device_name(device).lower().replace(' ', '_').replace('-', '_')}"
+
     return {
-        "device": device.type if device.type == "cpu" else f"{device.type}_{torch.cuda.get_device_name(0).replace(' ', '_')}",
+        "device": dev_str,
         "precision": precision,
         "parameters": model.count_parameters()["total_parameters"],
         "batch_size": batch_size,
@@ -111,6 +115,15 @@ def benchmark_configuration(
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Empirical throughput benchmark for compact LLM")
+    parser.add_argument("--device", type=str, default=None, help="Device to benchmark on (e.g. 'cpu', 'cuda', 'cuda:0')")
+    parser.add_argument("--precision", type=str, default=None, choices=["fp32", "fp16", "bf16", "all"], help="Precision to test")
+    parser.add_argument("--batch-size", type=int, default=None, help="Micro-batch size")
+    parser.add_argument("--seq-len", type=int, default=512, help="Sequence length")
+    parser.add_argument("--num-steps", type=int, default=30, help="Number of benchmark steps")
+    parser.add_argument("--warmup-steps", type=int, default=5, help="Warmup steps to exclude")
+    args = parser.parse_args()
+
     print("=" * 75)
     print("🔬 EMPIRICAL HARDWARE THROUGHPUT BENCHMARK (REAL 42M MODEL)")
     print("   [STRICT RULE 5: REAL MEASURED NUMBERS ONLY - NO EXTRAPOLATION]")
@@ -122,22 +135,34 @@ def main():
     print(f"Loaded architecture: {model.config.name} ({model.count_parameters()['total_parameters']:,} parameters)")
 
     cuda_avail = torch.cuda.is_available()
-    device = torch.device("cuda:0" if cuda_avail else "cpu")
-    device_name = "cuda" if cuda_avail else "cpu"
-    print(f"Target execution device: {device} ({'GPU: ' + torch.cuda.get_device_name(0) if cuda_avail else 'Host CPU'})")
+    if args.device:
+        device = torch.device(args.device)
+    else:
+        device = torch.device("cuda:0" if cuda_avail else "cpu")
 
-    precisions = ["fp32"]
-    if cuda_avail:
-        precisions.extend(["fp16", "bf16"])
+    print(f"Target execution device: {device} ({'GPU: ' + torch.cuda.get_device_name(device) if device.type == 'cuda' else 'Host CPU'})")
+    model = model.to(device)
 
-    # Batch size: on CPU use batch size 4 or 8 to complete in bounded test time; on GPU use 16 or 32
-    batch_size = 4 if not cuda_avail else 16
-    seq_len = 512
+    # Determine precisions to test
+    if args.precision:
+        if args.precision == "all":
+            precisions = ["fp32"] + (["fp16", "bf16"] if device.type == "cuda" else [])
+        else:
+            precisions = [args.precision]
+    else:
+        precisions = ["fp32"] + (["fp16", "bf16"] if device.type == "cuda" else [])
+
+    batch_size = args.batch_size if args.batch_size is not None else (4 if device.type == "cpu" else 16)
+    seq_len = args.seq_len
 
     results = []
     optimizer = configure_adamw_optimizer(model, lr=6.0e-4, weight_decay=0.1)
 
     for prec in precisions:
+        # Check if bf16 supported on device
+        if prec == "bf16" and device.type == "cuda" and not torch.cuda.is_bf16_supported():
+            print(f"  ⚠️ Skipping bf16: not supported on this CUDA device ({torch.cuda.get_device_name(device)})")
+            continue
         res = benchmark_configuration(
             model=model,
             optimizer=optimizer,
@@ -145,8 +170,8 @@ def main():
             precision=prec,
             batch_size=batch_size,
             seq_len=seq_len,
-            num_steps=30,
-            warmup_steps=5,
+            num_steps=args.num_steps,
+            warmup_steps=args.warmup_steps,
         )
         results.append(res)
         print(f"  • Precision:         {prec}")
@@ -155,7 +180,12 @@ def main():
         print(f"  • Peak Memory:       {res['peak_memory_mb']:.2f} MB")
 
     # Output CSV table
-    device_slug = "cpu" if not cuda_avail else f"cuda_{torch.cuda.get_device_name(0).lower().replace(' ', '_').replace('-', '_')}"
+    if device.type == "cpu":
+        device_slug = "cpu"
+    else:
+        raw_name = torch.cuda.get_device_name(device).lower().replace(" ", "_").replace("-", "_")
+        device_slug = f"cuda_{raw_name}"
+
     out_dir = repo_root / "reports" / "tables"
     out_dir.mkdir(parents=True, exist_ok=True)
     out_csv = out_dir / f"benchmark_{device_slug}.csv"

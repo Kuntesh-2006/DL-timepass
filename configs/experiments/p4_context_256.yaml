@@ -1,0 +1,43 @@
+# STATUS: DRAFT (Pending corpus approval, tokenizer selection, and CUDA benchmark)
+# Experiment Configuration: P4 Context Window Ablation (seq_len = 256)
+# Compares short context (256) vs standard context (512) under identical 10M token budget
+run_id: "P4_CONTEXT_256"
+seed: 42
+device: "cuda"
+
+model:
+  name: "compact-domain-llm-42m-ctx256"
+  vocab_size: 16384
+  max_seq_len: 256              # Reduced context window
+  d_model: 512
+  n_layers: 8
+  n_heads: 8
+  d_ff: 2048
+  dropout: 0.1
+  positional_encoding: "rope"
+  activation: "swiglu"
+  norm_type: "rmsnorm"
+  tie_embeddings: true
+  attn_mode: "fused"
+
+training:
+  target_tokens: 10000000       # 10M tokens
+  batch_size: 64                # Micro-batch 16 with grad_accum 4 = 64 (maintains 16,384 tokens/step)
+  micro_batch_size: 16
+  gradient_accumulation_steps: 4
+  seq_len: 256
+  learning_rate: 6.0e-4
+  min_learning_rate: 6.0e-5
+  warmup_steps: 100
+  lr_schedule: "cosine"
+  weight_decay: 0.1
+  grad_clip: 1.0
+  mixed_precision: "fp16"
+  eval_interval_steps: 100
+  save_checkpoint_steps: 500
+  log_interval_steps: 20
+
+data:
+  stream_filter: "all"
+  tokenizer_path: "artifacts/tokenizer/bpe_16k"
+  shards_dir: "data/processed/shards/bpe_16k"

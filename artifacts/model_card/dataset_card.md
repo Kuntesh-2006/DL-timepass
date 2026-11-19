@@ -42,7 +42,7 @@ pretty_name: Machine Learning Educational Pretraining Corpus (Standard Band)
 - **Curated By:** Senior ML Engineering Team (TY BTech Major Project)
 - **Language:** English (`en`)
 - **Domain:** Undergraduate Machine Learning, Deep Learning, and Mathematical Optimization
-- **Token Target:** Standard Band (30M–80M Clean Pretraining Tokens; Current Active Slice: 8,280,605 tokens across 2,981 documents)
+- **Token Target:** Standard Band (30M–80M Clean Pretraining Tokens; Current Active Slice: 10,047,925 tokens across 5,572 documents)
 
 ## Dataset Structure
 
@@ -68,9 +68,9 @@ Each instance in the processed JSONL manifests represents an atomic, document-le
 
 ### Splits and Token Budget
 Partitioned at the document boundary **before** chunking and tokenization (Rule 7):
-- **Train Split:** `2,533` documents | `7,070,494` tokens (85.0%)
-- **Validation Split:** `223` documents | `603,047` tokens (7.5%)
-- **Test Split:** `225` documents | `607,064` tokens (7.5%)
+- **Train Split:** `4,736` documents | `8,540,161` tokens (85.0%)
+- **Validation Split:** `417` documents | `752,743` tokens (7.5%)
+- **Test Split:** `419` documents | `755,021` tokens (7.5%)
 
 ## Dataset Governance & Provenance
 Every raw component has verified legal provenance tracked in `data/manifests/source_register.csv`:
@@ -86,7 +86,7 @@ Every raw component has verified legal provenance tracked in `data/manifests/sou
 3. **Language Detection:** Restricted strictly to English (`en`).
 4. **Deduplication:** Exact SHA-256 and MinHash LSH ($s \ge 0.85$). ADR-006 domain prioritization applied.
 5. **Quality Filtering:** Bounded by minimum length, repetition entropy, symbol ratio, and domain relevance.
-6. **Privacy:** Masked all emails (`1`), phones (`581`), IDs (`10`), and IPs (`55`).
+6. **Privacy:** Masked all emails (`0`), phones (`2`), IDs (`73`), and IPs (`2`).
 
 ## Ethical Considerations & Limitations
 - **Evaluation Benchmark Isolation:** Evaluation benchmarks (`SciQ`, `AI2 ARC`) are isolated in `data/eval/` and verified to possess **zero** document or token overlap with the pretraining corpus.

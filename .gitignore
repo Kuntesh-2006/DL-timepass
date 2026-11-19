@@ -72,8 +72,12 @@ artifacts/checkpoints/**
 *.safetensors
 
 # Vector Indices (Heavy binary blobs)
-artifacts/vector_index/*
-!artifacts/vector_index/.gitkeep
+artifacts/vector_index/**
+!artifacts/vector_index/**/
+!artifacts/vector_index/**/*manifest*.json
+!artifacts/vector_index/**/.gitkeep
+*.npy
+*.faiss
 
 # Pilot & Training run outputs
 artifacts/train_logs.jsonl

@@ -1,0 +1,8 @@
+{
+  "index_dir": "C:\\Users\\KUNTESH KOTHAWADE\\Desktop\\DL\\domain-llm-agent\\artifacts\\vector_index\\size_1024",
+  "chunk_count": 736,
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_dim": 384,
+  "metadata_sha256": "09eb9f43f71dadd34a1123a528f5a54412abb41e9b60d0acff1967f817d27c9e",
+  "built_at": "2026-11-19T14:19:51Z"
+}

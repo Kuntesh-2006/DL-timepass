@@ -50,6 +50,20 @@ For dense vector retrieval within the educational RAG system, a declared compact
 
 ---
 
+## 2.1 Declared Cross-Encoder Reranker Model (RAG Reranking Only)
+
+For optional passage reranking in Phase 8 RAG evaluations, a declared compact cross-encoder is utilized.
+
+| Attribute | Specification |
+| :--- | :--- |
+| **Model Name** | `cross-encoder/ms-marco-MiniLM-L-6-v2` |
+| **Model Parameters** | ~22.7 Million parameters |
+| **Declared Purpose** | Compute offline query-passage relevance scores for top candidate reranking |
+| **Execution Sandbox** | Purely feature inference; switchable by config (`cross_encoder`, `lightweight`, or `none`) |
+| **License Compliance** | Apache License 2.0 |
+
+---
+
 ## 3. Hardware Environment & Compute Budget
 
 - **Target Compute Specification:**

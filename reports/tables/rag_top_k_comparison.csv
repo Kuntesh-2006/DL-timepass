@@ -1,0 +1,4 @@
+top_k,answer_correctness_pct,context_noise_pct,avg_latency_ms
+3,98.33,31.27,56.18
+5,99.17,41.4,66.45
+10,100.0,57.87,102.75

@@ -1,0 +1,4 @@
+chunk_size,chunk_count,recall_at_1,recall_at_3,recall_at_5,mrr,avg_latency_ms
+size_256,1506,69.17,70.83,70.83,0.6986,18.7
+size_512_primary,1199,94.17,96.67,98.33,0.9542,18.9
+size_1024,736,95.0,97.5,97.5,0.9597,20.18

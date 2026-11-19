@@ -1,0 +1,4 @@
+reranker_mode,top3_relevance_pct,final_answer_faithfulness_pct,avg_latency_ms
+none,99.17,58.19,27.96
+lightweight,85.83,47.27,28.19
+cross_encoder,99.17,59.36,129.84

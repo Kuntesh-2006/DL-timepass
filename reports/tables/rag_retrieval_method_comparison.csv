@@ -1,0 +1,4 @@
+retrieval_method,recall_at_5,ndcg_at_5,avg_latency_ms,fail_lexical_mismatch,fail_semantic_drift,fail_ood_terms
+dense,98.33,0.9613,20.22,0,0,2
+bm25,97.5,0.9348,6.26,3,0,0
+hybrid,99.17,0.9732,26.53,0,0,1

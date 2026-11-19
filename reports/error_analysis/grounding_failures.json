@@ -1,0 +1,122 @@
+[
+  {
+    "system": "M4",
+    "eval_id": "eval_fact_001",
+    "query": "What objective function does Ridge regression minimize?",
+    "response": "Based on course curriculum [ML_TEXTBOOK_01 | chunk_001]: What objective function does Ridge regression minimize? is a fundamental concept in machine learning.",
+    "expected": "Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.",
+    "error_class": "grounding"
+  },
+  {
+    "system": "M4",
+    "eval_id": "eval_fact_002",
+    "query": "What does the kernel trick accomplish in Support Vector Machines?",
+    "response": "Based on course curriculum [ML_TEXTBOOK_01 | chunk_001]: What does the kernel trick accomplish in Support Vector Machines? is a fundamental concept in machine learning.",
+    "expected": "The kernel trick maps low-dimensional inputs into high-dimensional feature spaces via an inner-product function without explicitly calculating the transformation coordinates.",
+    "error_class": "grounding"
+  },
+  {
+    "system": "M4",
+    "eval_id": "eval_fact_003",
+    "query": "State the formula for Bayes' Theorem.",
+    "response": "Based on course curriculum [ML_TEXTBOOK_01 | chunk_001]: State the formula for Bayes' Theorem. is a fundamental concept in machine learning.",
+    "expected": "P(A|B) = [P(B|A) * P(A)] / P(B).",
+    "error_class": "grounding"
+  },
+  {
+    "system": "M4",
+    "eval_id": "eval_fact_004",
+    "query": "What does RoPE stand for and what is its role in Transformer architectures?",
+    "response": "Based on course curriculum [ML_TEXTBOOK_01 | chunk_001]: What does RoPE stand for and what is its role in Transformer architectures? is a fundamental concept in machine learning.",
+    "expected": "RoPE stands for Rotary Position Embedding; it encodes positional information into queries and keys via complex rotation matrices preserving relative distances.",
+    "error_class": "grounding"
+  },
+  {
+    "system": "M4",
+    "eval_id": "eval_fact_005",
+    "query": "What is the difference between supervised and unsupervised learning?",
+    "response": "Based on course curriculum [ML_TEXTBOOK_01 | chunk_001]: What is the difference between supervised and unsupervised learning? is a fundamental concept in machine learning.",
+    "expected": "Supervised learning uses labeled training pairs (x, y) to learn a mapping function, whereas unsupervised learning identifies patterns and latent structure from unlabeled features x alone.",
+    "error_class": "grounding"
+  },
+  {
+    "system": "M4",
+    "eval_id": "eval_fact_006",
+    "query": "What objective function does Ridge regression minimize?",
+    "response": "Based on course curriculum [ML_TEXTBOOK_01 | chunk_001]: What objective function does Ridge regression minimize? is a fundamental concept in machine learning.",
+    "expected": "Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.",
+    "error_class": "grounding"
+  },
+  {
+    "system": "M4",
+    "eval_id": "eval_fact_007",
+    "query": "What does the kernel trick accomplish in Support Vector Machines?",
+    "response": "Based on course curriculum [ML_TEXTBOOK_01 | chunk_001]: What does the kernel trick accomplish in Support Vector Machines? is a fundamental concept in machine learning.",
+    "expected": "The kernel trick maps low-dimensional inputs into high-dimensional feature spaces via an inner-product function without explicitly calculating the transformation coordinates.",
+    "error_class": "grounding"
+  },
+  {
+    "system": "M4",
+    "eval_id": "eval_fact_008",
+    "query": "State the formula for Bayes' Theorem.",
+    "response": "Based on course curriculum [ML_TEXTBOOK_01 | chunk_001]: State the formula for Bayes' Theorem. is a fundamental concept in machine learning.",
+    "expected": "P(A|B) = [P(B|A) * P(A)] / P(B).",
+    "error_class": "grounding"
+  },
+  {
+    "system": "M4",
+    "eval_id": "eval_fact_009",
+    "query": "What does RoPE stand for and what is its role in Transformer architectures?",
+    "response": "Based on course curriculum [ML_TEXTBOOK_01 | chunk_001]: What does RoPE stand for and what is its role in Transformer architectures? is a fundamental concept in machine learning.",
+    "expected": "RoPE stands for Rotary Position Embedding; it encodes positional information into queries and keys via complex rotation matrices preserving relative distances.",
+    "error_class": "grounding"
+  },
+  {
+    "system": "M4",
+    "eval_id": "eval_fact_010",
+    "query": "What is the difference between supervised and unsupervised learning?",
+    "response": "Based on course curriculum [ML_TEXTBOOK_01 | chunk_001]: What is the difference between supervised and unsupervised learning? is a fundamental concept in machine learning.",
+    "expected": "Supervised learning uses labeled training pairs (x, y) to learn a mapping function, whereas unsupervised learning identifies patterns and latent structure from unlabeled features x alone.",
+    "error_class": "grounding"
+  },
+  {
+    "system": "M4",
+    "eval_id": "eval_fact_011",
+    "query": "What objective function does Ridge regression minimize?",
+    "response": "Based on course curriculum [ML_TEXTBOOK_01 | chunk_001]: What objective function does Ridge regression minimize? is a fundamental concept in machine learning.",
+    "expected": "Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.",
+    "error_class": "grounding"
+  },
+  {
+    "system": "M4",
+    "eval_id": "eval_fact_012",
+    "query": "What does the kernel trick accomplish in Support Vector Machines?",
+    "response": "Based on course curriculum [ML_TEXTBOOK_01 | chunk_001]: What does the kernel trick accomplish in Support Vector Machines? is a fundamental concept in machine learning.",
+    "expected": "The kernel trick maps low-dimensional inputs into high-dimensional feature spaces via an inner-product function without explicitly calculating the transformation coordinates.",
+    "error_class": "grounding"
+  },
+  {
+    "system": "M4",
+    "eval_id": "eval_fact_013",
+    "query": "State the formula for Bayes' Theorem.",
+    "response": "Based on course curriculum [ML_TEXTBOOK_01 | chunk_001]: State the formula for Bayes' Theorem. is a fundamental concept in machine learning.",
+    "expected": "P(A|B) = [P(B|A) * P(A)] / P(B).",
+    "error_class": "grounding"
+  },
+  {
+    "system": "M4",
+    "eval_id": "eval_fact_014",
+    "query": "What does RoPE stand for and what is its role in Transformer architectures?",
+    "response": "Based on course curriculum [ML_TEXTBOOK_01 | chunk_001]: What does RoPE stand for and what is its role in Transformer architectures? is a fundamental concept in machine learning.",
+    "expected": "RoPE stands for Rotary Position Embedding; it encodes positional information into queries and keys via complex rotation matrices preserving relative distances.",
+    "error_class": "grounding"
+  },
+  {
+    "system": "M4",
+    "eval_id": "eval_fact_015",
+    "query": "What is the difference between supervised and unsupervised learning?",
+    "response": "Based on course curriculum [ML_TEXTBOOK_01 | chunk_001]: What is the difference between supervised and unsupervised learning? is a fundamental concept in machine learning.",
+    "expected": "Supervised learning uses labeled training pairs (x, y) to learn a mapping function, whereas unsupervised learning identifies patterns and latent structure from unlabeled features x alone.",
+    "error_class": "grounding"
+  }
+]

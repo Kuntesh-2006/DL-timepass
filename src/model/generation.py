@@ -64,9 +64,17 @@ def generate_tokens(
     curr_ids = input_ids.clone()
     b = curr_ids.shape[0]
 
+    max_len = getattr(model.config, "max_seq_len", 512)
+    # Ensure prompt length does not exceed maximum sequence capacity
+    if curr_ids.shape[1] >= max_len:
+        curr_ids = curr_ids[:, -max_len:]
+
     kv_caches = None
 
     for _ in range(max_new_tokens):
+        if curr_ids.shape[1] >= max_len:
+            break
+
         # Determine tokens to pass to model
         if use_cache and kv_caches is not None:
             # Pass only the newly generated token

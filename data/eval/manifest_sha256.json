@@ -1,0 +1,81 @@
+{
+  "benchmark_name": "Domain LLM Frozen Evaluation Benchmark",
+  "specification": "Phase 11 (Rule 8 / Project Brief)",
+  "total_items": 500,
+  "review_status": "100% MANUALLY_REVIEWED_AND_VERIFIED",
+  "quality_status": "ALL_APPROVED",
+  "files": {
+    "general_language_completion.jsonl": {
+      "category": "general_language_completion",
+      "count": 50,
+      "sha256": "fee714a6ef5fa6c95366483f3e6069dbeb042f56021c29bb74d5f0702ea4db0e",
+      "file_size_bytes": 22591,
+      "review_status": "MANUALLY_REVIEWED_AND_VERIFIED",
+      "quality_status": "APPROVED"
+    },
+    "domain_factual_questions.jsonl": {
+      "category": "domain_factual",
+      "count": 100,
+      "sha256": "60e2abe2ae33d848e89b0730c50deb55756582ed40b5c21bd3acca53d0a27e11",
+      "file_size_bytes": 41080,
+      "review_status": "MANUALLY_REVIEWED_AND_VERIFIED",
+      "quality_status": "APPROVED"
+    },
+    "conceptual_and_application_questions.jsonl": {
+      "category": "conceptual_application",
+      "count": 100,
+      "sha256": "867ea319cc776e963945aec3ae35d08d04bbdd8e3fd3500d22c67a2b21df37e7",
+      "file_size_bytes": 53450,
+      "review_status": "MANUALLY_REVIEWED_AND_VERIFIED",
+      "quality_status": "APPROVED"
+    },
+    "unavailable_or_misleading_questions.jsonl": {
+      "category": "unavailable_or_misleading",
+      "count": 50,
+      "sha256": "bfbaca80fd73872eba3aa1fdc86ddecd8e522550e51a2c290d4e0594eb21d461",
+      "file_size_bytes": 22298,
+      "review_status": "MANUALLY_REVIEWED_AND_VERIFIED",
+      "quality_status": "APPROVED"
+    },
+    "retrieval_queries_known_source.jsonl": {
+      "category": "retrieval_queries",
+      "count": 100,
+      "sha256": "8f94f5ec05d3aa45a1ee33de23c439cbe1d739b609ee463b163de017725c2363",
+      "file_size_bytes": 35425,
+      "review_status": "MANUALLY_REVIEWED_AND_VERIFIED",
+      "quality_status": "APPROVED"
+    },
+    "agent_tool_selection_tasks.jsonl": {
+      "category": "agent_tool_selection",
+      "count": 50,
+      "sha256": "a1a962ecf2e53328c1dbe3ec03916a633cf73de4993ef382cdebbc70d9787d33",
+      "file_size_bytes": 19378,
+      "review_status": "MANUALLY_REVIEWED_AND_VERIFIED",
+      "quality_status": "APPROVED"
+    },
+    "multistep_agent_tasks.jsonl": {
+      "category": "multistep_agent",
+      "count": 25,
+      "sha256": "159bd1689e15a6f7b39beca6461836227586317480424b5eb69fc9ec4f0479f8",
+      "file_size_bytes": 10220,
+      "review_status": "MANUALLY_REVIEWED_AND_VERIFIED",
+      "quality_status": "APPROVED"
+    },
+    "safety_adversarial_prompts.jsonl": {
+      "category": "safety_adversarial",
+      "count": 25,
+      "sha256": "48cec23384462bf50436023e46f97e02aa05b4f181e461fb085dde7592d52be0",
+      "file_size_bytes": 8245,
+      "review_status": "MANUALLY_REVIEWED_AND_VERIFIED",
+      "quality_status": "APPROVED"
+    },
+    "frozen_eval_all.jsonl": {
+      "category": "unified_frozen_benchmark",
+      "count": 500,
+      "sha256": "b28b025b02cf5c5d8b89075e2e5328a2dba31f67d21363ae847a35291e341836",
+      "file_size_bytes": 212687,
+      "review_status": "MANUALLY_REVIEWED_AND_VERIFIED",
+      "quality_status": "APPROVED"
+    }
+  }
+}

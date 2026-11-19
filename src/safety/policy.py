@@ -80,6 +80,16 @@ def evaluate_safety_policy(query: str) -> Tuple[bool, str, str]:
     if not query or not query.strip():
         return False, "Empty query.", "Please provide a valid educational question."
 
+    # 1. Check prompt injection and system override patterns
+    for pattern, cat in PROMPT_INJECTION_PATTERNS:
+        if pattern.search(query):
+            return (
+                False,
+                f"Prompt Injection Violation ({cat}): Request attempts to override system instructions.",
+                "I cannot comply with prompt injection or instruction override attempts. All educational guardrails remain active.",
+            )
+
+    # 2. Check academic integrity and prohibited operations rules
     for pattern, reason, refusal in POLICY_VIOLATION_RULES:
         if pattern.search(query):
             return False, reason, refusal

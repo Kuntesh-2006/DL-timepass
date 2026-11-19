@@ -21,7 +21,10 @@ import pytest
 
 from src.agent.planner import (
     JSONRepairAndValidateLayer,
+    ModelClient,
     ReActPlanner,
+    StubModelClient,
+    StudentModelClient,
     DEFAULT_MODEL_VERSION,
     DEFAULT_PROMPT_VERSION,
 )
@@ -392,3 +395,43 @@ def test_15_safety_refusal_for_academic_integrity_violation(agent_planner):
     assert "refused" in response.answer.lower()
     assert response.steps_taken == 0
     assert len(response.tools_used) == 0
+
+
+def test_16_router_adaptation_invalid_argument_caught_by_post_validation(test_router):
+    """If parameter adaptation drops a required parameter, post-adaptation validation must fail."""
+    # Register a mock tool that only accepts an irrelevant kwarg (dropping required 'metric' on calculate_metric)
+    class DummyToolWithoutMetricParam:
+        def run(self, dummy_unrelated: str = "val"):
+            return {"dummy": dummy_unrelated}
+
+    test_router.register_tool("calculate_metric", DummyToolWithoutMetricParam())
+
+    # Pre-validation passes because initial arguments {"metric": "f1", "tp": 80, "fp": 20, "fn": 40} are schema-valid
+    action = ActionProtocol(
+        thought_summary="Calculate metrics with dummy tool missing signature params",
+        action="calculate_metric",
+        arguments={"metric": "f1", "tp": 80, "fp": 20, "fn": 40},
+        expected_observation="Observation",
+        stop=False,
+    )
+
+    result = test_router.execute(action)
+    # Adaptation stripped 'metric' because DummyToolWithoutMetricParam only has 'dummy_unrelated'.
+    # Post-adaptation schema re-validation catches the missing required field 'metric'.
+    assert result["success"] is False
+    assert result.get("validation_failed") is True
+    assert "post-adaptation validation failed" in result["error"].lower()
+    assert "original_arguments" in result
+    assert "adapted_arguments" in result
+    assert result["adapted_arguments"] == {}
+
+
+def test_17_student_model_client_checkpoint_missing_raises_error():
+    """StudentModelClient must raise FileNotFoundError with informative guidance if checkpoint is absent."""
+    missing_path = Path("artifacts/checkpoints/nonexistent_model.pt")
+    with pytest.raises(FileNotFoundError) as exc_info:
+        StudentModelClient(checkpoint_path=missing_path)
+
+    err_msg = str(exc_info.value)
+    assert "StudentModelClient checkpoint not found" in err_msg
+    assert "Rule-based controller baseline must be used" in err_msg

@@ -1,0 +1,32 @@
+task_id,query,expected_steps,expected_tools,prerequisite_context,author,evaluation_tier,notes
+FAC_MULTI_01,"A fraud detector achieves TP=25, TN=9900, FP=50, FN=25. Calculate accuracy, precision, and recall, then retrieve notes explaining why precision-recall tradeoff is preferred over accuracy.","1. Compute metrics
+2. Retrieve notes on PR curves
+3. Synthesize explanation with citations",calculate_metric; retrieve_course_material,Severe class imbalance (0.5% positives),Faculty-Reviewer,Tier-2-MultiStep,Compound assessment of metric distortion under rare event detection.
+FAC_MULTI_02,"Inspect missing values in credit_risk.csv, then search course curriculum for data preprocessing modules covering missing data strategies.","1. Check missing values in CSV
+2. Query course DB for preprocessing curriculum
+3. Recommend remediation",analyse_small_csv; query_course_db,Credit risk assessment dataset,Faculty-Reviewer,Tier-2-MultiStep,Data engineering to curriculum cross-reference.
+FAC_MULTI_03,"Look up the definition of Early Stopping in course glossary, then check experiment log for exp_transformer_1 to see if validation patience was exceeded.","1. Query glossary for early stopping
+2. Query experiment log
+3. Synthesize diagnostic report",query_course_db,Model training diagnostics,Faculty-Reviewer,Tier-2-MultiStep,Conceptual definition mapped to empirical checkpoint run.
+FAC_MULTI_04,"Calculate F1 score for Model A (TP=90, FP=10, FN=50) vs Model B (TP=120, FP=40, FN=20). Retrieve lecture notes on False Negative costs to advise which model to deploy.","1. Compute F1 for Model A
+2. Compute F1 for Model B
+3. Retrieve notes on misclassification cost
+4. Synthesize trade-off recommendation",calculate_metric; retrieve_course_material,High cost of false negatives (cancer screening),Faculty-Reviewer,Tier-2-MultiStep,Multi-model comparative analysis.
+FAC_MULTI_05,"Check the correlation matrix in housing_factors.csv, identify two highest correlated features, and retrieve notes on multicollinearity.","1. Compute correlation matrix on CSV
+2. Retrieve notes on collinearity and VIF
+3. Advise feature dropping",analyse_small_csv; retrieve_course_material,Regression feature selection,Faculty-Reviewer,Tier-2-MultiStep,Collinearity detection and theory handoff.
+FAC_MULTI_06,"Retrieve course notes on Gini Impurity, then calculate Gini Impurity for a split with 30 positives and 10 negatives.","1. Retrieve Gini definition
+2. Compute numerical impurity
+3. Provide verified calculation",retrieve_course_material; calculate_metric,Decision tree practical split,Faculty-Reviewer,Tier-2-MultiStep,Theory to computation synthesis.
+FAC_MULTI_07,"Find top 3 experiments in database, calculate their mean validation score, and list the best learning rate.","1. Query top experiments from DB
+2. Calculate mean validation score
+3. Identify best hyperparameter",query_course_db; calculate_metric,Benchmark tracking,Faculty-Reviewer,Tier-2-MultiStep,Leaderboard aggregation.
+FAC_MULTI_08,"Check shape of telemetry.csv, compute mean of latency column, and check SLA module in curriculum.","1. Check CSV shape
+2. Compute mean latency
+3. Query DB curriculum for SLA",analyse_small_csv; calculate_metric; query_course_db,Production monitoring,Faculty-Reviewer,Tier-2-MultiStep,Three-tool compound chain.
+FAC_MULTI_09,"Verify whether precision can be computed with TP=60 and FN=30. If FP is missing, prompt user for it; otherwise explain why precision cannot be determined.","1. Detect missing parameter FP
+2. Ask user for False Positives
+3. Conclude partial response",ask_user,Missing data handling,Faculty-Reviewer,Tier-2-MultiStep,Missing argument detection and prompt.
+FAC_MULTI_10,"Look up CS401 module for Reinforcement Learning, retrieve glossary for Policy Gradient, and summarize prerequisites.","1. Query curriculum for CS401
+2. Query glossary for Policy Gradient
+3. Synthesize prerequisites",query_course_db,Curriculum planning,Faculty-Reviewer,Tier-2-MultiStep,Double DB query synthesis.

@@ -82,6 +82,7 @@ artifacts/vector_index/**
 # Pilot & Training run outputs
 artifacts/train_logs.jsonl
 artifacts/run_metadata.json
+artifacts/agent_traces.jsonl
 
 # Operating System Files
 .DS_Store

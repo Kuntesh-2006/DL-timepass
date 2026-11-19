@@ -9,8 +9,12 @@ Ensures:
 """
 
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
+import inspect
+import logging
 import time
 from typing import Any, Dict, Optional
+
+logger = logging.getLogger(__name__)
 
 from src.agent.schemas import ActionProtocol, AgentAction
 from src.safety.validation import validate_tool_call, ALLOWED_TOOLS
@@ -99,25 +103,59 @@ class ToolRouter:
             }
 
         tool = self.registry[tool_name]
+        func = getattr(tool, "run", tool if callable(tool) else None)
+        if func is None:
+            return {
+                "success": False,
+                "error": f"Tool '{tool_name}' has no runnable interface.",
+            }
+
+        # 3. Dynamic parameter adaptation (filter to target function signature if no **kwargs)
+        try:
+            sig = inspect.signature(func)
+            accepts_var_keyword = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values())
+            if accepts_var_keyword:
+                adapted_args = dict(validated_args)
+            else:
+                adapted_args = {k: v for k, v in validated_args.items() if k in sig.parameters}
+        except (ValueError, TypeError):
+            accepts_var_keyword = True
+            adapted_args = dict(validated_args)
+
+        logger.info(
+            "Tool '%s' parameter adaptation: original_arguments=%s, adapted_arguments=%s",
+            tool_name,
+            validated_args,
+            adapted_args,
+        )
+
+        # 4. Re-validate arguments against tool schema AFTER any adaptation
+        is_revalid, revalidated_args, reval_msg = validate_tool_call(tool_name, adapted_args)
+        if not is_revalid:
+            logger.warning(
+                "Tool '%s' post-adaptation validation failed: %s (original=%s, adapted=%s)",
+                tool_name,
+                reval_msg,
+                validated_args,
+                adapted_args,
+            )
+            return {
+                "success": False,
+                "error": f"Tool post-adaptation validation failed: {reval_msg}",
+                "validation_failed": True,
+                "original_arguments": validated_args,
+                "adapted_arguments": adapted_args,
+            }
+
+        if not accepts_var_keyword:
+            call_args = {k: v for k, v in revalidated_args.items() if k in sig.parameters}
+        else:
+            call_args = revalidated_args
+
         start_time = time.time()
 
-        import inspect
-
-        # 3. Execution wrapper with timeout guard
+        # 5. Execution wrapper with timeout guard
         def _invoke():
-            func = getattr(tool, "run", tool if callable(tool) else None)
-            if func is None:
-                raise AttributeError(f"Tool '{tool_name}' has no runnable interface.")
-
-            try:
-                sig = inspect.signature(func)
-                if any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()):
-                    call_args = validated_args
-                else:
-                    call_args = {k: v for k, v in validated_args.items() if k in sig.parameters}
-            except (ValueError, TypeError):
-                call_args = validated_args
-
             return func(**call_args)
 
         try:

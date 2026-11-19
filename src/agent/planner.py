@@ -11,12 +11,13 @@ Implements:
 8. Missing-data behavior (asks for missing parameters, never invents them).
 """
 
+from abc import ABC, abstractmethod
 from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
 import time
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
 from src.agent.router import ToolRouter
 from src.agent.schemas import (
@@ -38,6 +39,57 @@ from src.safety.validation import validate_tool_call
 DEFAULT_MODEL_VERSION = "scratch-transformer-m2-v1"
 DEFAULT_PROMPT_VERSION = "react-agent-v1.0"
 TRACE_LOG_PATH = Path("artifacts/agent_traces.jsonl")
+
+
+class ModelClient(ABC):
+    """Abstract interface for model action generation in the ReAct planning loop (Phase 10 Audit / Rule 8)."""
+
+    @abstractmethod
+    def generate_action(self, prompt: str, context: Dict[str, Any]) -> str:
+        """Generate raw JSON action string for the current plan step given prompt and context."""
+        pass
+
+
+class StubModelClient(ModelClient):
+    """Rule-based controller baseline acting as a deterministic stub model client."""
+
+    def __init__(self, action_generator_fn: Optional[Callable[[str, Dict[str, Any]], str]] = None):
+        self.action_generator_fn = action_generator_fn
+
+    def generate_action(self, prompt: str, context: Dict[str, Any]) -> str:
+        if self.action_generator_fn is not None:
+            return self.action_generator_fn(prompt, context)
+        return json.dumps({
+            "thought_summary": "Direct conceptual answer.",
+            "action": "final_answer",
+            "arguments": {"answer": f"Direct response: {prompt}"},
+            "expected_observation": "Direct response.",
+            "stop": True,
+        })
+
+
+class StudentModelClient(ModelClient):
+    """Student model client loading trained checkpoint (M2 transformer).
+
+    Raises FileNotFoundError if checkpoint does not exist.
+    """
+
+    def __init__(self, checkpoint_path: Union[str, Path] = "artifacts/checkpoints/best_model.pt"):
+        self.checkpoint_path = Path(checkpoint_path)
+        if not self.checkpoint_path.exists():
+            raise FileNotFoundError(
+                f"StudentModelClient checkpoint not found: '{self.checkpoint_path}'. "
+                "Student model checkpoint does not exist yet. Rule-based controller baseline "
+                "must be used until model training and checkpoint artifact are produced."
+            )
+        self._load_checkpoint()
+
+    def _load_checkpoint(self) -> None:
+        """Load trained student model weights and tokenizer."""
+        pass
+
+    def generate_action(self, prompt: str, context: Dict[str, Any]) -> str:
+        raise NotImplementedError("Student model inference requires trained weights.")
 
 
 class JSONRepairAndValidateLayer:
@@ -120,6 +172,7 @@ class ReActPlanner:
         model_version: str = DEFAULT_MODEL_VERSION,
         prompt_version: str = DEFAULT_PROMPT_VERSION,
         trace_log_path: Path = TRACE_LOG_PATH,
+        model_client: Optional[ModelClient] = None,
     ):
         self.router = router or ToolRouter(timeout_seconds=5.0)
         self.max_steps = min(max_steps, 5)
@@ -128,6 +181,21 @@ class ReActPlanner:
         self.prompt_version = prompt_version
         self.trace_log_path = trace_log_path
         self.verifier = OutputVerifier()
+        self.model_client = model_client or StubModelClient(action_generator_fn=self._stub_action_generator_adapter)
+
+    def _stub_action_generator_adapter(self, prompt: str, context: Dict[str, Any]) -> str:
+        """Adapter allowing StubModelClient to invoke ReActPlanner's rule-based controller baseline."""
+        category = context.get("category", "answer-only")
+        plan_step = context.get("step_number", 0)
+        state = context.get("state")
+        feedback = context.get("feedback")
+        return self._default_action_generator(
+            query=prompt,
+            category=category,
+            state=state,
+            plan_step=plan_step,
+            feedback=feedback,
+        )
 
     def classify_request(self, query: str, session_context: str = "") -> RequestCategory:
         """Classify user request into one of the 5 canonical categories (Phase 10 Requirement 2)."""
@@ -423,25 +491,20 @@ class ReActPlanner:
 
             # Attempt model action generation with exactly ONE retry on validation failure
             for attempt in range(2):
+                context_dict = {
+                    "query": query,
+                    "category": category,
+                    "step_number": step_idx,
+                    "plan": state.plan,
+                    "tool_history": [r.model_dump() for r in state.tool_history],
+                    "session_context": session_ctx,
+                    "feedback": validation_error_feedback,
+                    "state": state,
+                }
                 if model_policy_fn is not None:
-                    context_dict = {
-                        "query": query,
-                        "category": category,
-                        "step_number": step_idx,
-                        "plan": state.plan,
-                        "tool_history": [r.model_dump() for r in state.tool_history],
-                        "session_context": session_ctx,
-                        "feedback": validation_error_feedback,
-                    }
                     raw_action = model_policy_fn(query, context_dict)
                 else:
-                    raw_action = self._default_action_generator(
-                        query=query,
-                        category=category,
-                        state=state,
-                        plan_step=step_idx,
-                        feedback=validation_error_feedback,
-                    )
+                    raw_action = self.model_client.generate_action(query, context_dict)
 
                 # Validate with JSONRepairAndValidateLayer
                 val_ok, action_obj, err_msg = JSONRepairAndValidateLayer.validate_action(raw_action)

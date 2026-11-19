@@ -11,11 +11,12 @@ repo_root = Path(__file__).parent.parent.resolve()
 if str(repo_root) not in sys.path:
     sys.path.insert(0, str(repo_root))
 
-from src.agent.planner import ReActPlanner
+from src.agent.planner import ReActPlanner, StubModelClient
 from src.agent.router import ToolRouter
 from src.model.transformer import DecoderOnlyTransformer, ModelConfig
 from src.retrieval.index import VectorIndex
 from src.tools.calculator_tool import CalculatorTool
+from src.tools.calculate_metric import CalculateMetricTool
 from src.tools.retrieval_tool import RetrievalTool
 
 
@@ -65,17 +66,26 @@ def main():
     print("  ✅ PASS: Model initialization manifest and hash generated.")
 
     # 4. Sandboxed Tool Execution Verification (Rule 8)
-    print("\n[Step 4/5] Testing AST Calculator Security (Rule 8: Zero eval/exec)...")
+    print("\n[Step 4/5] Testing Tool Calculation Engines (Rule 8: Zero eval/exec)...")
+    # 4a. Standalone AST Expression Calculator (isolated AST tree traversal, zero eval/exec)
     calc = CalculatorTool()
     calc_res = calc.run("25 * 4 + sqrt(144) / 2")
     assert calc_res["success"] is True and calc_res["result"] == 106.0
-    # Security test: ensure code injection fails
     rce_attempt = calc.run("__import__('os').system('dir')")
     assert rce_attempt["success"] is False
-    print("  ✅ PASS: AST calculator computes arithmetic correctly and rejects code injection.")
+    print("  • AST Expression Parser: Evaluated safely via AST walking; code injection rejected.")
+
+    # 4b. Strict Numeric Metric Calculator (Pydantic validated, zero AST, zero eval/exec)
+    metric_tool = CalculateMetricTool()
+    metric_res = metric_tool.run(metric="f1", tp=80, fp=20, fn=40)
+    assert metric_res["success"] is True and abs(metric_res["value"] - 0.7273) < 0.001
+    bad_metric = metric_tool.run(metric="precision", tp="invalid_string")
+    assert bad_metric["success"] is False and bad_metric.get("validation_error") is True
+    print("  • CalculateMetricTool: Strict Pydantic numeric schema verified (zero AST/eval).")
+    print("  ✅ PASS: Both calculation engines compute correctly and enforce execution boundaries.")
 
     # 5. ReAct Planner and Tool Router Loop
-    print("\n[Step 5/5] Testing ReAct Agent Planning Loop (STUB MODEL / Heuristic Baseline)...")
+    print("\n[Step 5/5] Testing ReAct Agent Planning Loop (StubModelClient / Controller Baseline)...")
     index = VectorIndex(dim=4)
     index.add(
         torch.randn(1, 4).numpy(),
@@ -89,9 +99,9 @@ def main():
     agent_resp = planner.run("Calculate 15 * 6 for batch size")
     assert agent_resp.steps_taken <= 5
     assert "calculator_tool" in agent_resp.tools_used
-    print("  • Agent Execution Engine: STUB MODEL (Rule-based controller baseline)")
+    print("  • Agent Execution Engine: StubModelClient (Rule-based controller baseline, development set, NOT student model)")
     print(f"  • Agent Response: {agent_resp.answer}")
-    print("  ✅ PASS: ReAct planner loop executed within step limit with STUB MODEL.")
+    print("  ✅ PASS: ReAct planner loop executed within step limit with StubModelClient.")
 
     print("\n" + "=" * 65)
     print("🎉 ALL SMOKE TESTS PASSED SUCCESSFULLY (Exit Code 0)")

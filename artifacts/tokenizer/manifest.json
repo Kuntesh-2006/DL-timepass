@@ -1,0 +1,57 @@
+{
+  "files": {
+    ".gitkeep": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    "bpe_16k/config.json": {
+      "sha256": "30a4dd80336a7de48bcf2b9dfd39e319f7d1ac8bcf16c6cf8018ee1d48c66792",
+      "size_bytes": 589
+    },
+    "bpe_16k/special_tokens_map.json": {
+      "sha256": "6abd2b97cfe254149f192100b15877f81d7f2e4dd58a025db3bc01c0c1d8b258",
+      "size_bytes": 648
+    },
+    "bpe_16k/tokenizer.json": {
+      "sha256": "6a96892f12d9deb4fc12748ac2b7beea11eccc5a3373b48da07a82287ae2d80d",
+      "size_bytes": 1137996
+    },
+    "bpe_16k/vocab.json": {
+      "sha256": "d236f7d3b534f4c74c8282e4114e2205f242d50f1b61a79efc705164ec1b6bbf",
+      "size_bytes": 330216
+    },
+    "bpe_24k/config.json": {
+      "sha256": "53c8e6d89854a7fe0e972c88b6cfaa98dd8bc872bba9f641c26b78c81df1d307",
+      "size_bytes": 585
+    },
+    "bpe_24k/special_tokens_map.json": {
+      "sha256": "6abd2b97cfe254149f192100b15877f81d7f2e4dd58a025db3bc01c0c1d8b258",
+      "size_bytes": 648
+    },
+    "bpe_24k/tokenizer.json": {
+      "sha256": "2b678e4299576eda718df7db07765a0491fa15daab7d877a11c1ba6cdac7e14c",
+      "size_bytes": 1730060
+    },
+    "bpe_24k/vocab.json": {
+      "sha256": "4d150eadbace46abcf1c340816f7b46c7251590d50998a0ffb86bc45c6df9837",
+      "size_bytes": 507464
+    },
+    "bpe_32k/config.json": {
+      "sha256": "a0787966b2cd38bfaffdaadcf8323a7c99e75ddabf6be15da38a2549b1341ec1",
+      "size_bytes": 593
+    },
+    "bpe_32k/special_tokens_map.json": {
+      "sha256": "6abd2b97cfe254149f192100b15877f81d7f2e4dd58a025db3bc01c0c1d8b258",
+      "size_bytes": 648
+    },
+    "bpe_32k/tokenizer.json": {
+      "sha256": "bb7cbf7d32383b2e86410e34787ddfdf5538329300d0851f1109249d8ac8e438",
+      "size_bytes": 2348994
+    },
+    "bpe_32k/vocab.json": {
+      "sha256": "d2068c841d995d4a043dfe6201c19bca135f2200a80643297ab165997cac8430",
+      "size_bytes": 698147
+    }
+  },
+  "tokenizer_manifest_version": "1.0"
+}

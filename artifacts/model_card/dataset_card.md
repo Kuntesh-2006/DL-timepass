@@ -8,8 +8,11 @@ language:
 - en
 license:
 - cc-by-sa-3.0
+- cc-by-sa-4.0
 - bsd-3-clause
 - cc0-1.0
+- psf-2.0
+- 0bsd
 multilinguality:
 - monolingual
 size_categories:
@@ -67,18 +70,24 @@ Each instance in the processed JSONL manifests represents an atomic, document-le
 ```
 
 ### Splits and Token Budget
-Partitioned at the document boundary **before** chunking and tokenization (Rule 7):
-- **Train Split:** `4,919` documents | `8,428,951` tokens (85.0%)
-- **Validation Split:** `444` documents | `819,150` tokens (7.5%)
-- **Test Split:** `447` documents | `889,238` tokens (7.5%)
+Partitioned at the document boundary **before** chunking and tokenization (Rule 7). Real token counts measured with the canonical `bpe_16k` tokenizer:
+- **Train Split:** `4,919` documents | `8,396,929` real tokens (82.9% of corpus)
+- **Validation Split:** `444` documents | `829,888` real tokens (8.2% of corpus)
+- **Test Split:** `447` documents | `898,867` real tokens (8.9% of corpus)
+- **Total Ingested Corpus:** `5,810` documents | `10,125,684` clean pretraining tokens
 
 ## Dataset Governance & Provenance
 Every raw component has verified legal provenance tracked in `data/manifests/source_register.csv`:
 1. **WikiText-103 Subsample (`SRC-GEN-001`):** CC-BY-SA-3.0 (General anchor)
-2. **Wikipedia ML Category Articles (`SRC-DOM-002`):** CC-BY-SA-3.0 (Domain core)
+2. **Wikipedia ML Category Articles (`SRC-DOM-002`):** CC-BY-SA-4.0 (Domain core)
 3. **Scikit-Learn User Guide (`SRC-DOM-003`):** BSD-3-Clause (Domain algorithms & APIs)
-4. **arXiv cs.LG & stat.ML Abstracts (`SRC-DOM-004`):** CC0-1.0 Public Domain (Recent ML literature)
-5. **PyTorch & NumPy Pedagogical Docs (`SRC-COD-001`):** BSD-3-Clause (Code & mathematical formulation)
+4. **arXiv cs.LG & stat.ML Abstracts (`SRC-DOM-004`):** CC0-1.0 Public Domain (Recent ML literature summaries)
+5. **Wikibooks Curated Modules (`SRC-DOM-005`):** CC-BY-SA-4.0 (Linear algebra, statistics, neural networks)
+6. **Wikipedia Additional Categories (`SRC-DOM-006`):** CC-BY-SA-4.0 (Information theory, convex analysis, algorithms)
+7. **PyTorch & NumPy Documentation (`SRC-COD-001`):** BSD-3-Clause (Pedagogical tensor operations)
+8. **Scikit-Learn Examples (`SRC-COD-002`):** BSD-3-Clause (Canonical ML modeling examples)
+9. **Python Tutorials & Library Docs (`SRC-COD-003`):** PSF-2.0 / 0BSD (Python Software Foundation License v2 for documentation, Zero-Clause BSD dual-license for code examples; not CC BY 4.0)
+10. **NumPy User Guide (`SRC-COD-004`):** BSD-3-Clause (Array manipulation and broadcasting fundamentals)
 
 ## Preprocessing Pipeline
 1. **Encoding & Boilerplate:** Mojibake repaired; edit tags and navigation strings excised.
@@ -87,7 +96,9 @@ Every raw component has verified legal provenance tracked in `data/manifests/sou
 4. **Deduplication:** Exact SHA-256 and MinHash LSH ($s \ge 0.85$). ADR-006 domain prioritization applied.
 5. **Quality Filtering:** Bounded by minimum length, repetition entropy, symbol ratio, and domain relevance.
 6. **Privacy:** Masked all emails (`0`), phones (`3`), IDs (`0`), and IPs (`2`).
+7. **Dense Matrix Sequence Placeholder:** Wikipedia articles with dense digit matrices ($\ge 12$ digits without decimals) masked to `[dense_matrix_sequence]` while float arrays with decimals are preserved.
 
 ## Ethical Considerations & Limitations
 - **Evaluation Benchmark Isolation:** Evaluation benchmarks (`SciQ`, `AI2 ARC`) are isolated in `data/eval/` and verified to possess **zero** document or token overlap with the pretraining corpus.
 - **Academic Scope:** The corpus is specifically balanced for undergraduate engineering education. It should not be used as an unrestricted clinical or general-domain language model without additional fine-tuning.
+- **Code Stream Scale:** The code and formula stream accounts for ~1.7% of train tokens (139,944 tokens across 53 parent files). Validation (5 parent files, 37,896 tokens) and test (5 parent files, 23,990 tokens) are small and should be evaluated alongside full-corpus validation perplexity.

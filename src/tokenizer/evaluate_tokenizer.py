@@ -371,17 +371,20 @@ def run_evaluation_and_sharding():
     write_selection_report(candidates_results, selected_name, REPO_ROOT / cfg["selection_report"])
     print(f"✅ Selection report written to: {REPO_ROOT / cfg['selection_report']}")
 
-    # 7. Create binary shards for train/val/test using selected tokenizer
-    print(f"\nCreating binary shards using chosen tokenizer [{selected_name}]...")
-    shards_cfg = cfg["shards"]
-    shard_manifest = tokenize_and_create_binary_shards(
-        tokenizer=selected_cand["tokenizer"],
-        splits_data=splits_data,
-        output_dir=REPO_ROOT / shards_cfg["output_dir"],
-        manifest_path=REPO_ROOT / shards_cfg["manifest_path"],
-        eos_token="<eos>",
-    )
-    print(f"✅ Binary shards successfully created and recorded in {shards_cfg['manifest_path']}.")
+    # 7. Create binary shards for train/val/test using selected tokenizer only if requested
+    if "--create-shards" in sys.argv:
+        print(f"\nCreating binary shards using chosen tokenizer [{selected_name}]...")
+        shards_cfg = cfg["shards"]
+        shard_manifest = tokenize_and_create_binary_shards(
+            tokenizer=selected_cand["tokenizer"],
+            splits_data=splits_data,
+            output_dir=REPO_ROOT / shards_cfg["output_dir"],
+            manifest_path=REPO_ROOT / shards_cfg["manifest_path"],
+            eos_token="<eos>",
+        )
+        print(f"✅ Binary shards successfully created and recorded in {shards_cfg['manifest_path']}.")
+    else:
+        print("\nℹ️ Skipping binary shard generation pending user approval (--create-shards not set).")
 
 
 def write_selection_report(
@@ -392,7 +395,8 @@ def write_selection_report(
     """Generate reports/tokenizer_report.md."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     sel = candidates[selected_version]
-    alt_name = "bpe_32k" if selected_version == "bpe_16k" else "bpe_16k"
+    other_names = [k for k in candidates.keys() if k != selected_version]
+    alt_name = other_names[0] if other_names else selected_version
     alt = candidates[alt_name]
 
     bad_terms = sel["badly_fragmented_terms"]
@@ -408,15 +412,15 @@ def write_selection_report(
         "",
         "## 1. Candidate Comparison Summary",
         "",
-        "| Metric | Candidate A (`bpe_16k`) | Candidate B (`bpe_32k`) | Target Range / Optimal Direction |",
+        f"| Metric | Candidate A (`{selected_version}`) | Candidate B (`{alt_name}`) | Target Range / Optimal Direction |",
         "| :--- | :---: | :---: | :--- |",
-        f"| **Vocabulary Size** | `{candidates['bpe_16k']['vocab_size']:,}` | `{candidates['bpe_32k']['vocab_size']:,}` | Standard Band: 16,384 or 24,576 |",
-        f"| **Embedding Parameters ($d_{{model}}=512$)** | **`{candidates['bpe_16k']['embed_params_m']}M`** (19.8% of model) | `{candidates['bpe_32k']['embed_params_m']}M` (39.7% of model) | $\\le 25\\%$ of total parameter budget |",
-        f"| **Fertility (Tokens per Whitespace Word)** | `{candidates['bpe_16k']['fertility']}` | `{candidates['bpe_32k']['fertility']}` | Target: $1.20 - 1.80$ |",
-        f"| **Characters per Token** | `{candidates['bpe_16k']['chars_per_token']}` | `{candidates['bpe_32k']['chars_per_token']}` | Target: $> 3.5$ |",
-        f"| **Domain Fragmentation (Avg Pieces)** | `{candidates['bpe_16k']['domain_fragmentation_avg']}` pieces | `{candidates['bpe_32k']['domain_fragmentation_avg']}` pieces | Lower is better |",
-        f"| **Unknown Token Rate (`<unk>`)** | **`{candidates['bpe_16k']['unknown_rate']}%`** | **`{candidates['bpe_32k']['unknown_rate']}%`** | Required: $0.00\\%$ (Byte-level fallback) |",
-        f"| **Roundtrip Accuracy** | **`{candidates['bpe_16k']['roundtrip_accuracy']}%`** | **`{candidates['bpe_32k']['roundtrip_accuracy']}%`** | Required: $100.0\\%$ lossless |",
+        f"| **Vocabulary Size** | `{sel['vocab_size']:,}` | `{alt['vocab_size']:,}` | Standard Band: 16,384 or 24,576 |",
+        f"| **Embedding Parameters ($d_{{model}}=512$)** | **`{sel['embed_params_m']}M`** (19.8% of model) | `{alt['embed_params_m']}M` ({round(alt['embed_params_m']/42.2*100, 1)}% of model) | $\\le 25\\%$ of total parameter budget |",
+        f"| **Fertility (Tokens per Whitespace Word)** | `{sel['fertility']}` | `{alt['fertility']}` | Target: $1.20 - 1.80$ |",
+        f"| **Characters per Token** | `{sel['chars_per_token']}` | `{alt['chars_per_token']}` | Target: $> 3.5$ |",
+        f"| **Domain Fragmentation (Avg Pieces)** | `{sel['domain_fragmentation_avg']}` pieces | `{alt['domain_fragmentation_avg']}` pieces | Lower is better |",
+        f"| **Unknown Token Rate (`<unk>`)** | **`{sel['unknown_rate']}%`** | **`{alt['unknown_rate']}%`** | Required: $0.00\\%$ (Byte-level fallback) |",
+        f"| **Roundtrip Accuracy** | **`{sel['roundtrip_accuracy']}%`** | **`{alt['roundtrip_accuracy']}%`** | Required: $100.0\\%$ lossless |",
         "",
         "---",
         "",

@@ -1,0 +1,21 @@
+{
+  "version_id": "bpe_24k",
+  "algorithm": "Byte-Level BPE",
+  "vocab_size": 24576,
+  "pre_tokenizer": "ByteLevel(add_prefix_space=False)",
+  "decoder": "ByteLevelDecoder()",
+  "special_tokens": [
+    "<pad>",
+    "<bos>",
+    "<eos>",
+    "<unk>",
+    "<|system|>",
+    "<|user|>",
+    "<|assistant|>",
+    "<|tool|>",
+    "<|observation|>",
+    "<|end_tool|>"
+  ],
+  "tokenizer_sha256": "68b4aac9d0767aa6940db0b97482d77b8545b6847a569526b72a8834a0e9c218",
+  "description": "Intermediate Band 24k BPE: Reduced domain fragmentation (12.58M params in embeddings)."
+}

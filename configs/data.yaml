@@ -56,7 +56,7 @@ stages:
     max_symbol_to_word_ratio: 0.35  # Symbols/punctuation to word ratio cap
     min_avg_word_length: 3.0
     max_avg_word_length: 15.0
-    min_domain_relevance: 0.05      # Minimum domain keyword match ratio for domain streams
+    min_domain_relevance: 0.01      # Minimum domain keyword match ratio for domain streams
     unsafe_patterns:
       - '<script[\s\S]*?>[\s\S]*?<\/script>'
       - 'javascript:'

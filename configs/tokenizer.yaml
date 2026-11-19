@@ -30,13 +30,13 @@ candidates:
     initial_alphabet: "ByteLevel"
     description: "Standard Band 16k BPE: Balanced embedding memory (8.38M params) and high domain fertility."
 
-  bpe_32k:
+  bpe_24k:
     algorithm: "BPE"
-    vocab_size: 32768
+    vocab_size: 24576
     min_frequency: 2
     pre_tokenizer: "ByteLevel"
     initial_alphabet: "ByteLevel"
-    description: "Extended Band 32k BPE: Lower fertility but doubles embedding memory footprint (16.78M params)."
+    description: "Intermediate Band 24k BPE: Reduced domain fragmentation (12.58M params in embeddings)."
 
 shards:
   output_dir: "data/processed/shards"

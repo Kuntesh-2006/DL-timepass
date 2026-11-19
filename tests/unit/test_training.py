@@ -10,7 +10,7 @@ from torch.utils.data import DataLoader
 
 from src.model.transformer import DecoderOnlyTransformer, ModelConfig
 from src.training.checkpoint import load_checkpoint, save_checkpoint
-from src.training.dataset import BinaryTokenDataset
+from src.training.dataset import BinaryTokenDataset, ResumableShardDataLoader
 from src.training.trainer import Trainer, TrainerConfig, configure_adamw_optimizer, get_cosine_lr
 
 
@@ -150,3 +150,119 @@ def test_pilot_trainer_execution(tmp_path):
     assert (tmp_path / "train_logs.jsonl").exists()
     assert (tmp_path / "train_metrics.csv").exists()
     assert (tmp_path / "checkpoint_step_5.pt").exists()
+
+
+def test_full_eval_disables_batch_cap(tmp_path):
+    """Verify that full_eval=True evaluates the entire validation split, ignoring max_eval_batches."""
+    shard_file = tmp_path / "eval_tokens.bin"
+    np.random.seed(42)
+    tokens = np.random.randint(0, 50, size=512, dtype=np.uint16)
+    tokens.tofile(shard_file)
+
+    ds = BinaryTokenDataset(shard_file, seq_len=16)
+    loader = DataLoader(ds, batch_size=2, shuffle=False)
+    assert len(loader) == 16
+
+    cfg = ModelConfig(vocab_size=50, max_seq_len=16, d_model=32, n_layers=1, n_heads=2, d_ff=64, dropout=0.0)
+    model = DecoderOnlyTransformer(cfg)
+    t_cfg = TrainerConfig(checkpoint_dir=str(tmp_path))
+    trainer = Trainer(model=model, train_dataloader=loader, val_dataloader=loader, config=t_cfg)
+
+    # Capped evaluation respects max_eval_batches
+    capped_eval = trainer.evaluate(max_eval_batches=4, full_eval=False)
+    assert capped_eval["batches_evaluated"] == 4
+    assert capped_eval["full_eval"] is False
+
+    # Full evaluation processes all batches across the validation set
+    full_eval_res = trainer.evaluate(max_eval_batches=4, full_eval=True)
+    assert full_eval_res["batches_evaluated"] == len(loader)
+    assert full_eval_res["full_eval"] is True
+
+
+def test_auto_resume_kill_mid_run_matches_loss(tmp_path):
+    """Verify that pausing/killing mid-run and resuming from checkpoint reproduces exact final validation loss."""
+    shard_file = tmp_path / "resume_tokens.bin"
+    np.random.seed(42)
+    tokens = np.random.randint(0, 100, size=1024, dtype=np.uint16)
+    tokens.tofile(shard_file)
+
+    cfg = ModelConfig(vocab_size=100, max_seq_len=16, d_model=32, n_layers=1, n_heads=2, d_ff=64, dropout=0.0, seed=42)
+
+    # 1. Uninterrupted run: steps 0 to 20, saving checkpoint at step 10
+    dir_a = tmp_path / "run_uninterrupted"
+    dir_a.mkdir(parents=True, exist_ok=True)
+    loader_train_a = ResumableShardDataLoader(shard_file, batch_size=2, seq_len=16, seed=42, shuffle=True)
+    loader_val_a = ResumableShardDataLoader(shard_file, batch_size=2, seq_len=16, seed=123, shuffle=False)
+
+    torch.manual_seed(42)
+    model_a = DecoderOnlyTransformer(cfg)
+    tcfg_a = TrainerConfig(
+        learning_rate=1e-3,
+        min_learning_rate=1e-4,
+        warmup_steps=2,
+        max_steps=20,
+        log_interval_steps=5,
+        eval_interval_steps=10,
+        save_checkpoint_steps=10,
+        checkpoint_dir=str(dir_a),
+        metric_tag="uninterrupted",
+    )
+    trainer_a = Trainer(model=model_a, train_loader=loader_train_a, val_loader=loader_val_a, config=tcfg_a)
+    trainer_a.train()
+    eval_a = trainer_a.evaluate(full_eval=True)
+
+    ckpt_step_10 = dir_a / "checkpoint_step_10.pt"
+    assert ckpt_step_10.exists()
+
+    # 2. Resumed run: fresh model with different initial seed, restored from step 10 checkpoint, run to 20
+    dir_b = tmp_path / "run_resumed"
+    dir_b.mkdir(parents=True, exist_ok=True)
+    loader_train_b = ResumableShardDataLoader(shard_file, batch_size=2, seq_len=16, seed=42, shuffle=True)
+    loader_val_b = ResumableShardDataLoader(shard_file, batch_size=2, seq_len=16, seed=123, shuffle=False)
+
+    torch.manual_seed(9999)  # Intentionally perturbed initialization
+    model_b = DecoderOnlyTransformer(cfg)
+    tcfg_b = TrainerConfig(
+        learning_rate=1e-3,
+        min_learning_rate=1e-4,
+        warmup_steps=2,
+        max_steps=20,
+        log_interval_steps=5,
+        eval_interval_steps=10,
+        save_checkpoint_steps=10,
+        checkpoint_dir=str(dir_b),
+        metric_tag="resumed",
+    )
+    trainer_b = Trainer(model=model_b, train_loader=loader_train_b, val_loader=loader_val_b, config=tcfg_b)
+
+    # Resume from checkpoint
+    trainer_b.resume_from_checkpoint(ckpt_step_10)
+    assert trainer_b.current_step == 10
+    trainer_b.train()
+    eval_b = trainer_b.evaluate(full_eval=True)
+
+    # Verify identical final validation loss
+    loss_diff = abs(eval_a["val_loss"] - eval_b["val_loss"])
+    assert math.isclose(eval_a["val_loss"], eval_b["val_loss"], abs_tol=1e-5), f"Resumed validation loss diverged: diff={loss_diff}"
+
+
+def test_full_eval_covers_exact_split_tokens(tmp_path):
+    """Verify full evaluation processes exactly the split's total valid prediction tokens."""
+    shard_file = tmp_path / "exact_tokens.bin"
+    np.random.seed(42)
+    tokens = np.random.randint(0, 100, size=512, dtype=np.uint16)
+    tokens.tofile(shard_file)
+
+    ds = BinaryTokenDataset(shard_file, seq_len=16)
+    loader = DataLoader(ds, batch_size=4, shuffle=False)
+
+    # Compute ground-truth valid prediction tokens across entire dataset
+    expected_tokens = sum((targets[1:] != -100).sum().item() for _, targets in ds)
+
+    cfg = ModelConfig(vocab_size=100, max_seq_len=16, d_model=32, n_layers=1, n_heads=2, d_ff=64, dropout=0.0)
+    model = DecoderOnlyTransformer(cfg)
+    trainer = Trainer(model=model, train_dataloader=loader, val_dataloader=loader, config=TrainerConfig(checkpoint_dir=str(tmp_path)))
+
+    eval_result = trainer.evaluate(full_eval=True)
+    assert eval_result["total_tokens_evaluated"] == expected_tokens
+    assert eval_result["batches_evaluated"] == len(loader)

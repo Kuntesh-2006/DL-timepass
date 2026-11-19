@@ -57,7 +57,10 @@ def parse_args():
     parser.add_argument("--config", type=str, default="configs/train.yaml", help="Path to training config")
     parser.add_argument("--model-config", type=str, default="configs/model.yaml", help="Path to model config")
     parser.add_argument("--smoke", action="store_true", help="Execute 200-step smoke / pilot test run")
-    parser.add_argument("--resume", type=str, default=None, help="Resume training from checkpoint file")
+    parser.add_argument("--resume", type=str, default=None, help="Resume training from explicit checkpoint file")
+    parser.add_argument("--no-auto-resume", action="store_true", help="Disable automatic resumption from checkpoint_last.pt")
+    parser.add_argument("--full-eval", action="store_true", help="Perform full evaluation across entire validation and test splits")
+    return parser.parse_args()
     return parser.parse_args()
 
 
@@ -157,11 +160,25 @@ def run_pretrain():
             run_id="smoke_pilot_200",
         )
 
+        # Auto-resume from checkpoint_last.pt if available
+        last_ckpt = Path(trainer_cfg.checkpoint_dir) / "checkpoint_last.pt"
         if args.resume:
-            print(f"  • Resuming from checkpoint: {args.resume}")
+            print(f"  • [Explicit Resume] Resuming from checkpoint: {args.resume}")
             trainer.resume_from_checkpoint(Path(args.resume))
+        elif not args.no_auto_resume and last_ckpt.exists():
+            print(f"  • [Auto-Resume] Found existing checkpoint: {last_ckpt}. Resuming execution seamlessly...")
+            trainer.resume_from_checkpoint(last_ckpt)
 
         history = trainer.train()
+
+        # Final evaluation on full validation split if requested
+        if args.full_eval:
+            print("\n[Final Evaluation] Executing full evaluation across complete validation split...")
+            full_eval_metrics = trainer.evaluate(full_eval=True)
+            print(f"  • Full Validation Loss:       {full_eval_metrics['val_loss']:.6f}")
+            print(f"  • Full Validation Perplexity: {full_eval_metrics['val_perplexity']:.4f}")
+            print(f"  • Total Tokens Evaluated:     {full_eval_metrics['total_tokens_evaluated']:,}")
+
         print("\n" + "=" * 70)
         print("🎉 SMOKE PRETRAINING RUN COMPLETE (Exit Code 0)")
         print("=" * 70)

@@ -185,17 +185,29 @@ class Trainer:
 
         torch.manual_seed(self.config.seed)
 
-    def evaluate(self, max_eval_batches: Optional[int] = 10) -> Dict[str, float]:
-        """Compute token-weighted cross-entropy loss and perplexity on held-out split."""
-        if self.val_loader is None:
-            return {"val_loss": 0.0, "val_perplexity": 0.0}
+    def evaluate(
+        self,
+        max_eval_batches: Optional[int] = 10,
+        full_eval: bool = False,
+        data_loader: Optional[Any] = None,
+    ) -> Dict[str, Any]:
+        """Compute token-weighted cross-entropy loss and perplexity on held-out split.
 
-        # Save and reset val_loader position so validation evaluation is always on the exact same held-out slice
-        val_pos = self.val_loader.state_dict() if hasattr(self.val_loader, "state_dict") else None
-        if hasattr(self.val_loader, "batch_idx"):
-            self.val_loader.batch_idx = 0
-            self.val_loader.epoch = 0
-            self.val_loader._current_permutation = self.val_loader._get_epoch_permutation(0)
+        Args:
+            max_eval_batches: Cap on batches evaluated (defaults to 10 for periodic eval).
+            full_eval: If True, evaluates across the complete validation/test split (disables batch cap).
+            data_loader: Optional loader override (e.g. to evaluate full test split).
+        """
+        loader = data_loader or self.val_loader
+        if loader is None:
+            return {"val_loss": 0.0, "val_perplexity": 0.0, "total_tokens": 0, "full_eval": full_eval}
+
+        # Save and reset loader position so validation evaluation is always on the exact same held-out slice
+        val_pos = loader.state_dict() if hasattr(loader, "state_dict") else None
+        if hasattr(loader, "batch_idx"):
+            loader.batch_idx = 0
+            loader.epoch = 0
+            loader._current_permutation = loader._get_epoch_permutation(0)
 
         self.model.eval()
         total_token_loss = 0.0
@@ -203,7 +215,7 @@ class Trainer:
         batches = 0
 
         with torch.no_grad():
-            for input_ids, targets in self.val_loader:
+            for input_ids, targets in loader:
                 input_ids = input_ids.to(self.device)
                 targets = targets.to(self.device)
 
@@ -217,15 +229,27 @@ class Trainer:
                     total_tokens += valid_tokens
                     batches += 1
 
-                if max_eval_batches and batches >= max_eval_batches:
+                if not full_eval and max_eval_batches and batches >= max_eval_batches:
                     break
+                if full_eval:
+                    max_pass_batches = len(loader) if hasattr(loader, "__len__") else getattr(loader, "num_batches", None)
+                    if max_pass_batches is not None and batches >= max_pass_batches:
+                        break
+                    if hasattr(loader, "epoch") and batches > 0 and getattr(loader, "batch_idx", -1) == 0:
+                        break
 
-        if val_pos and hasattr(self.val_loader, "load_state_dict"):
-            self.val_loader.load_state_dict(val_pos)
+        if val_pos and hasattr(loader, "load_state_dict"):
+            loader.load_state_dict(val_pos)
 
         avg_loss = total_token_loss / max(1, total_tokens)
         perplexity = math.exp(min(avg_loss, 20.0))
-        return {"val_loss": avg_loss, "val_perplexity": perplexity}
+        return {
+            "val_loss": avg_loss,
+            "val_perplexity": perplexity,
+            "total_tokens_evaluated": total_tokens,
+            "batches_evaluated": batches,
+            "full_eval": full_eval,
+        }
 
     def generate_probes(self) -> List[Dict[str, str]]:
         """Run greedy text generation on fixed ML probe prompts to evaluate linguistic quality."""
@@ -273,7 +297,7 @@ class Trainer:
 
         # Restore dataloader epoch and batch position
         data_pos = state.get("data_position", {})
-        if data_pos:
+        if data_pos and hasattr(self.train_loader, "load_state_dict"):
             self.train_loader.load_state_dict(data_pos)
 
         return state

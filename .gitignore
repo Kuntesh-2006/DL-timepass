@@ -72,6 +72,10 @@ artifacts/checkpoints/*
 artifacts/vector_index/*
 !artifacts/vector_index/.gitkeep
 
+# Pilot & Training run outputs
+artifacts/train_logs.jsonl
+artifacts/run_metadata.json
+
 # Operating System Files
 .DS_Store
 Thumbs.db

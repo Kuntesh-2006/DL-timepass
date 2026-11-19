@@ -8,7 +8,7 @@ from collections import Counter
 import math
 from pathlib import Path
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 import unicodedata
 import yaml
 
@@ -252,6 +252,23 @@ def mask_pii(
     return text, counts
 
 
+DEFAULT_DOMAIN_INDICATORS = {
+    # Core Machine Learning & Deep Learning
+    "learning", "model", "data", "training", "algorithm", "function", "gradient", "loss",
+    "feature", "vector", "matrix", "optimization", "neural", "network", "layer", "parameter",
+    "weight", "regression", "classification", "clustering", "tensor", "torch", "numpy", "batch",
+    "transformer", "attention", "backpropagation", "perceptron", "supervised", "unsupervised",
+    "reinforcement", "epoch", "activation", "softmax", "relu", "embedding", "latent", "regularization",
+    # Linear Algebra & Calculus
+    "eigenvalue", "eigenvector", "determinant", "decomposition", "subspace", "basis", "dimension",
+    "orthogonal", "projection", "singular", "hessian", "jacobian", "derivative", "convex", "concave",
+    # Probability & Statistics
+    "probability", "distribution", "variance", "covariance", "expectation", "hypothesis", "likelihood",
+    "bayesian", "bayes", "prior", "posterior", "estimation", "estimator", "markov", "gaussian",
+    "random", "sample", "sampling", "stochastic", "density", "inference", "variable", "deviation",
+}
+
+
 def compute_repetition_ratio(words: List[str], n: int = 3) -> float:
     """Calculate the ratio of tokens contained in repeated n-grams to detect keyword stuffing."""
     if len(words) < n * 2:
@@ -269,6 +286,7 @@ def apply_quality_filters(
     config: Optional[Dict[str, Any]] = None,
     domain_topic: str = "",
     source_id: str = "",
+    domain_keywords: Optional[Set[str]] = None,
 ) -> Tuple[bool, List[str], Dict[str, float]]:
     """Heuristic quality filters: length, keyword stuffing, symbol density, safety, and domain relevance.
 
@@ -283,7 +301,7 @@ def apply_quality_filters(
         "max_symbol_to_word_ratio": 0.35,
         "min_avg_word_length": 3.0,
         "max_avg_word_length": 15.0,
-        "min_domain_relevance": 0.02,
+        "min_domain_relevance": 0.01,
         "unsafe_patterns": [
             r"<script[\s\S]*?>[\s\S]*?<\/script>",
             r"javascript:",
@@ -338,12 +356,8 @@ def apply_quality_filters(
     is_domain_source = "SRC-DOM" in source_id or "SRC-COD" in source_id
     relevance_score = 1.0
     if is_domain_source and word_count > 0:
-        ml_indicators = {
-            "learning", "model", "data", "training", "algorithm", "function", "gradient", "loss",
-            "feature", "vector", "matrix", "optimization", "neural", "network", "layer", "parameter",
-            "weight", "regression", "classification", "clustering", "tensor", "torch", "numpy", "batch",
-        }
-        domain_hits = sum(1 for w in words if w.lower() in ml_indicators)
+        active_indicators = domain_keywords or DEFAULT_DOMAIN_INDICATORS
+        domain_hits = sum(1 for w in words if w.lower() in active_indicators)
         relevance_score = domain_hits / word_count
         if relevance_score < cfg["min_domain_relevance"]:
             rejection_reasons.append(f"low_domain_relevance_{relevance_score:.3f}<{cfg['min_domain_relevance']}")

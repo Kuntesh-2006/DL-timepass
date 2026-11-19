@@ -1,6 +1,6 @@
 # Data Quality, Deduplication, and Anti-Leakage Report (Gate G2)
 
-**Generated:** 2026-11-18 20:07:39 UTC  
+**Generated:** 2026-11-19 06:52:18 UTC  
 **Repository Scope:** `domain-llm-agent` (TY BTech Major Project)  
 **Compliance Status:** ✅ **PASSED GATE G2** (Deterministic, Split-Before-Chunk, Zero Leakage)
 
@@ -8,11 +8,11 @@
 
 ## 1. Executive Summary & Corpus Volume
 
-- **Clean Preprocessed Documents:** `744` documents
-- **Total Pretraining Tokens (approx):** `2,635,331` tokens
-- **Train Split:** `632` docs (2,215,084 tokens, 84.1%)
-- **Validation Split:** `55` docs (225,905 tokens, 8.6%)
-- **Test Split:** `57` docs (194,342 tokens, 7.4%)
+- **Clean Preprocessed Documents:** `2,981` documents
+- **Total Pretraining Tokens (approx):** `8,280,605` tokens
+- **Train Split:** `2,533` docs (7,070,494 tokens, 85.4%)
+- **Validation Split:** `223` docs (603,047 tokens, 7.3%)
+- **Test Split:** `225` docs (607,064 tokens, 7.3%)
 
 ---
 
@@ -20,14 +20,14 @@
 
 | Stage | Stage Description | Documents Before | Documents After | Word Count After | Approx Tokens After | Documents Removed |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| `0_Raw_Parsed` | 0 Raw Parsed | 954 | 954 | 2,236,240 | 2,885,752 | 0 |
-| `1_Boilerplate_Encoding` | 1 Boilerplate Encoding | 954 | 954 | 2,236,207 | 2,882,367 | 0 |
-| `2_Unicode_Formatting` | 2 Unicode Formatting | 954 | 954 | 2,236,208 | 2,861,636 | 0 |
-| `3_Language_Filter` | 3 Language Filter | 954 | 940 | 2,236,064 | 2,861,527 | -14 |
-| `4_Deduplication` | 4 Deduplication | 940 | 940 | 2,236,064 | 2,861,527 | 0 |
-| `5_Quality_Filters` | 5 Quality Filters | 940 | 744 | 2,101,344 | 2,635,332 | -196 |
-| `6_PII_Masking` | 6 Pii Masking | 744 | 744 | 2,101,344 | 2,635,331 | 0 |
-| `7_Metadata_Taxonomy` | 7 Metadata Taxonomy | 744 | 744 | 2,101,344 | 2,635,331 | 0 |
+| `0_Raw_Parsed` | 0 Raw Parsed | 3,190 | 3,190 | 6,251,646 | 8,685,859 | 0 |
+| `1_Boilerplate_Encoding` | 1 Boilerplate Encoding | 3,190 | 3,190 | 6,251,518 | 8,681,513 | 0 |
+| `2_Unicode_Formatting` | 2 Unicode Formatting | 3,190 | 3,190 | 6,253,062 | 8,605,977 | 0 |
+| `3_Language_Filter` | 3 Language Filter | 3,190 | 3,162 | 6,252,506 | 8,605,443 | -28 |
+| `4_Deduplication` | 4 Deduplication | 3,162 | 3,159 | 6,245,749 | 8,596,537 | -3 |
+| `5_Quality_Filters` | 5 Quality Filters | 3,159 | 2,981 | 6,039,948 | 8,280,075 | -178 |
+| `6_PII_Masking` | 6 Pii Masking | 2,981 | 2,981 | 6,039,938 | 8,280,605 | 0 |
+| `7_Metadata_Taxonomy` | 7 Metadata Taxonomy | 2,981 | 2,981 | 6,039,938 | 8,280,605 | 0 |
 
 ![Stage Volume](figures/stage_volume.png)
 
@@ -37,8 +37,8 @@
 
 | Metric | Minimum | 25th Pct (p25) | Median (p50) | 75th Pct (p75) | 95th Pct (p95) | 99th Pct (p99) | Maximum | Mean |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Words** | 34 | 939 | 2,069 | 3,960 | 8,505 | 11,572 | 17,706 | 2,824 |
-| **Characters** | 173 | 4,777 | 10,717 | 20,799 | 44,758 | 62,644 | 89,848 | 14,878 |
+| **Words** | 27 | 522 | 1,266 | 2,630 | 6,731 | 10,660 | 17,706 | 2,026 |
+| **Characters** | 117 | 3,341 | 7,528 | 15,219 | 37,647 | 58,903 | 90,947 | 11,668 |
 
 ![Length Distribution](figures/length_distribution.png)
 
@@ -59,21 +59,21 @@
 ### Taxonomy Distribution
 | Topic Category | Document Count | Proportion (%) | Target Audience / Module |
 | :--- | :---: | :---: | :--- |
-| **General Ml Foundations** | 349 | 46.9% | Core Undergraduate Engineering Curriculum |
-| **Evaluation And Metrics** | 176 | 23.7% | Core Undergraduate Engineering Curriculum |
-| **Optimization** | 69 | 9.3% | Core Undergraduate Engineering Curriculum |
-| **Neural Networks** | 65 | 8.7% | Core Undergraduate Engineering Curriculum |
-| **Supervised Learning** | 60 | 8.1% | Core Undergraduate Engineering Curriculum |
-| **Probability And Statistics** | 15 | 2.0% | Core Undergraduate Engineering Curriculum |
-| **Unsupervised Learning** | 8 | 1.1% | Core Undergraduate Engineering Curriculum |
-| **Feature Engineering** | 2 | 0.3% | Core Undergraduate Engineering Curriculum |
+| **General Ml Foundations** | 1,259 | 42.2% | Core Undergraduate Engineering Curriculum |
+| **Evaluation And Metrics** | 450 | 15.1% | Core Undergraduate Engineering Curriculum |
+| **Optimization** | 319 | 10.7% | Core Undergraduate Engineering Curriculum |
+| **Probability And Statistics** | 289 | 9.7% | Core Undergraduate Engineering Curriculum |
+| **Supervised Learning** | 272 | 9.1% | Core Undergraduate Engineering Curriculum |
+| **Neural Networks** | 254 | 8.5% | Core Undergraduate Engineering Curriculum |
+| **Unsupervised Learning** | 128 | 4.3% | Core Undergraduate Engineering Curriculum |
+| **Feature Engineering** | 10 | 0.3% | Core Undergraduate Engineering Curriculum |
 
 ### Pedagogical Difficulty Stratification
 | Difficulty Level | Document Count | Proportion (%) | Heuristic Criteria |
 | :--- | :---: | :---: | :--- |
-| **Introductory** | 649 | 87.2% | Conceptual prose, definitions, low math density (<1.5%) |
-| **Intermediate** | 66 | 8.9% | Algorithmic procedures, PyTorch/NumPy tutorials, standard derivations |
-| **Advanced** | 29 | 3.9% | Rigorous mathematical formulas, matrix calculus, optimization proofs |
+| **Introductory** | 2,151 | 72.2% | Conceptual prose, definitions, low math density (<1.5%) |
+| **Intermediate** | 723 | 24.3% | Algorithmic procedures, PyTorch/NumPy tutorials, standard derivations |
+| **Advanced** | 107 | 3.6% | Rigorous mathematical formulas, matrix calculus, optimization proofs |
 
 ![Topic and Difficulty](figures/topic_difficulty.png)
 
@@ -84,9 +84,9 @@
 To protect student privacy and comply with open-source ethical data governance, regex maskers sanitized sensitive personal attributes:
 
 - **Email Addresses Redacted:** `1` instances replaced with `[EMAIL_REDACTED]`
-- **Phone Numbers Redacted:** `2` instances replaced with `[PHONE_REDACTED]`
-- **National IDs / Account Numbers Redacted:** `0` instances replaced with `[ID_REDACTED]`
-- **IP Addresses Redacted:** `0` instances replaced with `[IP_REDACTED]`
+- **Phone Numbers Redacted:** `581` instances replaced with `[PHONE_REDACTED]`
+- **National IDs / Account Numbers Redacted:** `10` instances replaced with `[ID_REDACTED]`
+- **IP Addresses Redacted:** `55` instances replaced with `[IP_REDACTED]`
 
 ---
 
@@ -96,7 +96,7 @@ Rule 7 and Gate G2 require zero leakage between pretraining data and evaluation 
 
 - **Total Benchmark Questions Audited:** `2,172` questions
 - **Exact Hash Matches Found:** `0` (Zero contamination)
-- **Maximum 5-gram Jaccard Similarity:** `0.0010` (Strictly < 0.40 threshold)
+- **Maximum 5-gram Jaccard Similarity:** `0.0020` (Strictly < 0.40 threshold)
 - **Anti-Leakage Gate Status:** ✅ **PASS**
 
 ---

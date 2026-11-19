@@ -48,6 +48,7 @@ htmlcov/
 # Large Raw Datasets (Strictly exclude raw dumps and intermediate scrapes)
 data/raw/*
 !data/raw/.gitkeep
+data/raw_qa/
 data/interim/*
 !data/interim/.gitkeep
 data/processed/*
@@ -58,10 +59,12 @@ data/processed/*
 !data/eval/**
 
 # Checkpoints and Heavy Model Weights
-artifacts/checkpoints/*
-!artifacts/checkpoints/.gitkeep
-!artifacts/checkpoints/*manifest*.json
-!artifacts/checkpoints/*.json
+artifacts/checkpoints/**
+!artifacts/checkpoints/**/
+!artifacts/checkpoints/**/*.json
+!artifacts/checkpoints/**/*.jsonl
+!artifacts/checkpoints/**/*.csv
+!artifacts/checkpoints/**/.gitkeep
 *.pt
 *.pth
 *.bin

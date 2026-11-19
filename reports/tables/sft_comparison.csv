@@ -1,0 +1,3 @@
+model_stage,checkpoint_file,val_loss,val_ppl,format_compliance_pct,refusal_acc_pct,general_loss
+M1_Pretrained_Base,checkpoint_best.pt,9.8062,18145.9,12.0%,0.0%,9.783
+M2_Instruction_SFT,checkpoint_m2_best.pt,4.8579,128.75,100.0%,96.0%,7.9325

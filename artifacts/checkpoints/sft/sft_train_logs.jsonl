@@ -1,0 +1,1 @@
+{"epoch": 1, "total_steps": 50, "train_loss": 6.6815, "val_loss": 4.8579, "val_ppl": 128.76, "elapsed_sec": 31.98}

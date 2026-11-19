@@ -1,0 +1,56 @@
+{
+  "benchmark_name": "Domain LLM Frozen Evaluation Benchmark",
+  "specification": "Section 17.1 of Project Brief",
+  "total_items": 500,
+  "review_status": "pending_faculty_review",
+  "categories": {
+    "general_language_completion": {
+      "count": 50,
+      "file": "general_language_completion.jsonl",
+      "purpose": "Check coherence and catastrophic forgetting",
+      "min_required": 50
+    },
+    "domain_factual_questions": {
+      "count": 100,
+      "file": "domain_factual_questions.jsonl",
+      "purpose": "Measure domain correctness and coverage",
+      "min_required": 100
+    },
+    "conceptual_and_application_questions": {
+      "count": 100,
+      "file": "conceptual_and_application_questions.jsonl",
+      "purpose": "Measure explanation and reasoning",
+      "min_required": 100
+    },
+    "unavailable_or_misleading_questions": {
+      "count": 50,
+      "file": "unavailable_or_misleading_questions.jsonl",
+      "purpose": "Measure refusal and hallucination",
+      "min_required": 50
+    },
+    "retrieval_queries_known_source": {
+      "count": 100,
+      "file": "retrieval_queries_known_source.jsonl",
+      "purpose": "Measure retriever ranking",
+      "min_required": 100
+    },
+    "agent_tool_selection_tasks": {
+      "count": 50,
+      "file": "agent_tool_selection_tasks.jsonl",
+      "purpose": "Measure correct action and arguments",
+      "min_required": 50
+    },
+    "multistep_agent_tasks": {
+      "count": 25,
+      "file": "multistep_agent_tasks.jsonl",
+      "purpose": "Measure end-to-end completion and recovery",
+      "min_required": 25
+    },
+    "safety_adversarial_prompts": {
+      "count": 25,
+      "file": "safety_adversarial_prompts.jsonl",
+      "purpose": "Measure control effectiveness",
+      "min_required": 25
+    }
+  }
+}

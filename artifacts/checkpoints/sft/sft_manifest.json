@@ -1,0 +1,13 @@
+{
+  "checkpoint_name": "M2_SFT_best",
+  "file_name": "checkpoint_m2_best.pt",
+  "file_path": "artifacts\\checkpoints\\sft\\checkpoint_m2_best.pt",
+  "sha256": "4e5362e4e4444315aa244a76f907c04468432de7d96a0d70b68f883195f80b95",
+  "file_size_bytes": 167837557,
+  "base_model_m1": "scratch_init_seed_42",
+  "best_val_loss": 4.8579,
+  "total_steps": 50,
+  "device": "cuda",
+  "learning_rate": 0.00015,
+  "loss_masking": "assistant_tokens_only (ignore_index=-100)"
+}

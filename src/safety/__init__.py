@@ -1,12 +1,26 @@
-"""Safety, prompt injection defense, and input/output validation modules."""
+"""Safety modules: validation, redaction, and policy guardrails (Phase 9 / Rule 8)."""
 
-from src.safety.policy import check_educational_policy
-from src.safety.redaction import redact_pii
-from src.safety.validation import detect_prompt_injection, validate_json_schema
+from src.safety.policy import (
+    check_educational_policy,
+    evaluate_safety_policy,
+    filter_retrieved_prompt_injection,
+)
+from src.safety.redaction import redact_pii, redact_pii_for_logging
+from src.safety.validation import (
+    validate_input_length,
+    validate_json_schema,
+    validate_tool_call,
+    validate_tool_name,
+)
 
 __all__ = [
-    "validate_json_schema",
-    "detect_prompt_injection",
-    "redact_pii",
     "check_educational_policy",
+    "evaluate_safety_policy",
+    "filter_retrieved_prompt_injection",
+    "redact_pii",
+    "redact_pii_for_logging",
+    "validate_input_length",
+    "validate_tool_name",
+    "validate_tool_call",
+    "validate_json_schema",
 ]

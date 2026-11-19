@@ -32,6 +32,18 @@ class CalculateMetricInput(BaseModel):
     y_true: Optional[List[int]] = Field(default=None, description="Ground-truth binary labels [0, 1]")
     y_pred: Optional[List[int]] = Field(default=None, description="Predicted binary labels [0, 1]")
 
+    @model_validator(mode="before")
+    @classmethod
+    def normalize_aliases(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            d = dict(data)
+            if "metric_name" in d and "metric" not in d:
+                d["metric"] = d.pop("metric_name")
+            if "numbers" in d and "values" not in d:
+                d["values"] = d.pop("numbers")
+            return d
+        return data
+
     @model_validator(mode="after")
     def validate_metric_prerequisites(self):
         m = self.metric

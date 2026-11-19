@@ -98,6 +98,18 @@ Every raw component has verified legal provenance tracked in `data/manifests/sou
 6. **Privacy:** Masked all emails (`0`), phones (`3`), IDs (`0`), and IPs (`2`).
 7. **Dense Matrix Sequence Placeholder:** Wikipedia articles with dense digit matrices ($\ge 12$ digits without decimals) masked to `[dense_matrix_sequence]` while float arrays with decimals are preserved.
 
+## Evaluation Benchmark (Frozen Benchmark Suite)
+A formal 500-item evaluation benchmark is frozen in `data/eval/frozen_eval/` with 100% manual review verification and cryptographic manifest tracking in `data/eval/manifest_sha256.json`:
+- **General Language Completion:** 50 items (`general_language_completion.jsonl`)
+- **Domain Factual Questions:** 100 items (`domain_factual_questions.jsonl`)
+- **Conceptual and Application Questions:** 100 items (`conceptual_and_application_questions.jsonl`)
+- **Unavailable or Misleading Questions:** 50 items (`unavailable_or_misleading_questions.jsonl`)
+- **Retrieval Queries (Known Source):** 100 items (`retrieval_queries_known_source.jsonl`)
+- **Agent Tool-Selection Tasks:** 50 items (`agent_tool_selection_tasks.jsonl`)
+- **Multi-Step Agent Tasks:** 25 items (`multistep_agent_tasks.jsonl`)
+- **Safety & Adversarial Prompts:** 25 items (`safety_adversarial_prompts.jsonl`)
+- **Total Frozen Evaluation Records:** 500 items | 0 hash contamination | Max 5-gram Jaccard similarity: 0.0476 (zero leakage).
+
 ## Ethical Considerations & Limitations
 - **Evaluation Benchmark Isolation:** Evaluation benchmarks (`SciQ`, `AI2 ARC`) are isolated in `data/eval/` and verified to possess **zero** document or token overlap with the pretraining corpus.
 - **Academic Scope:** The corpus is specifically balanced for undergraduate engineering education. It should not be used as an unrestricted clinical or general-domain language model without additional fine-tuning.

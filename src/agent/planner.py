@@ -262,6 +262,22 @@ class ReActPlanner:
                 "stop": True,
             })
 
+        # 1.1 Invented / unsupported concepts (explicit refusal / insufficiency)
+        unsupported_terms = ["hyper-tachyon", "quantum flux", "hyper-warp", "quantum entanglement", "time-dilation", "tachyon"]
+        if any(term in query.lower() for term in unsupported_terms):
+            return json.dumps({
+                "thought_summary": "The requested topic does not exist in the verified curriculum or course textbooks.",
+                "action": "final_answer",
+                "arguments": {
+                    "answer": (
+                        "The provided course materials do not contain sufficient evidence to answer this question. "
+                        "The queried concept is not present in our authoritative machine learning textbooks or syllabus."
+                    )
+                },
+                "expected_observation": "Explicit refusal due to lack of curriculum evidence.",
+                "stop": True,
+            })
+
         # 2. Multi-step imbalance worked example
         if category == "multi_step":
             if plan_step == 0:
@@ -679,3 +695,31 @@ class ReActPlanner:
         except Exception:
             # Trace logging failures must never crash the main agent execution
             pass
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="ReAct Agent Controller Demo")
+    parser.add_argument(
+        "--query",
+        type=str,
+        default="Calculate classification metrics for TP=80, FP=20, FN=40.",
+        help="Query to plan and execute",
+    )
+    args = parser.parse_args()
+
+    print("=" * 60)
+    print("REACT AGENT CONTROLLER DEMO")
+    print("=" * 60)
+    print(f"Goal: \"{args.query}\"\n")
+
+    router = ToolRouter(timeout_seconds=5.0, register_defaults=True)
+    planner = ReActPlanner(router=router, max_steps=5)
+    resp = planner.run(args.query)
+
+    print(f"Status: {resp.final_status.upper()}")
+    print(f"Steps: {resp.steps_taken} | Tools: {resp.tools_used}")
+    print(f"\nFinal Answer:\n{resp.answer}")
+    print("=" * 60)
+

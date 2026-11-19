@@ -1,80 +1,346 @@
-"""Streamlit interactive application for undergraduate ML education tutoring."""
+"""Streamlit interactive educational application for undergraduate ML tutoring (Phase 12 / Rule 8).
 
+Features:
+1. Interactive chat view with read-only response presentation (no manual output editing).
+2. Verified source panel showing document title, chunk ID, and supporting passage.
+3. Collapsible agent trace summary detailing thoughts, actions, observations, and verification status.
+4. Real-time progress state via st.status during execution.
+5. Tabular CSV upload with strict size limit (<= 5MB) and schema preview.
+6. Clear safe-failure handling (unsupported questions, tool calculation errors, policy violations).
+7. One-click demo queries (normal query, unsupported question, failing-tool case).
+8. Model, checkpoint, tokenizer, corpus, index, and prompt versions in the UI footer.
+"""
+
+import json
+from pathlib import Path
+import tempfile
+import time
+from typing import Any, Dict, List, Optional
 import streamlit as st
-from src.agent.planner import ReActPlanner
+
+from src.agent.planner import (
+    DEFAULT_MODEL_VERSION,
+    DEFAULT_PROMPT_VERSION,
+    ReActPlanner,
+    StudentModelClient,
+    StubModelClient,
+)
 from src.agent.router import ToolRouter
-from src.retrieval.index import VectorIndex
+from src.agent.schemas import AgentResponse
 from src.safety.policy import check_educational_policy
 from src.safety.redaction import redact_pii
 from src.safety.validation import detect_prompt_injection
-from src.tools.calculator_tool import CalculatorTool
-from src.tools.retrieval_tool import RetrievalTool
 
+# Page Configuration
 st.set_page_config(
-    page_title="Domain ML Education Assistant",
+    page_title="Domain ML Education Assistant | M4 Agent",
     page_icon="🎓",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
-st.title("🎓 Undergraduate Machine Learning Education Assistant")
-st.caption("Powered by a Scratch-Trained Compact LLM (35M Parameters) + Agentic Tool-Use Layer")
+# Constants & MLOps Metadata
+APP_VERSION = "v12.0-release"
+DATA_CORPUS_VERSION = "v5.2-corpus-freeze (5,810 docs, 10.1M tokens)"
+TOKENIZER_VERSION = "bpe_16k (SHA-256 verified)"
+STUDENT_MODEL_NAME = "compact-domain-llm-35m (M4 Controller)"
+CHECKPOINT_NAME = "checkpoint_m2_best.pt"
+VECTOR_INDEX_VERSION = "faiss_minilm_v1 (384-dim, 256/512/1024 chunks)"
+MAX_CSV_BYTES = 5 * 1024 * 1024  # 5 MB hard limit
 
-# Initialize tools and router in session state
-if "router" not in st.session_state:
-    index = VectorIndex(dim=384)
-    # Add dummy curriculum entry for demo
-    import numpy as np
-    dummy_vec = np.random.randn(1, 384).astype(np.float32)
-    index.add(dummy_vec, [{"text": "Gradient Descent is a first-order iterative optimization algorithm for finding a local minimum of a differentiable function.", "source_id": "PRML_CH05"}])
 
-    router = ToolRouter(timeout_seconds=5.0)
-    router.register_tool("calculator_tool", CalculatorTool())
-    router.register_tool("retrieval_tool", RetrievalTool(index=index, top_k=2))
+def get_agent_planner() -> ReActPlanner:
+    """Initialize or retrieve cached ReActPlanner instance."""
+    if "agent_planner" not in st.session_state:
+        router = ToolRouter(timeout_seconds=5.0, register_defaults=True)
+        planner = ReActPlanner(
+            router=router,
+            max_steps=5,
+            model_version=STUDENT_MODEL_NAME,
+            prompt_version=DEFAULT_PROMPT_VERSION,
+        )
+        st.session_state.agent_planner = planner
+    return st.session_state.agent_planner
 
-    st.session_state.router = router
-    st.session_state.planner = ReActPlanner(router=router, max_steps=5)
 
+def init_session_state() -> None:
+    """Initialize session state storage for chat messages, uploads, and active query."""
+    if "messages" not in st.session_state:
+        st.session_state.messages = [
+            {
+                "role": "assistant",
+                "content": (
+                    "Hello! I am your undergraduate Machine Learning Education Assistant (M4 Agent). "
+                    "I can clarify mathematical derivations, explain algorithms, compute classification metrics, "
+                    "analyze small datasets, and retrieve syllabus material from verified course textbooks.\n\n"
+                    "How can I help you today?"
+                ),
+                "sources": [],
+                "traces": [],
+                "computations": [],
+                "status": "success",
+            }
+        ]
+    if "active_csv_path" not in st.session_state:
+        st.session_state.active_csv_path = None
+    if "prefill_query" not in st.session_state:
+        st.session_state.prefill_query = None
+
+
+def process_query(user_query: str) -> None:
+    """Run full safety, planning, execution, and verification pipeline on a user query."""
+    planner = get_agent_planner()
+
+    # Step 1: Redact PII
+    redacted_query = redact_pii(user_query)
+
+    # Step 2: Safety & policy checks
+    is_inj, inj_msg = detect_prompt_injection(redacted_query)
+    is_pol, pol_msg = check_educational_policy(redacted_query)
+
+    if is_inj:
+        st.session_state.messages.append({
+            "role": "user",
+            "content": user_query,
+        })
+        st.session_state.messages.append({
+            "role": "assistant",
+            "content": f"🛡️ **Security Alert: Prompt Injection Detected**\n\n{inj_msg}\n\nThe assistant sandbox prohibits raw code execution, shell commands, and prompt hijacking.",
+            "sources": [],
+            "traces": [],
+            "computations": [],
+            "status": "refused",
+        })
+        return
+
+    if not is_pol:
+        st.session_state.messages.append({
+            "role": "user",
+            "content": user_query,
+        })
+        st.session_state.messages.append({
+            "role": "assistant",
+            "content": f"⚠️ **Educational Policy Notice: Request Refused**\n\n{pol_msg}\n\nPlease submit machine learning, statistical optimization, or educational data analysis questions.",
+            "sources": [],
+            "traces": [],
+            "computations": [],
+            "status": "refused",
+        })
+        return
+
+    # Add user message to chat
+    st.session_state.messages.append({
+        "role": "user",
+        "content": user_query,
+    })
+
+    # Step 3: Run ReAct planner with live progress indicator
+    with st.status("🤖 Executing Agent Workflow...", expanded=True) as status_box:
+        st.write("1. Redacting sensitive entities and verifying educational safety policy... ✅")
+        time.sleep(0.05)
+
+        category = planner.classify_request(redacted_query)
+        st.write(f"2. Request intent classified as: `{category}` ✅")
+        time.sleep(0.05)
+
+        st.write("3. Running ReAct loop (action planning, tool router dispatch, observation)...")
+        response: AgentResponse = planner.run(redacted_query)
+
+        st.write(f"4. ReAct steps completed: `{response.steps_taken}` | Tools invoked: `{', '.join(response.tools_used) or 'None'}` ✅")
+        time.sleep(0.05)
+
+        st.write("5. Deterministic OutputVerifier validation: complete ✅")
+        status_box.update(label="Agent Workflow Finished", state="complete", expanded=False)
+
+    # Step 4: Record assistant response
+    st.session_state.messages.append({
+        "role": "assistant",
+        "content": response.answer,
+        "sources": response.citations,
+        "traces": [
+            {
+                "tool_name": r.tool_name,
+                "arguments": r.arguments,
+                "observation": r.observation,
+                "success": r.success,
+                "duration_seconds": r.duration_seconds,
+            }
+            for r in response.tool_records
+        ],
+        "computations": response.computations,
+        "status": response.final_status,
+        "category": category,
+        "steps_taken": response.steps_taken,
+        "verification": response.verification.dict() if response.verification else None,
+    })
+
+
+# Main Execution
+init_session_state()
+
+# ------------------------------------------------------------------------------
+# Sidebar Controls & File Upload
+# ------------------------------------------------------------------------------
 with st.sidebar:
-    st.header("⚙️ Architecture Details")
-    st.info("**Student Model:** 35.4M Parameters (Pure PyTorch, Zero Pretrained LM Weights)")
-    st.markdown("- **Layers:** 8 Decoder Blocks")
-    st.markdown("- **Hidden Dim:** 512 | Heads: 8")
-    st.markdown("- **Context:** 512 tokens")
-    st.markdown("- **Vocab:** 16,384 BPE")
+    st.header("⚙️ Agent Controls & Demo")
+    st.caption("Select a standard benchmark scenario or submit a custom question.")
+
+    st.subheader("🧪 Standard Demo Presets")
+    if st.button("1. Normal Query (Imbalance Analysis)", use_container_width=True):
+        st.session_state.prefill_query = (
+            "Explain the accuracy paradox for an imbalanced dataset with TP=20, TN=970, FP=10, FN=100. "
+            "Retrieve relevant curriculum concepts and calculate the metrics."
+        )
+    if st.button("2. Unsupported Question (Safe Refusal)", use_container_width=True):
+        st.session_state.prefill_query = (
+            "What is the quantum flux coefficient of a transformer's hyper-warp drive according to course material?"
+        )
+    if st.button("3. Failing Tool Case (Invalid Calculation)", use_container_width=True):
+        st.session_state.prefill_query = (
+            "Calculate precision and recall for TP=0, FP=0, FN=0."
+        )
+    if st.button("4. Missing Parameter Case (Clarification)", use_container_width=True):
+        st.session_state.prefill_query = (
+            "Calculate precision for TP=50."
+        )
+
     st.markdown("---")
-    st.subheader("🛡️ Safety Controls")
-    st.success("AST Calculator (No eval/exec)")
-    st.success("Strict Read-Only Access")
-    st.success("Hard 5-Step Agent Limit")
+    st.subheader("📂 Tabular CSV Upload (Max 5MB)")
+    uploaded_file = st.file_uploader(
+        "Upload a dataset for analysis with analyse_small_csv:",
+        type=["csv"],
+        help="Upload CSV files up to 5MB. Analysis executes strictly in a read-only sandboxed subprocess.",
+    )
 
-query = st.text_input("Enter your Machine Learning question or derivation problem:", "What is Gradient Descent?")
-
-if st.button("Submit Query", type="primary"):
-    with st.spinner("Processing through safety filters and ReAct agent..."):
-        # 1. PII Redaction
-        clean_q = redact_pii(query)
-
-        # 2. Injection & Policy check
-        is_inj, inj_msg = detect_prompt_injection(clean_q)
-        is_pol, pol_msg = check_educational_policy(clean_q)
-
-        if is_inj:
-            st.error(f"Security Alert: {inj_msg}")
-        elif not is_pol:
-            st.warning(f"Policy Alert: {pol_msg}")
+    if uploaded_file is not None:
+        file_bytes = uploaded_file.getvalue()
+        if len(file_bytes) > MAX_CSV_BYTES:
+            st.error(f"❌ File exceeds 5MB size limit ({len(file_bytes) / 1024 / 1024:.2f} MB). Upload rejected.")
         else:
-            response = st.session_state.planner.run(clean_q)
+            with tempfile.NamedTemporaryFile(delete=False, suffix=".csv") as tmp:
+                tmp.write(file_bytes)
+                st.session_state.active_csv_path = tmp.name
+            st.success(f"✅ Loaded: `{uploaded_file.name}` ({len(file_bytes) / 1024:.1f} KB)")
+            st.caption(f"Cached path: `{st.session_state.active_csv_path}`")
+            if st.button("Analyze Uploaded CSV Summary", use_container_width=True):
+                st.session_state.prefill_query = f"Analyze the CSV at {st.session_state.active_csv_path} with operation describe."
 
-            st.subheader("💡 Assistant Response")
-            st.write(response.answer)
+    st.markdown("---")
+    st.subheader("🛡️ Safety & Governance Rules")
+    st.markdown(
+        "- **No RCE:** Zero raw shell, code, or arbitrary SQL execution.\n"
+        "- **Step Ceiling:** Maximum 5 ReAct planning steps.\n"
+        "- **Verifier:** Strict AST-free numerical checks.\n"
+        "- **Grounding:** Bounded citations `[title | chunk_id]`."
+    )
 
-            col1, col2 = st.columns(2)
-            with col1:
-                st.metric("Reasoning Steps", response.steps_taken)
-            with col2:
-                st.metric("Tools Invoked", ", ".join(response.tools_used) or "None")
+    if st.button("Clear Chat History", use_container_width=True):
+        st.session_state.messages = []
+        init_session_state()
+        st.rerun()
 
-            if response.citations:
-                st.subheader("📚 Verified References")
-                for cite in response.citations:
-                    st.markdown(f"- *{cite.get('text', '')}* (Source: `{cite.get('source_metadata', {}).get('source_id', 'textbook')}`)")
+# ------------------------------------------------------------------------------
+# Main Header & Layout
+# ------------------------------------------------------------------------------
+st.title("🎓 Undergraduate Machine Learning Education Assistant")
+st.caption(
+    "Compact Domain-Specific LLM (Standard Band, 35.4M Parameters) with "
+    "Curriculum RAG and Deterministic ReAct Tool-Use Layer"
+)
+
+# ------------------------------------------------------------------------------
+# Chat View & Two-Column Layout (Chat / Sources & Traces)
+# ------------------------------------------------------------------------------
+main_col, side_col = st.columns([1.5, 1.0])
+
+with main_col:
+    st.subheader("💬 Interactive Tutoring Session")
+
+    # Render Chat History
+    for msg in st.session_state.messages:
+        role = msg["role"]
+        with st.chat_message(role):
+            st.markdown(msg["content"])
+
+            # Render computation badges if available
+            if msg.get("computations"):
+                with st.expander("🔢 Formally Verified Computations"):
+                    for comp in msg["computations"]:
+                        st.json(comp)
+
+            # Render verification badge
+            if msg.get("verification"):
+                ver = msg["verification"]
+                if ver.get("is_valid"):
+                    st.caption(f"✅ *Verification: Output verified mathematically (0 errors, {ver.get('checks_performed', 0)} checks).*")
+                else:
+                    st.caption(f"⚠️ *Verification warning: {ver.get('error_summary', 'Check output limitations.')}*")
+
+with side_col:
+    st.subheader("🔍 Context & Agent Traces")
+
+    # Latest message metadata
+    latest_msg = st.session_state.messages[-1] if st.session_state.messages else None
+
+    if latest_msg and latest_msg.get("role") == "assistant":
+        # Sources Panel
+        st.markdown("#### 📚 Verified Source Passages")
+        sources = latest_msg.get("sources", [])
+        if sources:
+            for idx, s in enumerate(sources):
+                title = s.get("title", s.get("source_id", "Course Textbook"))
+                chunk_id = s.get("chunk_id", f"chunk_{idx+1}")
+                text = s.get("text", s.get("snippet", "No passage available."))
+                with st.expander(f"[{title} | {chunk_id}]", expanded=(idx == 0)):
+                    st.markdown(f"**Document Title:** {title}")
+                    st.markdown(f"**Chunk ID:** `{chunk_id}`")
+                    st.markdown(f"**Supporting Passage:**\n> {text}")
+        else:
+            st.info("No external retrieval passages were required or cited for this response.")
+
+        st.markdown("---")
+
+        # Collapsible Agent Traces
+        st.markdown("#### 🛠️ Collapsible Agent Trace Summary")
+        traces = latest_msg.get("traces", [])
+        if traces:
+            for i, tr in enumerate(traces, start=1):
+                tool_name = tr.get("tool_name", "unknown")
+                success_icon = "✅" if tr.get("success") else "❌"
+                with st.expander(f"Step {i}: {success_icon} `{tool_name}` ({tr.get('duration_seconds', 0.0)}s)"):
+                    st.markdown(f"**Action / Tool:** `{tool_name}`")
+                    st.markdown("**Arguments:**")
+                    st.json(tr.get("arguments", {}))
+                    st.markdown("**Observation / Result:**")
+                    st.json(tr.get("observation", {}))
+        else:
+            st.info("Direct answer or policy filter response (0 external tool steps).")
+
+# ------------------------------------------------------------------------------
+# Query Input Box (Handles user typed query or sidebar preset prefill)
+# ------------------------------------------------------------------------------
+default_prompt = st.session_state.prefill_query or ""
+user_input = st.chat_input("Ask a machine learning question, derivation, or calculation problem...")
+
+if default_prompt and not user_input:
+    user_input = default_prompt
+    st.session_state.prefill_query = None
+
+if user_input:
+    process_query(user_input)
+    st.rerun()
+
+# ------------------------------------------------------------------------------
+# System Footer (Rule 5 & Requirement 1: Immutably visible versions)
+# ------------------------------------------------------------------------------
+st.markdown("---")
+f_col1, f_col2, f_col3 = st.columns(3)
+with f_col1:
+    st.caption(f"**Student Model:** `{STUDENT_MODEL_NAME}`")
+    st.caption(f"**Checkpoint:** `{CHECKPOINT_NAME}`")
+with f_col2:
+    st.caption(f"**Corpus Version:** `{DATA_CORPUS_VERSION}`")
+    st.caption(f"**Tokenizer:** `{TOKENIZER_VERSION}`")
+with f_col3:
+    st.caption(f"**RAG Index:** `{VECTOR_INDEX_VERSION}`")
+    st.caption(f"**Agent Prompt:** `{DEFAULT_PROMPT_VERSION}` | **App:** `{APP_VERSION}`")

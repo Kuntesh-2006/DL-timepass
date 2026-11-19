@@ -176,3 +176,34 @@ def retrieve_relevant_chunks(
     else:
         # Default dense
         return retrieve_dense(query, index, top_k=top_k, filters=filters)
+
+
+if __name__ == "__main__":
+    import argparse
+    from src.tools.retrieve_course_material import RetrieveCourseMaterialTool
+
+    parser = argparse.ArgumentParser(description="Course Material Retrieval Demo")
+    parser.add_argument("--query", type=str, default="What is AdaBoost and ensemble learning?", help="Query text")
+    parser.add_argument("--top_k", type=int, default=2, help="Number of chunks")
+    parser.add_argument("--method", type=str, default="bm25", choices=["dense", "bm25", "hybrid"])
+    args = parser.parse_args()
+
+    print("=" * 60)
+    print("COURSE MATERIAL RETRIEVAL DEMO")
+    print("=" * 60)
+    print(f"Query: \"{args.query}\"")
+    print(f"Method: {args.method} | Top-K: {args.top_k}\n")
+
+    tool = RetrieveCourseMaterialTool()
+    res = tool.run(query=args.query, top_k=args.top_k, method=args.method)
+
+    if res.get("success"):
+        for i, chunk in enumerate(res.get("results", []), start=1):
+            title = chunk.get("title", "Textbook")
+            cid = chunk.get("chunk_id", f"chunk_{i}")
+            print(f"[{i}] [{title} | {cid}] (Score: {chunk.get('score', 0.0):.4f})")
+            print(f"    Passage: {chunk.get('text', '')[:180]}...\n")
+    else:
+        print(f"Error: {res.get('error')}")
+    print("=" * 60)
+

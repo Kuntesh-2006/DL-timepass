@@ -1,0 +1,52 @@
+{
+  "checkpoint_registry_version": "v1.0",
+  "project": "domain-llm-agent",
+  "base_architecture": "pure_pytorch_decoder_only_transformer",
+  "checkpoints": {
+    "checkpoint_step_0.pt": {
+      "path": "artifacts/checkpoints/checkpoint_step_0.pt",
+      "model_version": "M1 (Pretrained Base / Untrained Init Baseline)",
+      "sha256": "f037632e3b5e658ccf484304efa67a6dc77b7dfebb192f7f6814a5fc3d1b8f7d",
+      "size_bytes": 167836389,
+      "parameters": {
+        "total": 41951744,
+        "non_embedding": 33563136
+      },
+      "initialization_seed": 42,
+      "config_file": "configs/model.yaml",
+      "training_stage": "initialization_step_0",
+      "rule_2_attestation": "Deterministically initialized from scratch with seed 42. Zero pretrained weights loaded."
+    },
+    "checkpoint_m2_best.pt": {
+      "path": "artifacts/checkpoints/sft/checkpoint_m2_best.pt",
+      "model_version": "M2 (Supervised Fine-Tuned Best Checkpoint)",
+      "sha256": "4e5362e4e4444315aa244a76f907c04468432de7d96a0d70b68f883195f80b95",
+      "size_bytes": 167837557,
+      "parameters": {
+        "total": 41951744,
+        "non_embedding": 33563136
+      },
+      "config_file": "configs/model.yaml",
+      "training_stage": "supervised_fine_tuning",
+      "best_val_loss": 4.8579,
+      "total_steps": 50,
+      "device": "cuda",
+      "loss_masking": "assistant_tokens_only (ignore_index=-100)"
+    },
+    "checkpoint_m2_last.pt": {
+      "path": "artifacts/checkpoints/sft/checkpoint_m2_last.pt",
+      "model_version": "M2 (Supervised Fine-Tuned Last Checkpoint)",
+      "sha256": "78b1b76fb1650c9af58c4442b853b834134861e215afd27a7c772e10fe04d281",
+      "size_bytes": 167837557,
+      "parameters": {
+        "total": 41951744,
+        "non_embedding": 33563136
+      },
+      "config_file": "configs/model.yaml",
+      "training_stage": "supervised_fine_tuning",
+      "final_val_loss": 4.8912,
+      "total_steps": 50,
+      "device": "cuda"
+    }
+  }
+}

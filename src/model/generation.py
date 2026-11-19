@@ -110,3 +110,50 @@ def generate_tokens(
             break
 
     return curr_ids
+
+
+if __name__ == "__main__":
+    import argparse
+    from pathlib import Path
+    from tokenizers import Tokenizer
+    from src.model.transformer import DecoderOnlyTransformer, ModelConfig
+
+    parser = argparse.ArgumentParser(description="Model Token Generation CLI (M1 / M2)")
+    parser.add_argument("--system", type=str, choices=["m1", "m2"], default="m2", help="Model system: m1 (base) or m2 (SFT)")
+    parser.add_argument("--prompt", type=str, default="Explain the purpose of backpropagation in deep neural networks:", help="Prompt text")
+    parser.add_argument("--max_tokens", type=int, default=35, help="Maximum new tokens")
+    parser.add_argument("--temperature", type=float, default=0.0, help="Sampling temperature (0.0 for greedy)")
+    args = parser.parse_args()
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    tok_path = Path("artifacts/tokenizer/bpe_16k/tokenizer.json")
+    tokenizer = Tokenizer.from_file(str(tok_path))
+
+    ckpt_file = "artifacts/checkpoints/sft/checkpoint_m2_best.pt" if args.system == "m2" else "artifacts/checkpoints/checkpoint_step_0.pt"
+    ckpt = torch.load(ckpt_file, map_location=device, weights_only=False)
+    config = ModelConfig(**ckpt["model_config"])
+    model = DecoderOnlyTransformer(config).to(device)
+    model.load_state_dict(ckpt["model_state_dict"])
+    model.eval()
+
+    if args.system == "m2":
+        formatted_prompt = f"<|im_start|>system\nYou are a helpful ML assistant.<|im_end|>\n<|im_start|>user\n{args.prompt}<|im_end|>\n<|im_start|>assistant\n"
+    else:
+        formatted_prompt = args.prompt
+
+    input_ids = torch.tensor([tokenizer.encode(formatted_prompt).ids], device=device)
+    output_ids = generate_tokens(
+        model,
+        input_ids=input_ids,
+        max_new_tokens=args.max_tokens,
+        temperature=args.temperature,
+    )
+    generated_text = tokenizer.decode(output_ids[0].cpu().tolist())
+
+    print("=" * 60)
+    print(f"GENERATION RESULT ({args.system.upper()} on {device.upper()})")
+    print("=" * 60)
+    print(f"Prompt:\n{args.prompt}\n")
+    print(f"Generated Output:\n{generated_text}")
+    print("=" * 60)
+

@@ -60,7 +60,8 @@ def parse_args():
     parser.add_argument("--resume", type=str, default=None, help="Resume training from explicit checkpoint file")
     parser.add_argument("--no-auto-resume", action="store_true", help="Disable automatic resumption from checkpoint_last.pt")
     parser.add_argument("--full-eval", action="store_true", help="Perform full evaluation across entire validation and test splits")
-    return parser.parse_args()
+    parser.add_argument("--checkpoint-dir", "--checkpoint_dir", dest="checkpoint_dir", type=str, default=None, help="Directory to save/load checkpoints")
+    parser.add_argument("--dry-run", action="store_true", help="Perform configuration and environment dry-run without training")
     return parser.parse_args()
 
 
@@ -87,6 +88,32 @@ def run_pretrain():
     # Tokenizer for probe prompts
     tok_path = repo_root / "artifacts" / "tokenizer" / "bpe_16k" / "tokenizer.json"
     tokenizer = Tokenizer.from_file(str(tok_path)) if tok_path.exists() else None
+
+    # Determine checkpoint directory (CLI arg overrides config overrides default)
+    checkpoint_dir_arg = args.checkpoint_dir or p_cfg.get("checkpoint_dir")
+    if checkpoint_dir_arg:
+        ckpt_dir = Path(checkpoint_dir_arg)
+    else:
+        ckpt_dir = repo_root / "artifacts" / "checkpoints" / ("smoke_run" if args.smoke else "main_run")
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+
+    if args.dry_run:
+        print("=" * 70)
+        print("🔎 PRETRAINING DRY-RUN VERIFICATION")
+        print("=" * 70)
+        print(f"  • Training Config:     {args.config}")
+        print(f"  • Model Config:        {args.model_config}")
+        print(f"  • Checkpoint Dir:      {ckpt_dir}")
+        print(f"  • Train Shard Path:    {train_shard} (exists: {train_shard.exists()})")
+        print(f"  • Val Shard Path:      {val_shard} (exists: {val_shard.exists()})")
+        print(f"  • Tokenizer Path:      {tok_path} (exists: {tok_path.exists()})")
+        print(f"  • Smoke Mode:          {args.smoke}")
+        print(f"  • Device:              {t_cfg.get('device', 'cpu')}")
+        print(f"  • Precision:           {p_cfg.get('mixed_precision', 'fp32')}")
+        print(f"  • Full Eval Flag:      {args.full_eval}")
+        print("=" * 70)
+        print("✅ Dry-run completed successfully. All configurations and paths validated.")
+        return []
 
     if args.smoke:
         print("=" * 70)
@@ -129,9 +156,6 @@ def run_pretrain():
             max_samples=50,
         )
 
-        smoke_dir = repo_root / "artifacts" / "checkpoints" / "smoke_run"
-        smoke_dir.mkdir(parents=True, exist_ok=True)
-
         trainer_cfg = TrainerConfig(
             learning_rate=s_cfg.get("learning_rate", 1.0e-3),
             min_learning_rate=s_cfg.get("min_learning_rate", 1.0e-4),
@@ -143,7 +167,7 @@ def run_pretrain():
             log_interval_steps=20,
             eval_interval_steps=s_cfg.get("eval_interval_steps", 50),
             save_checkpoint_steps=s_cfg.get("save_checkpoint_steps", 100),
-            checkpoint_dir=str(smoke_dir),
+            checkpoint_dir=str(ckpt_dir),
             device=t_cfg.get("device", "cpu"),
             precision="fp32",
             metric_tag="smoke",

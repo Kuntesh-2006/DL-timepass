@@ -246,8 +246,25 @@ def mask_pii(
     counts["phone"] = len(phones_found)
     text = re.sub(phone_pattern, tokens["phone"], text)
 
-    # 3. ID / SSN / Credit Card masking (e.g. 123-45-6789 or 16-digit cards)
-    id_pattern = r"\b(?:\d{3}-\d{2}-\d{4}|\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4})\b"
+    # 3. Tightened ID / SSN / Credit Card masking:
+    # Requires valid SSN area/group/serial bounds (001-665, 667-899; excludes 000, 666, 900-999),
+    # excludes ISBN/DOI prefixes (e.g. ISBN 981-xx), and requires explicit delimiters for 16-digit cards
+    # to avoid false positives on binary matrices [0101101001011010], matrix arrays, and float decimals.
+    ssn_subpattern = (
+        r"(?<![0-9a-zA-Z/.:])"
+        r"(?<!ISBN\s)(?<!ISBN:)(?<!97[89]-)"
+        r"(?!000|666|9\d{2})\d{3}"
+        r"-(?!00)\d{2}-"
+        r"(?!0000)\d{4}"
+        r"\b"
+    )
+    card_subpattern = (
+        r"(?<![0-9a-zA-Z/.=\[(-])"
+        r"(?:4\d{3}|5[1-5]\d{2}|6011)"
+        r"[- ]\d{4}[- ]\d{4}[- ]\d{4}"
+        r"(?![0-9\])])"
+    )
+    id_pattern = f"(?:{ssn_subpattern}|{card_subpattern})"
     ids_found = re.findall(id_pattern, text)
     counts["id"] = len(ids_found)
     text = re.sub(id_pattern, tokens["id"], text)

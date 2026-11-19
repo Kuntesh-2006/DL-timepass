@@ -121,19 +121,41 @@ def test_pii_masking_with_reported_counts():
 
 
 def test_pii_preserves_numbers_code_and_matrices():
-    """Verify that numbers, software versions, DOIs, ISBNs, and decimal matrices are NOT masked."""
+    """Verify that numbers, software versions, DOIs, ISBNs, decimal matrices, and binary arrays are NOT masked."""
     technical_text = (
         "Transition matrix P = [0.90 0.10; 0.50 0.50]. "
         "Installed numpy version 1.24.3.1 and torch 2.1.0 on cluster. "
-        "Reference: doi:10.1177/109442819814003, ISBN 978-0471097259, and vector (-1321001211)."
+        "Reference: doi:10.1177/109442819814003, ISBN 978-981-02-3543-7, and vector (-1321001211). "
+        "Binary stabilizer matrix [1000000001100101|0000100000110011], adjacency [0101101001011010], "
+        "flattened matrix A=[1314273915311208], and float e4=0.1666428611718905, max=0.8277025938204418. "
+        "Code: tensor_id = 0x1234567890ABCDEF; mask = 0b0011001111001100."
     )
     masked_text, counts = mask_pii(technical_text)
     assert counts["phone"] == 0, f"Expected 0 phone matches, got {counts['phone']}"
     assert counts["ip"] == 0, f"Expected 0 IP matches, got {counts['ip']}"
+    assert counts["id"] == 0, f"Expected 0 ID matches, got {counts['id']}"
     assert "0.90" in masked_text
     assert "1.24.3.1" in masked_text
     assert "doi:10.1177/109442819814003" in masked_text
-    assert "978-0471097259" in masked_text
+    assert "978-981-02-3543-7" in masked_text
+    assert "[1000000001100101|0000100000110011]" in masked_text
+    assert "[0101101001011010]" in masked_text
+    assert "1314273915311208" in masked_text
+    assert "0.1666428611718905" in masked_text
+
+
+def test_pii_detects_real_ssn_and_card():
+    """Verify that legitimate SSNs and credit cards are strictly masked."""
+    sensitive_text = (
+        "Customer SSN is 219-45-6789 and payment card is 4532-8901-2345-6789. "
+        "Another card: 5412 7512 3412 3456."
+    )
+    masked_text, counts = mask_pii(sensitive_text)
+    assert counts["id"] == 3
+    assert "219-45-6789" not in masked_text
+    assert "4532-8901-2345-6789" not in masked_text
+    assert "5412 7512 3412 3456" not in masked_text
+    assert "[ID_REDACTED]" in masked_text
 
 
 def test_quality_filters_handcrafted():

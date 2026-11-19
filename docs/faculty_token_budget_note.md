@@ -54,7 +54,7 @@ To resolve the training token budget honestly without artificial data duplicatio
 - **Risk:** 25M model faces minimal memorization up to 3 epochs; 42M model requires early stopping at 2–3 epochs to avoid validation degradation.
 
 ### Option 2: Compact-25M Architecture Operating Point
-- **Concept:** Adopt the 25.1M parameter model ($L=6, d_{\text{model}}=384, H=6, d_{ff}=1536$) instead of 42.2M.
+- **Concept:** Adopt the 25.17M parameter model ($L=8, d_{\text{model}}=384, H=6, d_{ff}=1536$) instead of 41.95M. (Note: an alternate $L=6, d_{\text{model}}=384$ configuration yields 20.45M parameters, falling below the 25M lower boundary).
 - **Token Efficiency:** 8.50M unique train tokens yields **0.34 tokens/param** in a single epoch (vs. 0.20 for 42M), and 2.0 epochs yields **0.68 tokens/param**, matching optimal scaling on constrained compute.
 - **Compute:** Fits comfortably within single-session GPU allocations (e.g. Google Colab T4 / L4).
 
@@ -68,17 +68,18 @@ To resolve the training token budget honestly without artificial data duplicatio
 
 ## 4. Trade-off Matrix: Model Size, Corpus Size, Epochs, and Overfitting Risk
 
-The table below presents the exact analytical and empirical parameters across both candidate student models:
+The table below presents the exact analytical and empirical parameters across candidate student models:
 
-| Config | Candidate Model Architecture | Parameters ($N$) | Unique Train Tokens | Target Epochs | Total Tokens Processed ($D$) | Tokens / Param ($D / N$) | Analytical FLOPs ($\approx 6ND$) | Overfitting Risk & Convergence Dynamics |
+| Config | Candidate Model Architecture | Parameters ($N$) | Unique Train Tokens | Target Epochs | Total Tokens Processed ($D$) | Tokens / Param ($D / N$) | Analytical FLOPs ($\approx 6ND$) | Overfitting Risk (Hypothesis, Not Measured) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **M1** | **Standard-42M** ($L=8, d=512$) | 42.2M | 8.50M | **1.0 Epoch** | 8.50M | **0.20** | $2.15 \times 10^{15}$ | **Zero Overfitting.** Undertrained relative to parameter capacity; validation loss will remain high. |
-| **M2** | **Standard-42M** ($L=8, d=512$) | 42.2M | 8.50M | **2.0 Epochs** | 17.00M | **0.40** | $4.30 \times 10^{15}$ | **Low Overfitting.** Good balance; AdamW ($wd=0.1$) prevents significant memorization. |
-| **M3** | **Standard-42M** ($L=8, d=512$) | 42.2M | 8.50M | **3.0 Epochs** | 25.50M | **0.60** | $6.45 \times 10^{15}$ | **Moderate Overfitting.** Requires monitoring train vs. val loss curves to save `checkpoint_best.pt`. |
-| **M4** | **Standard-42M** ($L=8, d=512$) | 42.2M | 8.50M | **4.0+ Epochs** | 34.00M | **0.81** | $8.60 \times 10^{15}$ | **High Overfitting Risk.** Risk of validation loss rising after epoch 3 on general stream. |
-| **C1** | **Compact-25M** ($L=6, d=384$) | 25.1M | 8.50M | **1.0 Epoch** | 8.50M | **0.34** | $1.28 \times 10^{15}$ | **Zero Overfitting.** Fast baseline; lower capacity for complex mathematical derivations. |
-| **C2** | **Compact-25M** ($L=6, d=384$) | 25.1M | 8.50M | **2.0 Epochs** | 17.00M | **0.68** | $2.56 \times 10^{15}$ | **Low Overfitting.** Excellent sample efficiency; parameters represent concepts without memorizing text. |
-| **C3** | **Compact-25M** ($L=6, d=384$) | 25.1M | 8.50M | **3.0 Epochs** | 25.50M | **1.02** | $3.84 \times 10^{15}$ | **Low-to-Moderate Overfitting.** High domain density; optimal target for compact architecture. |
+| **M1** | **Standard-42M** ($L=8, d=512$) | 41.95M | 8.50M | **1.0 Epoch** | 8.50M | **0.20** | $2.14 \times 10^{15}$ | **Zero Overfitting.** Undertrained relative to parameter capacity; validation loss will remain high. |
+| **M2** | **Standard-42M** ($L=8, d=512$) | 41.95M | 8.50M | **2.0 Epochs** | 17.00M | **0.40** | $4.28 \times 10^{15}$ | **Low Overfitting.** Good balance; AdamW ($wd=0.1$) prevents significant memorization. |
+| **M3** | **Standard-42M** ($L=8, d=512$) | 41.95M | 8.50M | **3.0 Epochs** | 25.50M | **0.61** | $6.42 \times 10^{15}$ | **Moderate Overfitting.** Requires monitoring train vs. val loss curves to save `checkpoint_best.pt`. |
+| **M4** | **Standard-42M** ($L=8, d=512$) | 41.95M | 8.50M | **4.0+ Epochs** | 34.00M | **0.81** | $8.56 \times 10^{15}$ | **High Overfitting Risk.** Risk of validation loss rising after epoch 3 on general stream. |
+| **C1** | **Compact-25M** ($L=8, d=384$) | 25.17M | 8.50M | **1.0 Epoch** | 8.50M | **0.34** | $1.28 \times 10^{15}$ | **Zero Overfitting.** Fast baseline; lower capacity for complex mathematical derivations. |
+| **C2** | **Compact-25M** ($L=8, d=384$) | 25.17M | 8.50M | **2.0 Epochs** | 17.00M | **0.68** | $2.57 \times 10^{15}$ | **Low Overfitting.** Excellent sample efficiency; parameters represent concepts without memorizing text. |
+| **C3** | **Compact-25M** ($L=8, d=384$) | 25.17M | 8.50M | **3.0 Epochs** | 25.50M | **1.01** | $3.85 \times 10^{15}$ | **Low-to-Moderate Overfitting.** High domain density; optimal target for compact architecture. |
+| **C4** | **Compact-20M** ($L=6, d=384$) | 20.45M | 8.50M | **2.0 Epochs** | 17.00M | **0.83** | $2.09 \times 10^{15}$ | **Low Overfitting.** Minimal parameter footprint; constrained depth for multi-step reasoning. |
 
 ---
 

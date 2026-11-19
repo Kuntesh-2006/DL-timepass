@@ -273,20 +273,23 @@ def test_fp16_grad_scaler_cuda():
 
     NVIDIA T4 (Turing arch) lacks native hardware BF16 tensor core acceleration,
     requiring FP16 with torch.amp.GradScaler to prevent gradient underflow.
+    If no CUDA GPU is present, test is marked 'CUDA untested'.
     """
-    has_cuda = torch.cuda.is_available()
-    device = torch.device("cuda" if has_cuda else "cpu")
-    scaler = torch.amp.GradScaler("cuda", enabled=has_cuda, init_scale=1024.0)
+    if not torch.cuda.is_available():
+        pytest.skip("CUDA untested: no CUDA GPU present")
+
+    device = torch.device("cuda:0")
+    scaler = torch.amp.GradScaler("cuda", enabled=True, init_scale=1024.0)
 
     model = nn.Linear(32, 16).to(device)
     optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
     x = torch.randn(8, 32, device=device) * 0.1
 
-    # Forward with autocast if CUDA available, else plain float
-    with torch.autocast(device_type="cuda" if has_cuda else "cpu", dtype=torch.float16, enabled=has_cuda):
+    # Forward with autocast on CUDA
+    with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=True):
         y = model(x).mean()
 
-    assert scaler.is_enabled() == has_cuda
+    assert scaler.is_enabled() is True
     scaler.scale(y).backward()
 
     # Unscale and step optimizer

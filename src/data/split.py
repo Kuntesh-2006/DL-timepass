@@ -34,17 +34,49 @@ def document_level_split(
         key=lambda d: d.get("content_sha256") or compute_content_sha256(d.get("text", "")),
     )
 
-    rng = random.Random(seed)
-    shuffled = list(sorted_docs)
-    rng.shuffle(shuffled)
+    # Check if stream metadata exists across documents for stratified partitioning
+    streams_present = {d.get("stream") for d in sorted_docs if d.get("stream")}
+    if len(streams_present) > 1:
+        from collections import defaultdict
+        stream_groups = defaultdict(list)
+        for d in sorted_docs:
+            stream_groups[d.get("stream", "default")].append(d)
 
-    n = len(shuffled)
-    train_end = int(n * train_ratio)
-    val_end = train_end + int(n * val_ratio)
+        train_docs = []
+        val_docs = []
+        test_docs = []
 
-    train_docs = shuffled[:train_end]
-    val_docs = shuffled[train_end:val_end]
-    test_docs = shuffled[val_end:]
+        stream_order = {st: idx for idx, st in enumerate(sorted(stream_groups.keys()))}
+        for st in sorted(stream_groups.keys()):
+            st_docs = stream_groups[st]
+            # Use deterministic index offset instead of non-deterministic hash()
+            rng = random.Random(seed + stream_order[st] * 1000)
+            shuffled = list(st_docs)
+            rng.shuffle(shuffled)
+
+            m = len(shuffled)
+            if m >= 4:
+                # Stratified split with guaranteed minimum representation in validation and test
+                n_val = max(int(m * val_ratio), 2)
+                n_test = max(int(m * test_ratio), 2)
+                n_train = m - n_val - n_test
+                train_docs.extend(shuffled[:n_train])
+                val_docs.extend(shuffled[n_train:n_train + n_val])
+                test_docs.extend(shuffled[n_train + n_val:])
+            else:
+                train_docs.extend(shuffled)
+    else:
+        rng = random.Random(seed)
+        shuffled = list(sorted_docs)
+        rng.shuffle(shuffled)
+
+        n = len(shuffled)
+        train_end = int(n * train_ratio)
+        val_end = train_end + int(n * val_ratio)
+
+        train_docs = shuffled[:train_end]
+        val_docs = shuffled[train_end:val_end]
+        test_docs = shuffled[val_end:]
 
     # Verification of zero leakage
     train_ids = {d.get("id") or d.get("doc_id") for d in train_docs}

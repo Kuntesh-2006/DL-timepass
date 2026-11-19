@@ -61,13 +61,14 @@ This log records major architectural decisions, technical justifications, trade-
 
 ---
 
-## ADR-007: Pretraining Tokens-per-Parameter Ratio Justification
-- **Status:** Accepted
-- **Context:** The standard student architecture is configured at 42.2M non-embedding parameters (hidden dimension 512, 8 layers, 8 heads, vocab 16,384). The clean pretraining token budget is planned at 30.0M unique tokens.
-- **Decision:** Adopt a multi-epoch training regimen (4–5 epochs), consuming 120M–150M total tokens during pretraining.
-  - **Single-Epoch Ratio:** $30\text{M} / 42.2\text{M} \approx 0.71$ tokens/parameter.
-  - **Effective Multi-Epoch Ratio:** $120\text{M} / 42.2\text{M} \approx 2.84$ to $3.55$ tokens/parameter.
-- **Technical Justification:** While Chinchilla scaling laws recommend $\sim 20$ tokens per parameter for compute-optimal training of massive LLMs, training compact domain models (25–50M parameters) under academic workstation constraints prioritizes high data quality, sample efficiency, and repeated exposure to mathematical derivations over multi-billion token crawling. Empirical research (Cosmopedia, SmolLM, TinyLlama) demonstrates that 4–5 epochs over high-density textbook and tutorial data yield robust representations without catastrophic overfitting when coupled with weight decay (0.1) and dropout/embedding regularization.
+## ADR-007: Pretraining Tokens-per-Parameter Ratio and Data-Constrained Regime Justification
+- **Status:** Accepted (Updated Phase 5)
+- **Context:** The standard student architecture has 41.95M parameters (or 25.17M for Compact-25M). The active clean unique pretraining token budget is currently ~8.4M to 10.0M unique tokens under strict open-licensing filters.
+- **Decision:** Explicitly acknowledge and document that:
+  1. **Sub-Compute-Optimal Regime:** The single-pass tokens-per-parameter ratio ($\approx 0.20$ to $0.40$ unique tokens/parameter) and effective multi-epoch ratio ($\approx 0.80$ to $1.60$ tokens/parameter across 4 epochs) are **far below compute-optimal scaling laws** (e.g., Chinchilla's $\approx 20:1$ ratio, which would require 500M–840M tokens).
+  2. **Data as the Binding Constraint:** Data volume is the primary binding constraint under our strict academic governance and ethical compliance requirements (prohibiting unverified web dumps, proprietary textbooks without verifiable open licenses, copyrighted papers, or synthetic LLM padding).
+  3. **Epoch Selection by Validation Curve:** Rather than enforcing an arbitrary static epoch count or extrapolating compute-optimal scaling, the pretraining epoch count and stopping point are **chosen empirically by monitoring held-out validation loss curves** in real time. Training utilizes early stopping (`patience=5`, `min_delta=0.005`) and adaptive learning rate reduction on plateau (`factor=0.5`, `patience=2`) to capture peak generalization before any empirical overfitting manifests.
+- **Technical Justification:** In compact domain-specific pedagogical modeling (25M–42M parameters), repeated exposures to mathematically dense derivations, formal proofs, and code examples allow the model to acquire syntactic fluency and structured reasoning. Weight decay ($0.1$) and dropout ($0.1$) regularize the network against parameter memorization while validation tracking prevents over-training.
 
 ---
 

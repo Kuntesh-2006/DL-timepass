@@ -136,22 +136,59 @@ def parse_raw_sources(raw_dir: Path) -> List[Dict[str, Any]]:
                     "text": f"= {title} =\n" + body,
                 })
 
-    # 5. PyTorch and NumPy Pedagogical Reference Docs (SRC-COD-001)
+    # 5. PyTorch and NumPy Pedagogical Reference Docs (SRC-COD-001) - Section Level
     p_cod = raw_dir / "SRC-COD-001_pytorch_numpy_docs.txt"
     if p_cod.exists():
         text = p_cod.read_text(encoding="utf-8", errors="ignore")
         parts = re.split(r"(?m)^\s*=\s+([^=]+)\s+=\s*$", text)
         for i in range(1, len(parts), 2):
-            title = parts[i].strip()
+            mod_title = parts[i].strip()
             body = parts[i + 1].strip()
-            if body:
+            if not body:
+                continue
+
+            if re.search(r"(?m)^#{20,}\s*$", body):
+                raw_sections = re.split(r"(?m)^#{20,}\s*$", body)
+                sec_num = 1
+                for sec in raw_sections:
+                    sec_clean = sec.strip()
+                    lines = [l.strip("# \t") for l in sec_clean.splitlines() if l.strip("# \t")]
+                    sec_title = lines[0][:80] if lines else f"Section {sec_num}"
+                    if len(sec_clean.split()) >= 25:
+                        documents.append({
+                            "doc_id": f"SRC-COD-001_{len(documents)+1:06d}",
+                            "source_id": "SRC-COD-001",
+                            "title": f"{mod_title} - {sec_title}",
+                            "stream": "code_formula",
+                            "license": "BSD-3-Clause",
+                            "text": f"= {mod_title}: {sec_title} =\n" + sec_clean,
+                        })
+                        sec_num += 1
+            elif re.search(r"(?m)^[A-Za-z0-9\s_-]+\n[=-~^]{3,}\s*$", body):
+                raw_sections = re.split(r"(?m)(?=^[A-Za-z0-9\s_-]+\n[=-~^]{3,}\s*$)", body)
+                sec_num = 1
+                for sec in raw_sections:
+                    sec_clean = sec.strip()
+                    lines = [l.strip() for l in sec_clean.splitlines() if l.strip()]
+                    sec_title = lines[0][:80] if lines else f"Section {sec_num}"
+                    if len(sec_clean.split()) >= 25:
+                        documents.append({
+                            "doc_id": f"SRC-COD-001_{len(documents)+1:06d}",
+                            "source_id": "SRC-COD-001",
+                            "title": f"{mod_title} - {sec_title}",
+                            "stream": "code_formula",
+                            "license": "BSD-3-Clause",
+                            "text": f"= {mod_title}: {sec_title} =\n" + sec_clean,
+                        })
+                        sec_num += 1
+            else:
                 documents.append({
                     "doc_id": f"SRC-COD-001_{len(documents)+1:06d}",
                     "source_id": "SRC-COD-001",
-                    "title": title,
+                    "title": mod_title,
                     "stream": "code_formula",
                     "license": "BSD-3-Clause",
-                    "text": f"= {title} =\n" + body,
+                    "text": f"= {mod_title} =\n" + body,
                 })
 
     # 6. Wikibooks Curated Modules (SRC-DOM-005)

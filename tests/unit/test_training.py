@@ -253,19 +253,27 @@ def test_full_eval_covers_exact_split_tokens(tmp_path):
     tokens = np.random.randint(0, 100, size=512, dtype=np.uint16)
     tokens.tofile(shard_file)
 
-    ds = BinaryTokenDataset(shard_file, seq_len=16)
-    loader = DataLoader(ds, batch_size=4, shuffle=False)
+    seq_len = 16
+    batch_size = 4
+    # Compute ground-truth valid prediction tokens completely independently of Dataset/DataLoader:
+    # A flat array of N tokens chunked into non-overlapping windows of length L yields floor(N/L) sequences.
+    # In causal language modeling, target tokens are shifted by 1 (predicting t+1 from t), so each sequence
+    # has exactly (L - 1) next-token prediction targets.
+    total_tokens_in_file = len(tokens)
+    expected_num_sequences = total_tokens_in_file // seq_len
+    expected_tokens = expected_num_sequences * (seq_len - 1)
+    expected_batches = math.ceil(expected_num_sequences / batch_size)
 
-    # Compute ground-truth valid prediction tokens across entire dataset
-    expected_tokens = sum((targets[1:] != -100).sum().item() for _, targets in ds)
+    ds = BinaryTokenDataset(shard_file, seq_len=seq_len)
+    loader = DataLoader(ds, batch_size=batch_size, shuffle=False)
 
-    cfg = ModelConfig(vocab_size=100, max_seq_len=16, d_model=32, n_layers=1, n_heads=2, d_ff=64, dropout=0.0)
+    cfg = ModelConfig(vocab_size=100, max_seq_len=seq_len, d_model=32, n_layers=1, n_heads=2, d_ff=64, dropout=0.0)
     model = DecoderOnlyTransformer(cfg)
     trainer = Trainer(model=model, train_dataloader=loader, val_dataloader=loader, config=TrainerConfig(checkpoint_dir=str(tmp_path)))
 
     eval_result = trainer.evaluate(full_eval=True)
     assert eval_result["total_tokens_evaluated"] == expected_tokens
-    assert eval_result["batches_evaluated"] == len(loader)
+    assert eval_result["batches_evaluated"] == expected_batches
 
 
 def test_fp16_grad_scaler_cuda():

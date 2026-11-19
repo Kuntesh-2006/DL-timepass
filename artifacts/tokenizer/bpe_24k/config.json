@@ -16,6 +16,6 @@
     "<|observation|>",
     "<|end_tool|>"
   ],
-  "tokenizer_sha256": "a1f12388ecb4d367eb1a66f9502bb1b1660c7a8bf8331cb8967b1f0b1e78b1be",
+  "tokenizer_sha256": "cc8808e674b010a098bc089743cd6b255328236e72220b39728d3de00915d0c5",
   "description": "Intermediate Band 24k BPE: Reduced domain fragmentation (12.58M params in embeddings)."
 }

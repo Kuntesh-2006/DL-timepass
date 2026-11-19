@@ -16,6 +16,6 @@
     "<|observation|>",
     "<|end_tool|>"
   ],
-  "tokenizer_sha256": "bd1f3f6f16a8bcbadcca3e53cc7073e7cc29e10314acd937dc9c1f920d4ddb0e",
+  "tokenizer_sha256": "dca6e699530d1b76d071c338b78a0b0289b4f4be5571340acaf6c24773892beb",
   "description": "Standard Band 16k BPE: Balanced embedding memory (8.38M params) and high domain fertility."
 }

@@ -114,11 +114,11 @@ def save_tokenizer_artifacts(
     tok_json_path = output_dir / "tokenizer.json"
     tokenizer.save(str(tok_json_path))
 
-    # 2. Save vocab.json
+    # 2. Save vocab.json (deterministic key sorting)
     vocab = tokenizer.get_vocab()
     vocab_path = output_dir / "vocab.json"
     with open(vocab_path, "w", encoding="utf-8") as f:
-        json.dump(vocab, f, indent=2, ensure_ascii=False)
+        json.dump(vocab, f, indent=2, sort_keys=True, ensure_ascii=False)
 
     # 3. Save special tokens map
     specials_map = {

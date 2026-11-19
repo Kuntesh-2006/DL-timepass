@@ -2,36 +2,205 @@
   "split": "val",
   "generated_at": "2026-11-19T00:00:00Z",
   "split_seed": 42,
-  "total_documents": 418,
-  "total_characters": 3194861,
-  "total_words": 540284,
-  "total_approx_tokens": 760483,
+  "total_documents": 431,
+  "total_characters": 3185990,
+  "total_words": 539302,
+  "total_approx_tokens": 758365,
   "documents": [
     {
-      "doc_id": "SRC-COD-001_005402",
+      "doc_id": "SRC-COD-001_005475",
       "source_id": "SRC-COD-001",
-      "title": "NumPy Basics.Types",
+      "title": "Tensors Deeper Tutorial - PyTorch creates a tensor of the same shape and containing the same data",
       "topic": "general_ml_foundations",
       "difficulty": "intermediate",
-      "quality_score": 0.6227,
+      "quality_score": 0.4727,
       "license": "BSD-3-Clause",
-      "content_sha256": "f661c36b9676ec58be128c5280a44b0bae1bd9d06a6a0e1302d30a897afe68ca",
-      "char_count": 15029,
-      "word_count": 2149,
-      "approx_tokens": 3578
+      "content_sha256": "8a1a9a5af55e251e5951b4334b23806fa1883fd28d8bbb6610099c58671823af",
+      "char_count": 426,
+      "word_count": 72,
+      "approx_tokens": 101
+    },
+    {
+      "doc_id": "SRC-COD-001_005578",
+      "source_id": "SRC-COD-001",
+      "title": "Ensembling - There's a large speedup using ``vmap``!",
+      "topic": "general_ml_foundations",
+      "difficulty": "introductory",
+      "quality_score": 0.4479,
+      "license": "BSD-3-Clause",
+      "content_sha256": "3eb5173c5c65979840863b379905b517c186d190d58e6d64b9dc2fa74a1e6bce",
+      "char_count": 509,
+      "word_count": 88,
+      "approx_tokens": 121
+    },
+    {
+      "doc_id": "SRC-COD-001_005574",
+      "source_id": "SRC-COD-001",
+      "title": "Ensembling - Option 1: get predictions using a different minibatch for each model.",
+      "topic": "general_ml_foundations",
+      "difficulty": "intermediate",
+      "quality_score": 0.368,
+      "license": "BSD-3-Clause",
+      "content_sha256": "83a5e24da41fe99cf6abc1051ee84d46c5edb5cc8ff1a399edf39e67c8454823",
+      "char_count": 909,
+      "word_count": 124,
+      "approx_tokens": 216
     },
     {
       "doc_id": "SRC-COD-001_005386",
       "source_id": "SRC-COD-001",
-      "title": "Autogradqs Tutorial",
+      "title": "Quickstart Tutorial - Optimizing the Model Parameters",
+      "topic": "supervised_learning",
+      "difficulty": "advanced",
+      "quality_score": 0.4311,
+      "license": "BSD-3-Clause",
+      "content_sha256": "f289ecda1aefea8e812655076dc3426fe5de4aba799a25a94ccb1aca08f1912f",
+      "char_count": 299,
+      "word_count": 38,
+      "approx_tokens": 71
+    },
+    {
+      "doc_id": "SRC-COD-001_005523",
+      "source_id": "SRC-COD-001",
+      "title": "Dcgan Faces Tutorial - Now, we can instantiate the generator and apply the ``weights_init``",
+      "topic": "general_ml_foundations",
+      "difficulty": "intermediate",
+      "quality_score": 0.3656,
+      "license": "BSD-3-Clause",
+      "content_sha256": "d4a18a17147e64f8f5a332feedace13510ae1460fe71d810a1ffbe058489c03b",
+      "char_count": 599,
+      "word_count": 87,
+      "approx_tokens": 142
+    },
+    {
+      "doc_id": "SRC-COD-001_005552",
+      "source_id": "SRC-COD-001",
+      "title": "Seq2Seq Translation Tutorial - Evaluation",
       "topic": "general_ml_foundations",
       "difficulty": "advanced",
-      "quality_score": 0.7049,
+      "quality_score": 0.3732,
       "license": "BSD-3-Clause",
-      "content_sha256": "7774738089dea7fed9997f607b1dc2e852a1c58a5fddaec0ed0a5d3b39f7f974",
-      "char_count": 9599,
-      "word_count": 1279,
-      "approx_tokens": 2285
+      "content_sha256": "38e599e76d5444bd247f8aaf690e85e21653ee025237bb37b9171fb3e76c016e",
+      "char_count": 957,
+      "word_count": 121,
+      "approx_tokens": 227
+    },
+    {
+      "doc_id": "SRC-COD-001_005543",
+      "source_id": "SRC-COD-001",
+      "title": "Seq2Seq Translation Tutorial - The Decoder",
+      "topic": "neural_networks",
+      "difficulty": "advanced",
+      "quality_score": 0.4387,
+      "license": "BSD-3-Clause",
+      "content_sha256": "aeeec9a92bf1f0b4b6eb0cfaa291a9bc59ab95b36851d3773aefc56d8144234b",
+      "char_count": 207,
+      "word_count": 37,
+      "approx_tokens": 49
+    },
+    {
+      "doc_id": "SRC-COD-001_005452",
+      "source_id": "SRC-COD-001",
+      "title": "Tensors Deeper Tutorial - It\u2019s important to note here that all of the tensors in the previous code",
+      "topic": "general_ml_foundations",
+      "difficulty": "introductory",
+      "quality_score": 0.3862,
+      "license": "BSD-3-Clause",
+      "content_sha256": "fb835736c7d9c030ad27d0ed1f8ba67ea9d147ca0fa0acf3e74e299c182e64b8",
+      "char_count": 468,
+      "word_count": 93,
+      "approx_tokens": 111
+    },
+    {
+      "doc_id": "SRC-COD-001_005414",
+      "source_id": "SRC-COD-001",
+      "title": "Buildmodel Tutorial - nn.Softmax",
+      "topic": "neural_networks",
+      "difficulty": "advanced",
+      "quality_score": 0.3967,
+      "license": "BSD-3-Clause",
+      "content_sha256": "bc9014aa508b60b9bc1b39dcd9ca08ea9fc879d1c41a3cf612196014f68ab675",
+      "char_count": 470,
+      "word_count": 73,
+      "approx_tokens": 111
+    },
+    {
+      "doc_id": "SRC-COD-001_005532",
+      "source_id": "SRC-COD-001",
+      "title": "Dcgan Faces Tutorial - Where to Go Next",
+      "topic": "general_ml_foundations",
+      "difficulty": "advanced",
+      "quality_score": 0.471,
+      "license": "BSD-3-Clause",
+      "content_sha256": "9e47be68646c2028955d3dcc94b01241134ad5f4b1e0db3a60bb8131cc04d986",
+      "char_count": 471,
+      "word_count": 97,
+      "approx_tokens": 112
+    },
+    {
+      "doc_id": "SRC-COD-001_005473",
+      "source_id": "SRC-COD-001",
+      "title": "Tensors Deeper Tutorial - .. note::",
+      "topic": "general_ml_foundations",
+      "difficulty": "intermediate",
+      "quality_score": 0.5079,
+      "license": "BSD-3-Clause",
+      "content_sha256": "46e2e598370f06f592d382a44813c674f7daef2c0a5bb3447d04c6856575554c",
+      "char_count": 923,
+      "word_count": 180,
+      "approx_tokens": 219
+    },
+    {
+      "doc_id": "SRC-COD-001_005502",
+      "source_id": "SRC-COD-001",
+      "title": "Modelsyt Tutorial - \"\"\"",
+      "topic": "neural_networks",
+      "difficulty": "advanced",
+      "quality_score": 0.5914,
+      "license": "BSD-3-Clause",
+      "content_sha256": "3e9b434b56592c662c06c06807128f83a80016097fb92def685ce7fc477cdcc4",
+      "char_count": 2399,
+      "word_count": 278,
+      "approx_tokens": 571
+    },
+    {
+      "doc_id": "SRC-COD-001_005587",
+      "source_id": "SRC-COD-001",
+      "title": "NumPy Basics.Broadcasting - .. _basics.broadcasting:",
+      "topic": "general_ml_foundations",
+      "difficulty": "intermediate",
+      "quality_score": 0.5378,
+      "license": "BSD-3-Clause",
+      "content_sha256": "1c00aa1181f2b1f039bd1c66ab0d53ab4ba3ffb4b1ab4333e284dd904260a28e",
+      "char_count": 2492,
+      "word_count": 379,
+      "approx_tokens": 593
+    },
+    {
+      "doc_id": "SRC-COD-001_005582",
+      "source_id": "SRC-COD-001",
+      "title": "NumPy Quickstart - Copies and views",
+      "topic": "general_ml_foundations",
+      "difficulty": "intermediate",
+      "quality_score": 0.6857,
+      "license": "BSD-3-Clause",
+      "content_sha256": "0bb31cc4d3c42bd961e6555f3fc6fa4fd8ab502d99f8248663f82ab455d08753",
+      "char_count": 3453,
+      "word_count": 578,
+      "approx_tokens": 822
+    },
+    {
+      "doc_id": "SRC-COD-001_005494",
+      "source_id": "SRC-COD-001",
+      "title": "Autogradyt Tutorial - We did this above when we wanted to graph some of our tensors. This is",
+      "topic": "general_ml_foundations",
+      "difficulty": "introductory",
+      "quality_score": 0.6385,
+      "license": "BSD-3-Clause",
+      "content_sha256": "0c13e3fac541e27108889ca932f157aecdb1b35311f2958ba7faa7645cfd171f",
+      "char_count": 1175,
+      "word_count": 201,
+      "approx_tokens": 279
     },
     {
       "doc_id": "SRC-DOM-002_002317",
@@ -86,7 +255,7 @@
       "approx_tokens": 413
     },
     {
-      "doc_id": "SRC-DOM-005_005423",
+      "doc_id": "SRC-DOM-005_005629",
       "source_id": "SRC-DOM-005",
       "title": "Linear Algebra/Definition and Examples of Vector Spaces",
       "topic": "general_ml_foundations",
@@ -281,7 +450,7 @@
       "approx_tokens": 453
     },
     {
-      "doc_id": "SRC-DOM-006_005763",
+      "doc_id": "SRC-DOM-006_005969",
       "source_id": "SRC-DOM-006",
       "title": "Modulo-N code",
       "topic": "general_ml_foundations",
@@ -385,7 +554,7 @@
       "approx_tokens": 1573
     },
     {
-      "doc_id": "SRC-DOM-006_006078",
+      "doc_id": "SRC-DOM-006_006284",
       "source_id": "SRC-DOM-006",
       "title": "Actor-critic algorithm",
       "topic": "general_ml_foundations",
@@ -476,7 +645,7 @@
       "approx_tokens": 1787
     },
     {
-      "doc_id": "SRC-DOM-006_005852",
+      "doc_id": "SRC-DOM-006_006058",
       "source_id": "SRC-DOM-006",
       "title": "Data stream mining",
       "topic": "general_ml_foundations",
@@ -580,7 +749,7 @@
       "approx_tokens": 916
     },
     {
-      "doc_id": "SRC-DOM-006_005960",
+      "doc_id": "SRC-DOM-006_006166",
       "source_id": "SRC-DOM-006",
       "title": "Inverse iteration",
       "topic": "unsupervised_learning",
@@ -697,7 +866,7 @@
       "approx_tokens": 373
     },
     {
-      "doc_id": "SRC-DOM-005_005528",
+      "doc_id": "SRC-DOM-005_005734",
       "source_id": "SRC-DOM-005",
       "title": "Statistics/Interval Estimation",
       "topic": "probability_and_statistics",
@@ -762,7 +931,7 @@
       "approx_tokens": 847
     },
     {
-      "doc_id": "SRC-DOM-006_005719",
+      "doc_id": "SRC-DOM-006_005925",
       "source_id": "SRC-DOM-006",
       "title": "Homomorphic signatures for network coding",
       "topic": "general_ml_foundations",
@@ -801,7 +970,7 @@
       "approx_tokens": 352
     },
     {
-      "doc_id": "SRC-DOM-006_005697",
+      "doc_id": "SRC-DOM-006_005903",
       "source_id": "SRC-DOM-006",
       "title": "Fano's inequality",
       "topic": "evaluation_and_metrics",
@@ -879,7 +1048,7 @@
       "approx_tokens": 422
     },
     {
-      "doc_id": "SRC-DOM-005_005493",
+      "doc_id": "SRC-DOM-005_005699",
       "source_id": "SRC-DOM-005",
       "title": "Linear Algebra/Definition and Examples of Similarity",
       "topic": "evaluation_and_metrics",
@@ -905,7 +1074,7 @@
       "approx_tokens": 489
     },
     {
-      "doc_id": "SRC-DOM-005_005476",
+      "doc_id": "SRC-DOM-005_005682",
       "source_id": "SRC-DOM-005",
       "title": "Linear Algebra and the C Language/a0gf",
       "topic": "general_ml_foundations",
@@ -918,7 +1087,7 @@
       "approx_tokens": 181
     },
     {
-      "doc_id": "SRC-DOM-006_005730",
+      "doc_id": "SRC-DOM-006_005936",
       "source_id": "SRC-DOM-006",
       "title": "Information exchange",
       "topic": "general_ml_foundations",
@@ -944,7 +1113,7 @@
       "approx_tokens": 320
     },
     {
-      "doc_id": "SRC-DOM-005_005576",
+      "doc_id": "SRC-DOM-005_005782",
       "source_id": "SRC-DOM-005",
       "title": "Statistics/Testing Data/Chi-SquaredTest",
       "topic": "probability_and_statistics",
@@ -1009,7 +1178,7 @@
       "approx_tokens": 778
     },
     {
-      "doc_id": "SRC-DOM-005_005454",
+      "doc_id": "SRC-DOM-005_005660",
       "source_id": "SRC-DOM-005",
       "title": "Linear Algebra/Eigenvalues and Eigenvectors",
       "topic": "unsupervised_learning",
@@ -1061,7 +1230,7 @@
       "approx_tokens": 320
     },
     {
-      "doc_id": "SRC-DOM-006_006115",
+      "doc_id": "SRC-DOM-006_006321",
       "source_id": "SRC-DOM-006",
       "title": "Kernel methods for vector output",
       "topic": "probability_and_statistics",
@@ -1113,7 +1282,7 @@
       "approx_tokens": 345
     },
     {
-      "doc_id": "SRC-DOM-006_005817",
+      "doc_id": "SRC-DOM-006_006023",
       "source_id": "SRC-DOM-006",
       "title": "Timeline of information theory",
       "topic": "general_ml_foundations",
@@ -1243,7 +1412,7 @@
       "approx_tokens": 1080
     },
     {
-      "doc_id": "SRC-DOM-006_005843",
+      "doc_id": "SRC-DOM-006_006049",
       "source_id": "SRC-DOM-006",
       "title": "Cyborg data mining",
       "topic": "probability_and_statistics",
@@ -1412,7 +1581,7 @@
       "approx_tokens": 2338
     },
     {
-      "doc_id": "SRC-DOM-005_005435",
+      "doc_id": "SRC-DOM-005_005641",
       "source_id": "SRC-DOM-005",
       "title": "Homogeneous Linear Differential Equations/Repeated Eigenvalue Method",
       "topic": "general_ml_foundations",
@@ -1490,7 +1659,7 @@
       "approx_tokens": 1573
     },
     {
-      "doc_id": "SRC-DOM-005_005416",
+      "doc_id": "SRC-DOM-005_005622",
       "source_id": "SRC-DOM-005",
       "title": "Linear Algebra/Row Reduction and Echelon Forms",
       "topic": "general_ml_foundations",
@@ -1503,7 +1672,7 @@
       "approx_tokens": 1113
     },
     {
-      "doc_id": "SRC-DOM-006_006034",
+      "doc_id": "SRC-DOM-006_006240",
       "source_id": "SRC-DOM-006",
       "title": "Effective domain",
       "topic": "general_ml_foundations",
@@ -1529,7 +1698,7 @@
       "approx_tokens": 470
     },
     {
-      "doc_id": "SRC-DOM-006_006191",
+      "doc_id": "SRC-DOM-006_006397",
       "source_id": "SRC-DOM-006",
       "title": "Kernel perceptron",
       "topic": "general_ml_foundations",
@@ -1555,7 +1724,7 @@
       "approx_tokens": 439
     },
     {
-      "doc_id": "SRC-DOM-006_006135",
+      "doc_id": "SRC-DOM-006_006341",
       "source_id": "SRC-DOM-006",
       "title": "NSynth",
       "topic": "general_ml_foundations",
@@ -1867,7 +2036,7 @@
       "approx_tokens": 420
     },
     {
-      "doc_id": "SRC-DOM-006_006084",
+      "doc_id": "SRC-DOM-006_006290",
       "source_id": "SRC-DOM-006",
       "title": "Characteristic samples",
       "topic": "general_ml_foundations",
@@ -1971,7 +2140,7 @@
       "approx_tokens": 1427
     },
     {
-      "doc_id": "SRC-DOM-005_005615",
+      "doc_id": "SRC-DOM-005_005821",
       "source_id": "SRC-DOM-005",
       "title": "Lagrange multipliers",
       "topic": "optimization",
@@ -1997,7 +2166,7 @@
       "approx_tokens": 295
     },
     {
-      "doc_id": "SRC-DOM-006_005931",
+      "doc_id": "SRC-DOM-006_006137",
       "source_id": "SRC-DOM-006",
       "title": "Conjugate gradient method",
       "topic": "optimization",
@@ -2036,7 +2205,7 @@
       "approx_tokens": 2680
     },
     {
-      "doc_id": "SRC-DOM-006_005954",
+      "doc_id": "SRC-DOM-006_006160",
       "source_id": "SRC-DOM-006",
       "title": "Householder transformation",
       "topic": "general_ml_foundations",
@@ -2049,7 +2218,7 @@
       "approx_tokens": 3900
     },
     {
-      "doc_id": "SRC-DOM-006_005681",
+      "doc_id": "SRC-DOM-006_005887",
       "source_id": "SRC-DOM-006",
       "title": "Cooperative MIMO",
       "topic": "probability_and_statistics",
@@ -2192,7 +2361,7 @@
       "approx_tokens": 301
     },
     {
-      "doc_id": "SRC-DOM-006_005915",
+      "doc_id": "SRC-DOM-006_006121",
       "source_id": "SRC-DOM-006",
       "title": "Automatically Tuned Linear Algebra Software",
       "topic": "general_ml_foundations",
@@ -2374,7 +2543,7 @@
       "approx_tokens": 420
     },
     {
-      "doc_id": "SRC-DOM-006_005860",
+      "doc_id": "SRC-DOM-006_006066",
       "source_id": "SRC-DOM-006",
       "title": "Latent space",
       "topic": "general_ml_foundations",
@@ -2400,7 +2569,7 @@
       "approx_tokens": 236
     },
     {
-      "doc_id": "SRC-DOM-006_005939",
+      "doc_id": "SRC-DOM-006_006145",
       "source_id": "SRC-DOM-006",
       "title": "Divide-and-conquer eigenvalue algorithm",
       "topic": "general_ml_foundations",
@@ -2868,7 +3037,7 @@
       "approx_tokens": 331
     },
     {
-      "doc_id": "SRC-DOM-006_005814",
+      "doc_id": "SRC-DOM-006_006020",
       "source_id": "SRC-DOM-006",
       "title": "Theil index",
       "topic": "probability_and_statistics",
@@ -2933,7 +3102,7 @@
       "approx_tokens": 325
     },
     {
-      "doc_id": "SRC-DOM-005_005587",
+      "doc_id": "SRC-DOM-005_005793",
       "source_id": "SRC-DOM-005",
       "title": "Statistical Analysis: an Introduction using R/Chapter 1",
       "topic": "probability_and_statistics",
@@ -3011,7 +3180,7 @@
       "approx_tokens": 404
     },
     {
-      "doc_id": "SRC-DOM-006_006175",
+      "doc_id": "SRC-DOM-006_006381",
       "source_id": "SRC-DOM-006",
       "title": "Bayes error rate",
       "topic": "supervised_learning",
@@ -3063,7 +3232,7 @@
       "approx_tokens": 344
     },
     {
-      "doc_id": "SRC-DOM-005_005632",
+      "doc_id": "SRC-DOM-005_005838",
       "source_id": "SRC-DOM-005",
       "title": "Artificial Neural Networks/Biological Neural Networks",
       "topic": "neural_networks",
@@ -3089,7 +3258,7 @@
       "approx_tokens": 390
     },
     {
-      "doc_id": "SRC-DOM-006_006131",
+      "doc_id": "SRC-DOM-006_006337",
       "source_id": "SRC-DOM-006",
       "title": "Multi expression programming",
       "topic": "supervised_learning",
@@ -3115,7 +3284,7 @@
       "approx_tokens": 739
     },
     {
-      "doc_id": "SRC-DOM-005_005414",
+      "doc_id": "SRC-DOM-005_005620",
       "source_id": "SRC-DOM-005",
       "title": "Linear Algebra/Combining Subspaces",
       "topic": "evaluation_and_metrics",
@@ -3219,7 +3388,7 @@
       "approx_tokens": 486
     },
     {
-      "doc_id": "SRC-DOM-006_006033",
+      "doc_id": "SRC-DOM-006_006239",
       "source_id": "SRC-DOM-006",
       "title": "Danzer set",
       "topic": "evaluation_and_metrics",
@@ -3310,7 +3479,7 @@
       "approx_tokens": 347
     },
     {
-      "doc_id": "SRC-DOM-005_005523",
+      "doc_id": "SRC-DOM-005_005729",
       "source_id": "SRC-DOM-005",
       "title": "Chapter 17: An Introduction to Bayesian Thinking",
       "topic": "probability_and_statistics",
@@ -3557,7 +3726,7 @@
       "approx_tokens": 226
     },
     {
-      "doc_id": "SRC-DOM-005_005406",
+      "doc_id": "SRC-DOM-005_005612",
       "source_id": "SRC-DOM-005",
       "title": "Linear Algebra",
       "topic": "unsupervised_learning",
@@ -3882,7 +4051,7 @@
       "approx_tokens": 468
     },
     {
-      "doc_id": "SRC-DOM-006_005769",
+      "doc_id": "SRC-DOM-006_005975",
       "source_id": "SRC-DOM-006",
       "title": "Mutual information",
       "topic": "probability_and_statistics",
@@ -3895,7 +4064,7 @@
       "approx_tokens": 7445
     },
     {
-      "doc_id": "SRC-DOM-005_005571",
+      "doc_id": "SRC-DOM-005_005777",
       "source_id": "SRC-DOM-005",
       "title": "Statistics/Displaying Data/Histograms",
       "topic": "general_ml_foundations",
@@ -4064,7 +4233,7 @@
       "approx_tokens": 451
     },
     {
-      "doc_id": "SRC-DOM-005_005440",
+      "doc_id": "SRC-DOM-005_005646",
       "source_id": "SRC-DOM-005",
       "title": "Heterogeneous Linear Differential Equations/Laplacian Transforms",
       "topic": "general_ml_foundations",
@@ -4103,7 +4272,7 @@
       "approx_tokens": 267
     },
     {
-      "doc_id": "SRC-DOM-006_005929",
+      "doc_id": "SRC-DOM-006_006135",
       "source_id": "SRC-DOM-006",
       "title": "Complete orthogonal decomposition",
       "topic": "unsupervised_learning",
@@ -4116,7 +4285,7 @@
       "approx_tokens": 570
     },
     {
-      "doc_id": "SRC-DOM-006_005731",
+      "doc_id": "SRC-DOM-006_005937",
       "source_id": "SRC-DOM-006",
       "title": "Information flow (information theory)",
       "topic": "supervised_learning",
@@ -4285,7 +4454,7 @@
       "approx_tokens": 226
     },
     {
-      "doc_id": "SRC-DOM-006_006192",
+      "doc_id": "SRC-DOM-006_006398",
       "source_id": "SRC-DOM-006",
       "title": "Klecka's tau",
       "topic": "supervised_learning",

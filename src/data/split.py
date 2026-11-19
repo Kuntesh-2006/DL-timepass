@@ -57,8 +57,9 @@ def document_level_split(
             m = len(shuffled)
             if m >= 4:
                 # Stratified split with guaranteed minimum representation in validation and test
-                n_val = max(int(m * val_ratio), 2)
-                n_test = max(int(m * test_ratio), 2)
+                min_repr = 15 if st in ("code", "code_formula") and m >= 40 else 2
+                n_val = max(int(m * val_ratio), min_repr)
+                n_test = max(int(m * test_ratio), min_repr)
                 n_train = m - n_val - n_test
                 train_docs.extend(shuffled[:n_train])
                 val_docs.extend(shuffled[n_train:n_train + n_val])

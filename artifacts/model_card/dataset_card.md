@@ -42,7 +42,7 @@ pretty_name: Machine Learning Educational Pretraining Corpus (Standard Band)
 - **Curated By:** Senior ML Engineering Team (TY BTech Major Project)
 - **Language:** English (`en`)
 - **Domain:** Undergraduate Machine Learning, Deep Learning, and Mathematical Optimization
-- **Token Target:** Standard Band (30M–80M Clean Pretraining Tokens; Current Active Slice: 10,047,965 tokens across 5,572 documents)
+- **Token Target:** Standard Band (30M–80M Clean Pretraining Tokens; Current Active Slice: 10,056,753 tokens across 5,752 documents)
 
 ## Dataset Structure
 
@@ -68,9 +68,9 @@ Each instance in the processed JSONL manifests represents an atomic, document-le
 
 ### Splits and Token Budget
 Partitioned at the document boundary **before** chunking and tokenization (Rule 7):
-- **Train Split:** `4,736` documents | `8,422,493` tokens (85.0%)
-- **Validation Split:** `418` documents | `760,483` tokens (7.5%)
-- **Test Split:** `418` documents | `864,989` tokens (7.5%)
+- **Train Split:** `4,890` documents | `8,426,710` tokens (85.0%)
+- **Validation Split:** `431` documents | `758,365` tokens (7.5%)
+- **Test Split:** `431` documents | `871,678` tokens (7.5%)
 
 ## Dataset Governance & Provenance
 Every raw component has verified legal provenance tracked in `data/manifests/source_register.csv`:

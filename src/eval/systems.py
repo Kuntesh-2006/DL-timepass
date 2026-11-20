@@ -17,7 +17,7 @@ import time
 from typing import Any, Dict, List, Optional, Tuple
 import torch
 
-from src.agent.planner import ReActPlanner, StubModelClient
+from src.agent.planner import ReActPlanner, StubModelClient, StudentModelClient
 from src.agent.router import ToolRouter
 from src.model.generation import generate_tokens
 from src.model.transformer import DecoderOnlyTransformer, ModelConfig
@@ -27,8 +27,17 @@ from tokenizers import Tokenizer
 
 
 DEFAULT_TOKENIZER_PATH = Path("artifacts/tokenizer/bpe_16k/tokenizer.json")
-M1_CHECKPOINT_PATH = Path("artifacts/checkpoints/checkpoint_step_0.pt")
-M2_CHECKPOINT_PATH = Path("artifacts/checkpoints/sft/checkpoint_m2_best.pt")
+M0B_CHECKPOINT_PATH = Path("artifacts/checkpoints/checkpoint_step_0.pt")
+M1_CHECKPOINT_PATH = (
+    Path("artifacts/checkpoints/checkpoint_m1_best.pt")
+    if Path("artifacts/checkpoints/checkpoint_m1_best.pt").exists()
+    else Path("artifacts/checkpoints/checkpoint_m1_continued.pt")
+)
+M2_CHECKPOINT_PATH = (
+    Path("artifacts/checkpoints/checkpoint_m2_best.pt")
+    if Path("artifacts/checkpoints/checkpoint_m2_best.pt").exists()
+    else Path("artifacts/checkpoints/checkpoint_m2c_best.pt")
+)
 
 
 class BaseSystem(ABC):
@@ -84,6 +93,65 @@ class M0FrequencyBaseline(BaseSystem):
 
 
 # ==============================================================================
+# M0b: UNTRAINED SCRATCH INITIALIZATION BASELINE (FORMERLY M1 INIT)
+# ==============================================================================
+
+class M0bUntrainedInit(BaseSystem):
+    """M0b: Untrained random initialization baseline (formerly M1 init)."""
+
+    system_id = "M0b"
+    is_student_model = True
+
+    def __init__(
+        self,
+        checkpoint_path: Path = M0B_CHECKPOINT_PATH,
+        tokenizer_path: Path = DEFAULT_TOKENIZER_PATH,
+        device: Optional[str] = None,
+    ):
+        self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+        self.tokenizer = Tokenizer.from_file(str(tokenizer_path))
+
+        if not checkpoint_path.exists():
+            raise FileNotFoundError(f"M0b checkpoint not found: {checkpoint_path}")
+
+        ckpt = torch.load(checkpoint_path, map_location=self.device, weights_only=False)
+        cfg_dict = ckpt["model_config"]
+        self.config = ModelConfig(**cfg_dict)
+        self.model = DecoderOnlyTransformer(self.config)
+        self.model.load_state_dict(ckpt["model_state_dict"])
+        self.model.to(self.device).eval()
+
+    def predict(self, query: str, context: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        start_t = time.perf_counter()
+        prompt_text = query.strip() + " "
+        input_ids = torch.tensor([self.tokenizer.encode(prompt_text).ids], device=self.device)
+        prompt_tokens = input_ids.shape[1]
+
+        with torch.no_grad():
+            output_ids = generate_tokens(
+                self.model,
+                input_ids=input_ids,
+                max_new_tokens=40,
+                temperature=0.0,
+                eos_token_id=2,
+            )
+
+        gen_ids = output_ids[0][prompt_tokens:].tolist()
+        response_text = self.tokenizer.decode(gen_ids).strip()
+        elapsed_ms = (time.perf_counter() - start_t) * 1000.0
+
+        return {
+            "system_id": self.system_id,
+            "response": response_text,
+            "prompt_tokens": prompt_tokens,
+            "generated_tokens": len(gen_ids),
+            "latency_ms": round(elapsed_ms, 2),
+            "final_status": "success",
+            "is_student_model": self.is_student_model,
+        }
+
+
+# ==============================================================================
 # M1: PRETRAINED SCRATCH TRANSFORMER
 # ==============================================================================
 
@@ -105,7 +173,7 @@ class M1PretrainedScratch(BaseSystem):
         if not checkpoint_path.exists():
             raise FileNotFoundError(f"M1 checkpoint not found: {checkpoint_path}")
 
-        ckpt = torch.load(checkpoint_path, map_location=self.device)
+        ckpt = torch.load(checkpoint_path, map_location=self.device, weights_only=False)
         cfg_dict = ckpt["model_config"]
         self.config = ModelConfig(**cfg_dict)
         self.model = DecoderOnlyTransformer(self.config)
@@ -165,7 +233,7 @@ class M2SupervisedFineTuned(BaseSystem):
         if not checkpoint_path.exists():
             raise FileNotFoundError(f"M2 checkpoint not found: {checkpoint_path}")
 
-        ckpt = torch.load(checkpoint_path, map_location=self.device)
+        ckpt = torch.load(checkpoint_path, map_location=self.device, weights_only=False)
         cfg_dict = ckpt["model_config"]
         self.config = ModelConfig(**cfg_dict)
         self.model = DecoderOnlyTransformer(self.config)
@@ -278,14 +346,28 @@ class M4AgentSystem(BaseSystem):
         planner: Optional[ReActPlanner] = None,
         enable_verifier: bool = True,
         enable_memory: bool = True,
+        use_student_model: bool = False,
+        checkpoint_path: Optional[Path] = None,
     ):
         router = ToolRouter(timeout_seconds=5.0, register_defaults=True)
-        self.planner = planner or ReActPlanner(
-            router=router,
-            max_steps=5,
-        )
+        if planner is not None:
+            self.planner = planner
+        elif use_student_model:
+            ckpt = checkpoint_path or M2_CHECKPOINT_PATH
+            student_client = StudentModelClient(checkpoint_path=ckpt)
+            self.planner = ReActPlanner(
+                router=router,
+                model_client=student_client,
+                max_steps=5,
+            )
+        else:
+            self.planner = ReActPlanner(
+                router=router,
+                max_steps=5,
+            )
         self.planner.session_memory.enable_memory = enable_memory
         self.enable_verifier = enable_verifier
+        self.use_student_model = use_student_model
 
     def predict(self, query: str, context: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         start_t = time.perf_counter()

@@ -1,0 +1,9 @@
+{
+  "step": 900,
+  "epoch": 0,
+  "val_loss": 5.983329963684082,
+  "sha256": "f9191370d8a94d7eefbb7511be03ff351f37be0a93cc0546d5390aedd9cfe1a9",
+  "file_name": "checkpoint_step_900.pt",
+  "is_best": true,
+  "saved_at": "2026-11-19T20:23:57.663173+00:00"
+}

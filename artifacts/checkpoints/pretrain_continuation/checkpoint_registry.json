@@ -1,0 +1,38 @@
+[
+  {
+    "step": 700,
+    "epoch": 0,
+    "val_loss": 6.132959651947021,
+    "sha256": "62be3a7485b0ecde76a84c0615ffcf41ef9d0dcd9bc5341ba6b09ada86f6f7eb",
+    "file_name": "checkpoint_step_700.pt",
+    "is_best": true,
+    "saved_at": "2026-11-19T20:23:11.134963+00:00"
+  },
+  {
+    "step": 800,
+    "epoch": 0,
+    "val_loss": 6.054875087738037,
+    "sha256": "f01ba5756b20828b39c0a73f25cbc6e969afe2b2d8182e992726a1fa607d79bc",
+    "file_name": "checkpoint_step_800.pt",
+    "is_best": true,
+    "saved_at": "2026-11-19T20:23:34.652641+00:00"
+  },
+  {
+    "step": 900,
+    "epoch": 0,
+    "val_loss": 5.983329963684082,
+    "sha256": "f9191370d8a94d7eefbb7511be03ff351f37be0a93cc0546d5390aedd9cfe1a9",
+    "file_name": "checkpoint_step_900.pt",
+    "is_best": true,
+    "saved_at": "2026-11-19T20:23:57.663173+00:00"
+  },
+  {
+    "step": 1000,
+    "epoch": 0,
+    "val_loss": 5.9565447807312015,
+    "sha256": "58f1c453a8faace6cceb29a3f9c393dd1f77adad4fb32cd2f1333cf5ff5c6ea8",
+    "file_name": "checkpoint_step_1000.pt",
+    "is_best": true,
+    "saved_at": "2026-11-19T20:24:20.397637+00:00"
+  }
+]

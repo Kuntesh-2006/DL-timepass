@@ -35,7 +35,6 @@ def run_agent_configuration_eval(
     planner = ReActPlanner(
         router=router,
         max_steps=5,
-        model_client=StubModelClient(),
     )
     planner.session_memory.enable_memory = enable_memory
 

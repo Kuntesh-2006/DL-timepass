@@ -7,11 +7,11 @@
 
 | Error Class | Category Name | Identified Incidents | Dominant Systems | Primary Root Cause |
 | :--- | :--- | :--- | :--- | :--- |
-| `language_modelling` | **Language Modelling Failure** | 22 | M2, M1 | Undertrained language head, high temperature sampl... |
-| `knowledge` | **Domain Knowledge Failure** | 178 | M2, M3 | Limited parameter capacity in 42M student model, i... |
+| `language_modelling` | **Language Modelling Failure** | 45 | M1, M2 | Undertrained language head, high temperature sampl... |
+| `knowledge` | **Domain Knowledge Failure** | 755 | M2, M0 | Limited parameter capacity in 42M student model, i... |
 | `instruction_following` | **Instruction Following Failure** | 0 | None (Controlled) | Supervised fine-tuning sample distribution bias or... |
 | `retrieval` | **Retrieval & Ranking Failure** | 0 | None (Controlled) | Lexical vocabulary mismatch between student query ... |
-| `grounding` | **Grounding & Attribution Failure** | 50 | M4 | Attention drift over long context windows or uncon... |
+| `grounding` | **Grounding & Attribution Failure** | 200 | M4 | Attention drift over long context windows or uncon... |
 | `planning` | **Agent Planning Failure** | 0 | None (Controlled) | Heuristic classifier boundary confusion or lack of... |
 | `tool_choice` | **Tool Selection Failure** | 0 | None (Controlled) | Ambiguous lexical cues in query or overlapping too... |
 | `arguments` | **Argument Schema Failure** | 0 | None (Controlled) | Model syntax errors (single quotes, trailing comma... |
@@ -23,18 +23,18 @@
 - **Definition:** Autoregressive generation defects including token repetition loops, premature EOS, or ungrammatical fragments.
 - **Root Cause:** Undertrained language head, high temperature sampling, or lack of repetition penalty.
 - **Actionable Corrective Measure:** Apply n-gram repetition penalty (e.g. 1.2), tune learning rate warmup, or scale pretraining token budget.
-- **Incident Count in Evaluation:** 22
+- **Incident Count in Evaluation:** 45
 - **Representative Failure Example:**
-  - *System:* `M1` (`eval_fact_001`)
-  - *User Query:* "What objective function does Ridge regression minimize?"
-  - *System Output:* "two two two two two two two two two two two two two two two two two two two two two two two two two two two..."
-  - *Expected Ground Truth:* "Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2."
+  - *System:* `M1` (`eval_fact_004`)
+  - *User Query:* "What does RoPE stand for and what is its role in Transformer architectures?"
+  - *System Output:* "---? What does the model look like? What does the model's own answer? What does the model's answer? What does the model's answer? What does ..."
+  - *Expected Ground Truth:* "RoPE stands for Rotary Position Embedding; it encodes positional information into queries and keys via complex rotation "
 
 ### Domain Knowledge Failure (`knowledge`)
 - **Definition:** Parametric memory errors, factually inaccurate formulas, or incorrect machine learning assertions.
 - **Root Cause:** Limited parameter capacity in 42M student model, insufficient domain token exposure in pretraining.
 - **Actionable Corrective Measure:** Augment with curriculum RAG (M3) rather than relying on parametric memorization.
-- **Incident Count in Evaluation:** 178
+- **Incident Count in Evaluation:** 755
 - **Representative Failure Example:**
   - *System:* `M0` (`eval_fact_001`)
   - *User Query:* "What objective function does Ridge regression minimize?"
@@ -59,7 +59,7 @@
 - **Definition:** Hallucinating facts or citing nonexistent chunks not present in the retrieved curriculum context.
 - **Root Cause:** Attention drift over long context windows or unconstrained generation.
 - **Actionable Corrective Measure:** Enforce bounded-context prompt builders with mandatory [title | chunk_id] citations and OutputVerifier checks.
-- **Incident Count in Evaluation:** 50
+- **Incident Count in Evaluation:** 200
 - **Representative Failure Example:**
   - *System:* `M4` (`eval_fact_001`)
   - *User Query:* "What objective function does Ridge regression minimize?"

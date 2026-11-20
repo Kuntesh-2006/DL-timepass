@@ -13,9 +13,16 @@ Features:
 
 import json
 from pathlib import Path
+import sys
 import tempfile
 import time
 from typing import Any, Dict, List, Optional
+
+# Ensure repository root is on sys.path regardless of execution directory
+repo_root = Path(__file__).resolve().parent.parent.parent
+if str(repo_root) not in sys.path:
+    sys.path.insert(0, str(repo_root))
+
 import streamlit as st
 
 from src.agent.planner import (
@@ -43,8 +50,8 @@ st.set_page_config(
 APP_VERSION = "v12.0-release"
 DATA_CORPUS_VERSION = "v5.2-corpus-freeze (5,810 docs, 10.1M tokens)"
 TOKENIZER_VERSION = "bpe_16k (SHA-256 verified)"
-STUDENT_MODEL_NAME = "compact-domain-llm-35m (M4 Controller)"
-CHECKPOINT_NAME = "checkpoint_m2_best.pt"
+STUDENT_MODEL_NAME = "compact-domain-llm-42m (M4 Controller)"
+CHECKPOINT_NAME = "checkpoint_m2c_best.pt" if (repo_root / "artifacts/checkpoints/checkpoint_m2c_best.pt").exists() else "checkpoint_m2_best.pt"
 VECTOR_INDEX_VERSION = "faiss_minilm_v1 (384-dim, 256/512/1024 chunks)"
 MAX_CSV_BYTES = 5 * 1024 * 1024  # 5 MB hard limit
 
@@ -161,9 +168,9 @@ def process_query(user_query: str) -> None:
             {
                 "tool_name": r.tool_name,
                 "arguments": r.arguments,
-                "observation": r.observation,
-                "success": r.success,
-                "duration_seconds": r.duration_seconds,
+                "observation": getattr(r, "compact_observation", getattr(r, "observation", {})),
+                "success": (r.status == "success") if hasattr(r, "status") else getattr(r, "success", True),
+                "duration_seconds": getattr(r, "duration_seconds", 0.0),
             }
             for r in response.tool_records
         ],

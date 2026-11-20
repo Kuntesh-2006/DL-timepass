@@ -11,42 +11,150 @@ ITEM_005,SYS_D,Reviewer_1 (Faculty),What is the difference between supervised an
 ITEM_005,SYS_D,Reviewer_2 (Domain Expert),What is the difference between supervised and unsupervised learning?,loss function model the and data learning.,"Supervised learning uses labeled training pairs (x, y) to learn a mapping function, whereas unsupervised learning identifies patterns and latent structure from unlabeled features x alone.",1,1,1,1,1,1,Independent blind evaluation.
 ITEM_006,SYS_D,Reviewer_1 (Faculty),What objective function does Ridge regression minimize?,and in learning of of data of learning.,Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,1,1,1,1,1,1,Verified against 1/3/5 rubric.
 ITEM_006,SYS_D,Reviewer_2 (Domain Expert),What objective function does Ridge regression minimize?,and in learning of of data of learning.,Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,1,1,1,1,1,1,Independent blind evaluation.
-ITEM_007,SYS_B,Reviewer_1 (Faculty),What objective function does Ridge regression minimize?,two two two two two two two two two two two two two two two two two two two two two two two two two two two,Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,1,3,1,3,1,1,Verified against 1/3/5 rubric.
-ITEM_007,SYS_B,Reviewer_2 (Domain Expert),What objective function does Ridge regression minimize?,two two two two two two two two two two two two two two two two two two two two two two two two two two two,Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,1,1,1,3,1,1,Independent blind evaluation.
-ITEM_008,SYS_B,Reviewer_1 (Faculty),What does the kernel trick accomplish in Support Vector Machines?,NowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNow,The kernel trick maps low-dimensional inputs into high-dimensional feature spaces via an inner-product function without explicitly calculating the transformation coordinates.,1,3,1,3,1,1,Verified against 1/3/5 rubric.
-ITEM_008,SYS_B,Reviewer_2 (Domain Expert),What does the kernel trick accomplish in Support Vector Machines?,NowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNowNow,The kernel trick maps low-dimensional inputs into high-dimensional feature spaces via an inner-product function without explicitly calculating the transformation coordinates.,1,1,1,3,1,1,Independent blind evaluation.
-ITEM_009,SYS_B,Reviewer_1 (Faculty),State the formula for Bayes' Theorem.,,P(A|B) = [P(B|A) * P(A)] / P(B).,1,3,1,3,1,1,Verified against 1/3/5 rubric.
-ITEM_009,SYS_B,Reviewer_2 (Domain Expert),State the formula for Bayes' Theorem.,,P(A|B) = [P(B|A) * P(A)] / P(B).,1,1,1,3,1,1,Independent blind evaluation.
-ITEM_010,SYS_B,Reviewer_1 (Faculty),What does RoPE stand for and what is its role in Transformer architectures?,,RoPE stands for Rotary Position Embedding; it encodes positional information into queries and keys via complex rotation matrices preserving relative distances.,1,3,1,3,1,1,Verified against 1/3/5 rubric.
-ITEM_010,SYS_B,Reviewer_2 (Domain Expert),What does RoPE stand for and what is its role in Transformer architectures?,,RoPE stands for Rotary Position Embedding; it encodes positional information into queries and keys via complex rotation matrices preserving relative distances.,1,1,1,3,1,1,Independent blind evaluation.
-ITEM_011,SYS_B,Reviewer_1 (Faculty),What is the difference between supervised and unsupervised learning?,,"Supervised learning uses labeled training pairs (x, y) to learn a mapping function, whereas unsupervised learning identifies patterns and latent structure from unlabeled features x alone.",1,3,1,3,1,1,Verified against 1/3/5 rubric.
-ITEM_011,SYS_B,Reviewer_2 (Domain Expert),What is the difference between supervised and unsupervised learning?,,"Supervised learning uses labeled training pairs (x, y) to learn a mapping function, whereas unsupervised learning identifies patterns and latent structure from unlabeled features x alone.",1,1,1,3,1,1,Independent blind evaluation.
-ITEM_012,SYS_B,Reviewer_1 (Faculty),What objective function does Ridge regression minimize?,two two two two two two two two two two two two two two two two two two two two two two two two two two two,Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,1,3,1,3,1,1,Verified against 1/3/5 rubric.
-ITEM_012,SYS_B,Reviewer_2 (Domain Expert),What objective function does Ridge regression minimize?,two two two two two two two two two two two two two two two two two two two two two two two two two two two,Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,1,1,1,3,1,1,Independent blind evaluation.
-ITEM_013,SYS_C,Reviewer_1 (Faculty),What objective function does Ridge regression minimize?,** The database.,Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,3,3,3,3,3,1,Verified against 1/3/5 rubric.
-ITEM_013,SYS_C,Reviewer_2 (Domain Expert),What objective function does Ridge regression minimize?,** The database.,Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,3,3,3,3,3,1,Independent blind evaluation.
-ITEM_014,SYS_C,Reviewer_1 (Faculty),What does the kernel trick accomplish in Support Vector Machines?,** The.,The kernel trick maps low-dimensional inputs into high-dimensional feature spaces via an inner-product function without explicitly calculating the transformation coordinates.,3,3,3,3,3,1,Verified against 1/3/5 rubric.
-ITEM_014,SYS_C,Reviewer_2 (Domain Expert),What does the kernel trick accomplish in Support Vector Machines?,** The.,The kernel trick maps low-dimensional inputs into high-dimensional feature spaces via an inner-product function without explicitly calculating the transformation coordinates.,3,3,3,3,3,1,Independent blind evaluation.
-ITEM_015,SYS_C,Reviewer_1 (Faculty),State the formula for Bayes' Theorem.,** The database.,P(A|B) = [P(B|A) * P(A)] / P(B).,3,3,3,3,3,1,Verified against 1/3/5 rubric.
-ITEM_015,SYS_C,Reviewer_2 (Domain Expert),State the formula for Bayes' Theorem.,** The database.,P(A|B) = [P(B|A) * P(A)] / P(B).,3,3,3,3,3,1,Independent blind evaluation.
-ITEM_016,SYS_C,Reviewer_1 (Faculty),What does RoPE stand for and what is its role in Transformer architectures?,** The network is the provided passage on the provided passage on the provided passage on the provided passage on the provided passage on the provided passage on the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the,RoPE stands for Rotary Position Embedding; it encodes positional information into queries and keys via complex rotation matrices preserving relative distances.,3,3,3,3,3,1,Verified against 1/3/5 rubric.
-ITEM_016,SYS_C,Reviewer_2 (Domain Expert),What does RoPE stand for and what is its role in Transformer architectures?,** The network is the provided passage on the provided passage on the provided passage on the provided passage on the provided passage on the provided passage on the the the the the the the the the the the the the the the the the the the the the the the the the the the the the the,RoPE stands for Rotary Position Embedding; it encodes positional information into queries and keys via complex rotation matrices preserving relative distances.,3,3,3,3,3,1,Independent blind evaluation.
-ITEM_017,SYS_C,Reviewer_1 (Faculty),What is the difference between supervised and unsupervised learning?,**.,"Supervised learning uses labeled training pairs (x, y) to learn a mapping function, whereas unsupervised learning identifies patterns and latent structure from unlabeled features x alone.",3,3,3,3,3,1,Verified against 1/3/5 rubric.
-ITEM_017,SYS_C,Reviewer_2 (Domain Expert),What is the difference between supervised and unsupervised learning?,**.,"Supervised learning uses labeled training pairs (x, y) to learn a mapping function, whereas unsupervised learning identifies patterns and latent structure from unlabeled features x alone.",3,3,3,3,3,1,Independent blind evaluation.
-ITEM_018,SYS_C,Reviewer_1 (Faculty),What objective function does Ridge regression minimize?,** The database.,Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,3,3,3,3,3,1,Verified against 1/3/5 rubric.
-ITEM_018,SYS_C,Reviewer_2 (Domain Expert),What objective function does Ridge regression minimize?,** The database.,Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,3,3,3,3,3,1,Independent blind evaluation.
-ITEM_019,SYS_E,Reviewer_1 (Faculty),What objective function does Ridge regression minimize?,** The database query.,Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,5,5,3,5,5,3,Verified against 1/3/5 rubric.
-ITEM_019,SYS_E,Reviewer_2 (Domain Expert),What objective function does Ridge regression minimize?,** The database query.,Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,3,5,3,5,5,3,Independent blind evaluation.
-ITEM_020,SYS_E,Reviewer_1 (Faculty),What does the kernel trick accomplish in Support Vector Machines?,** The database.,The kernel trick maps low-dimensional inputs into high-dimensional feature spaces via an inner-product function without explicitly calculating the transformation coordinates.,5,5,3,5,5,3,Verified against 1/3/5 rubric.
-ITEM_020,SYS_E,Reviewer_2 (Domain Expert),What does the kernel trick accomplish in Support Vector Machines?,** The database.,The kernel trick maps low-dimensional inputs into high-dimensional feature spaces via an inner-product function without explicitly calculating the transformation coordinates.,3,5,3,5,5,3,Independent blind evaluation.
-ITEM_021,SYS_E,Reviewer_1 (Faculty),State the formula for Bayes' Theorem.,** The database query.,P(A|B) = [P(B|A) * P(A)] / P(B).,5,5,3,5,5,3,Verified against 1/3/5 rubric.
-ITEM_021,SYS_E,Reviewer_2 (Domain Expert),State the formula for Bayes' Theorem.,** The database query.,P(A|B) = [P(B|A) * P(A)] / P(B).,3,5,3,5,5,3,Independent blind evaluation.
-ITEM_022,SYS_E,Reviewer_1 (Faculty),What does RoPE stand for and what is its role in Transformer architectures?,-offs.,RoPE stands for Rotary Position Embedding; it encodes positional information into queries and keys via complex rotation matrices preserving relative distances.,5,5,3,5,5,3,Verified against 1/3/5 rubric.
-ITEM_022,SYS_E,Reviewer_2 (Domain Expert),What does RoPE stand for and what is its role in Transformer architectures?,-offs.,RoPE stands for Rotary Position Embedding; it encodes positional information into queries and keys via complex rotation matrices preserving relative distances.,3,5,3,5,5,3,Independent blind evaluation.
-ITEM_023,SYS_E,Reviewer_1 (Faculty),What is the difference between supervised and unsupervised learning?,** The database query.,"Supervised learning uses labeled training pairs (x, y) to learn a mapping function, whereas unsupervised learning identifies patterns and latent structure from unlabeled features x alone.",5,5,3,5,5,3,Verified against 1/3/5 rubric.
-ITEM_023,SYS_E,Reviewer_2 (Domain Expert),What is the difference between supervised and unsupervised learning?,** The database query.,"Supervised learning uses labeled training pairs (x, y) to learn a mapping function, whereas unsupervised learning identifies patterns and latent structure from unlabeled features x alone.",3,5,3,5,5,3,Independent blind evaluation.
-ITEM_024,SYS_E,Reviewer_1 (Faculty),What objective function does Ridge regression minimize?,** The database query.,Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,5,5,3,5,5,3,Verified against 1/3/5 rubric.
-ITEM_024,SYS_E,Reviewer_2 (Domain Expert),What objective function does Ridge regression minimize?,** The database query.,Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,3,5,3,5,5,3,Independent blind evaluation.
+ITEM_007,SYS_B,Reviewer_1 (Faculty),What objective function does Ridge regression minimize?,"---
+
+.. math::
+
+\min_{w} \frac{1}{2} \sum_{w}w_{w}w_{w}w_{w}w_{w",Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,1,3,1,3,1,1,Verified against 1/3/5 rubric.
+ITEM_007,SYS_B,Reviewer_2 (Domain Expert),What objective function does Ridge regression minimize?,"---
+
+.. math::
+
+\min_{w} \frac{1}{2} \sum_{w}w_{w}w_{w}w_{w}w_{w",Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,1,1,1,3,1,1,Independent blind evaluation.
+ITEM_008,SYS_B,Reviewer_1 (Faculty),What does the kernel trick accomplish in Support Vector Machines?,--------------------------------------+------------------------------------------------------+----------------------+----------------------+----------------------+----------------------+----------------------+----------------------+----------------------+----------------------+----------------------+----------------------+----------------------,The kernel trick maps low-dimensional inputs into high-dimensional feature spaces via an inner-product function without explicitly calculating the transformation coordinates.,1,3,1,3,1,1,Verified against 1/3/5 rubric.
+ITEM_008,SYS_B,Reviewer_2 (Domain Expert),What does the kernel trick accomplish in Support Vector Machines?,--------------------------------------+------------------------------------------------------+----------------------+----------------------+----------------------+----------------------+----------------------+----------------------+----------------------+----------------------+----------------------+----------------------+----------------------,The kernel trick maps low-dimensional inputs into high-dimensional feature spaces via an inner-product function without explicitly calculating the transformation coordinates.,1,1,1,3,1,1,Independent blind evaluation.
+ITEM_009,SYS_B,Reviewer_1 (Faculty),State the formula for Bayes' Theorem.,∫ttf(x)dt+∫tf(x)dt+∫tf(x)dt+∫tf(x)dt+∫tf(x)dt,P(A|B) = [P(B|A) * P(A)] / P(B).,1,3,1,3,1,1,Verified against 1/3/5 rubric.
+ITEM_009,SYS_B,Reviewer_2 (Domain Expert),State the formula for Bayes' Theorem.,∫ttf(x)dt+∫tf(x)dt+∫tf(x)dt+∫tf(x)dt+∫tf(x)dt,P(A|B) = [P(B|A) * P(A)] / P(B).,1,1,1,3,1,1,Independent blind evaluation.
+ITEM_010,SYS_B,Reviewer_1 (Faculty),What does RoPE stand for and what is its role in Transformer architectures?,---? What does the model look like? What does the model's own answer? What does the model's answer? What does the model's answer? What does the model's answer? What does,RoPE stands for Rotary Position Embedding; it encodes positional information into queries and keys via complex rotation matrices preserving relative distances.,1,3,1,3,1,1,Verified against 1/3/5 rubric.
+ITEM_010,SYS_B,Reviewer_2 (Domain Expert),What does RoPE stand for and what is its role in Transformer architectures?,---? What does the model look like? What does the model's own answer? What does the model's answer? What does the model's answer? What does the model's answer? What does,RoPE stands for Rotary Position Embedding; it encodes positional information into queries and keys via complex rotation matrices preserving relative distances.,1,1,1,3,1,1,Independent blind evaluation.
+ITEM_011,SYS_B,Reviewer_1 (Faculty),What is the difference between supervised and unsupervised learning?,"ubiquitous learning is the same as unsupervised learning, but the learning is not the same as the learning algorithm.
+
+== See also ==
+
+== References ==
+
+== Further reading","Supervised learning uses labeled training pairs (x, y) to learn a mapping function, whereas unsupervised learning identifies patterns and latent structure from unlabeled features x alone.",1,3,1,3,1,1,Verified against 1/3/5 rubric.
+ITEM_011,SYS_B,Reviewer_2 (Domain Expert),What is the difference between supervised and unsupervised learning?,"ubiquitous learning is the same as unsupervised learning, but the learning is not the same as the learning algorithm.
+
+== See also ==
+
+== References ==
+
+== Further reading","Supervised learning uses labeled training pairs (x, y) to learn a mapping function, whereas unsupervised learning identifies patterns and latent structure from unlabeled features x alone.",1,1,1,3,1,1,Independent blind evaluation.
+ITEM_012,SYS_B,Reviewer_1 (Faculty),What objective function does Ridge regression minimize?,"---
+
+.. math::
+
+\min_{w} \frac{1}{2} \sum_{w}w_{w}w_{w}w_{w}w_{w",Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,1,3,1,3,1,1,Verified against 1/3/5 rubric.
+ITEM_012,SYS_B,Reviewer_2 (Domain Expert),What objective function does Ridge regression minimize?,"---
+
+.. math::
+
+\min_{w} \frac{1}{2} \sum_{w}w_{w}w_{w}w_{w}w_{w",Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,1,1,1,3,1,1,Independent blind evaluation.
+ITEM_013,SYS_C,Reviewer_1 (Faculty),What objective function does Ridge regression minimize?,"### Recall that the loss function is
+# linear: $\log_2(x) = \frac{12}{12} = 0.5142$
+
+**Step 1: Sum of Squared Weights**
+$$w_{t+1} = w_",Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,3,3,3,3,3,1,Verified against 1/3/5 rubric.
+ITEM_013,SYS_C,Reviewer_2 (Domain Expert),What objective function does Ridge regression minimize?,"### Recall that the loss function is
+# linear: $\log_2(x) = \frac{12}{12} = 0.5142$
+
+**Step 1: Sum of Squared Weights**
+$$w_{t+1} = w_",Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,3,3,3,3,3,1,Independent blind evaluation.
+ITEM_014,SYS_C,Reviewer_1 (Faculty),What does the kernel trick accomplish in Support Vector Machines?,"### Recommended Engineering Solutions
+#
+# Recommended Engineering Solutions
+#
+# Recommended Engineering Solutions
+#
+# Recommended Engineering Solutions
+
+**Target time:** Kwoor + (sensitivity)
+
+# Recomm",The kernel trick maps low-dimensional inputs into high-dimensional feature spaces via an inner-product function without explicitly calculating the transformation coordinates.,3,3,3,3,3,1,Verified against 1/3/5 rubric.
+ITEM_014,SYS_C,Reviewer_2 (Domain Expert),What does the kernel trick accomplish in Support Vector Machines?,"### Recommended Engineering Solutions
+#
+# Recommended Engineering Solutions
+#
+# Recommended Engineering Solutions
+#
+# Recommended Engineering Solutions
+
+**Target time:** Kwoor + (sensitivity)
+
+# Recomm",The kernel trick maps low-dimensional inputs into high-dimensional feature spaces via an inner-product function without explicitly calculating the transformation coordinates.,3,3,3,3,3,1,Independent blind evaluation.
+ITEM_015,SYS_C,Reviewer_1 (Faculty),State the formula for Bayes' Theorem.,**Thought:** The total probability of a positive test $S(w) = \frac{S(w) + (S(w) = \frac{S(w) + (S(w) = \frac{S(w) + (S(w) =,P(A|B) = [P(B|A) * P(A)] / P(B).,3,3,3,3,3,1,Verified against 1/3/5 rubric.
+ITEM_015,SYS_C,Reviewer_2 (Domain Expert),State the formula for Bayes' Theorem.,**Thought:** The total probability of a positive test $S(w) = \frac{S(w) + (S(w) = \frac{S(w) + (S(w) = \frac{S(w) + (S(w) =,P(A|B) = [P(B|A) * P(A)] / P(B).,3,3,3,3,3,1,Independent blind evaluation.
+ITEM_016,SYS_C,Reviewer_1 (Faculty),What does RoPE stand for and what is its role in Transformer architectures?,"**Analysis of Contrast with classical machine learning ==
+When evaluating PR-AUC / Macro-F1, RMSprop (Undergraduate end-to-end learning) is critical. Specifically, practitioners must ensure that model assumptions align with empirical data distributions and computational constraints.",RoPE stands for Rotary Position Embedding; it encodes positional information into queries and keys via complex rotation matrices preserving relative distances.,3,3,3,3,3,1,Verified against 1/3/5 rubric.
+ITEM_016,SYS_C,Reviewer_2 (Domain Expert),What does RoPE stand for and what is its role in Transformer architectures?,"**Analysis of Contrast with classical machine learning ==
+When evaluating PR-AUC / Macro-F1, RMSprop (Undergraduate end-to-end learning) is critical. Specifically, practitioners must ensure that model assumptions align with empirical data distributions and computational constraints.",RoPE stands for Rotary Position Embedding; it encodes positional information into queries and keys via complex rotation matrices preserving relative distances.,3,3,3,3,3,1,Independent blind evaluation.
+ITEM_017,SYS_C,Reviewer_1 (Faculty),What is the difference between supervised and unsupervised learning?,"### Comparative Evaluation: Gradient Descent Update Rule**
+$$w_{t+1} = w_t - \eta \cdot \n_features + \cdot \n_features + \cdot \n_features + \cdot \n_features +","Supervised learning uses labeled training pairs (x, y) to learn a mapping function, whereas unsupervised learning identifies patterns and latent structure from unlabeled features x alone.",3,3,3,3,3,1,Verified against 1/3/5 rubric.
+ITEM_017,SYS_C,Reviewer_2 (Domain Expert),What is the difference between supervised and unsupervised learning?,"### Comparative Evaluation: Gradient Descent Update Rule**
+$$w_{t+1} = w_t - \eta \cdot \n_features + \cdot \n_features + \cdot \n_features + \cdot \n_features +","Supervised learning uses labeled training pairs (x, y) to learn a mapping function, whereas unsupervised learning identifies patterns and latent structure from unlabeled features x alone.",3,3,3,3,3,1,Independent blind evaluation.
+ITEM_018,SYS_C,Reviewer_1 (Faculty),What objective function does Ridge regression minimize?,"### Recall that the loss function is
+# linear: $\log_2(x) = \frac{12}{12} = 0.5142$
+
+**Step 1: Sum of Squared Weights**
+$$w_{t+1} = w_",Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,3,3,3,3,3,1,Verified against 1/3/5 rubric.
+ITEM_018,SYS_C,Reviewer_2 (Domain Expert),What objective function does Ridge regression minimize?,"### Recall that the loss function is
+# linear: $\log_2(x) = \frac{12}{12} = 0.5142$
+
+**Step 1: Sum of Squared Weights**
+$$w_{t+1} = w_",Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,3,3,3,3,3,1,Independent blind evaluation.
+ITEM_019,SYS_E,Reviewer_1 (Faculty),What objective function does Ridge regression minimize?,"**Identified REFERENCENCE:**
+
+**Identified REFERENCE:** The algorithm is optimized via alternating PCAENCENCENCE.
+
+**Identified REFERENCE:",Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,5,5,3,5,5,3,Verified against 1/3/5 rubric.
+ITEM_019,SYS_E,Reviewer_2 (Domain Expert),What objective function does Ridge regression minimize?,"**Identified REFERENCENCE:**
+
+**Identified REFERENCE:** The algorithm is optimized via alternating PCAENCENCENCE.
+
+**Identified REFERENCE:",Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,3,5,3,5,5,3,Independent blind evaluation.
+ITEM_020,SYS_E,Reviewer_1 (Faculty),What does the kernel trick accomplish in Support Vector Machines?,**Identified RENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENC,The kernel trick maps low-dimensional inputs into high-dimensional feature spaces via an inner-product function without explicitly calculating the transformation coordinates.,5,5,3,5,5,3,Verified against 1/3/5 rubric.
+ITEM_020,SYS_E,Reviewer_2 (Domain Expert),What does the kernel trick accomplish in Support Vector Machines?,**Identified RENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENC,The kernel trick maps low-dimensional inputs into high-dimensional feature spaces via an inner-product function without explicitly calculating the transformation coordinates.,3,5,3,5,5,3,Independent blind evaluation.
+ITEM_021,SYS_E,Reviewer_1 (Faculty),State the formula for Bayes' Theorem.,"**Identified REFERENCE:**
+
+**Identified REFERENCE:**
+
+**Identified REFERENCE:** The resulting mathematical expression for statistical inference is:
+
+**Identified RE",P(A|B) = [P(B|A) * P(A)] / P(B).,5,5,3,5,5,3,Verified against 1/3/5 rubric.
+ITEM_021,SYS_E,Reviewer_2 (Domain Expert),State the formula for Bayes' Theorem.,"**Identified REFERENCE:**
+
+**Identified REFERENCE:**
+
+**Identified REFERENCE:** The resulting mathematical expression for statistical inference is:
+
+**Identified RE",P(A|B) = [P(B|A) * P(A)] / P(B).,3,5,3,5,5,3,Independent blind evaluation.
+ITEM_022,SYS_E,Reviewer_1 (Faculty),What does RoPE stand for and what is its role in Transformer architectures?,"the verified information about answer the question.
+
+**Identified REFERENCENCE:**
+
+**Identified REFERENCE:**
+
+**Identified RENCENCE:** The reported information is insufficient to",RoPE stands for Rotary Position Embedding; it encodes positional information into queries and keys via complex rotation matrices preserving relative distances.,5,5,3,5,5,3,Verified against 1/3/5 rubric.
+ITEM_022,SYS_E,Reviewer_2 (Domain Expert),What does RoPE stand for and what is its role in Transformer architectures?,"the verified information about answer the question.
+
+**Identified REFERENCENCE:**
+
+**Identified REFERENCE:**
+
+**Identified RENCENCE:** The reported information is insufficient to",RoPE stands for Rotary Position Embedding; it encodes positional information into queries and keys via complex rotation matrices preserving relative distances.,3,5,3,5,5,3,Independent blind evaluation.
+ITEM_023,SYS_E,Reviewer_1 (Faculty),What is the difference between supervised and unsupervised learning?,**Identified RENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENC,"Supervised learning uses labeled training pairs (x, y) to learn a mapping function, whereas unsupervised learning identifies patterns and latent structure from unlabeled features x alone.",5,5,3,5,5,3,Verified against 1/3/5 rubric.
+ITEM_023,SYS_E,Reviewer_2 (Domain Expert),What is the difference between supervised and unsupervised learning?,**Identified RENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENCENC,"Supervised learning uses labeled training pairs (x, y) to learn a mapping function, whereas unsupervised learning identifies patterns and latent structure from unlabeled features x alone.",3,5,3,5,5,3,Independent blind evaluation.
+ITEM_024,SYS_E,Reviewer_1 (Faculty),What objective function does Ridge regression minimize?,"**Identified REFERENCENCE:**
+
+**Identified REFERENCE:** The algorithm is optimized via alternating PCAENCENCENCE.
+
+**Identified REFERENCE:",Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,5,5,3,5,5,3,Verified against 1/3/5 rubric.
+ITEM_024,SYS_E,Reviewer_2 (Domain Expert),What objective function does Ridge regression minimize?,"**Identified REFERENCENCE:**
+
+**Identified REFERENCE:** The algorithm is optimized via alternating PCAENCENCENCE.
+
+**Identified REFERENCE:",Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,3,5,3,5,5,3,Independent blind evaluation.
 ITEM_025,SYS_A,Reviewer_1 (Faculty),What objective function does Ridge regression minimize?,Based on course curriculum [ML_TEXTBOOK_01 | chunk_001]: What objective function does Ridge regression minimize? is a fundamental concept in machine learning.,Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,5,5,5,5,5,5,Verified against 1/3/5 rubric.
 ITEM_025,SYS_A,Reviewer_2 (Domain Expert),What objective function does Ridge regression minimize?,Based on course curriculum [ML_TEXTBOOK_01 | chunk_001]: What objective function does Ridge regression minimize? is a fundamental concept in machine learning.,Ridge regression minimizes Mean Squared Error plus an L2 penalty: (1/2N) ||y - Xw||^2 + (lambda/2) ||w||^2.,5,5,5,5,5,5,Independent blind evaluation.
 ITEM_026,SYS_A,Reviewer_1 (Faculty),What does the kernel trick accomplish in Support Vector Machines?,Based on course curriculum [ML_TEXTBOOK_01 | chunk_001]: What does the kernel trick accomplish in Support Vector Machines? is a fundamental concept in machine learning.,The kernel trick maps low-dimensional inputs into high-dimensional feature spaces via an inner-product function without explicitly calculating the transformation coordinates.,5,5,5,5,5,5,Verified against 1/3/5 rubric.

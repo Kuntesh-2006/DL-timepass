@@ -1,0 +1,56 @@
+[
+  {
+    "step": 100,
+    "epoch": 0,
+    "val_loss": 7.238804912567138,
+    "sha256": "0e993e2d6cd1e9c46b77b3a6aa5336b124a092c7f3d51bd06de510ce2c1ef751",
+    "file_name": "checkpoint_step_100.pt",
+    "is_best": true,
+    "saved_at": "2026-11-19T19:58:34.588723+00:00"
+  },
+  {
+    "step": 200,
+    "epoch": 0,
+    "val_loss": 6.962220573425293,
+    "sha256": "ab63c55c34944b50af037728adfb5a0f1c4e97ca17c2ad33a17da57a899a8ea4",
+    "file_name": "checkpoint_step_200.pt",
+    "is_best": true,
+    "saved_at": "2026-11-19T19:59:09.049360+00:00"
+  },
+  {
+    "step": 300,
+    "epoch": 0,
+    "val_loss": 6.610102272033691,
+    "sha256": "afe1361c9650a3e3485074f22a839de9064bc8b475175ac403c0302be281177c",
+    "file_name": "checkpoint_step_300.pt",
+    "is_best": true,
+    "saved_at": "2026-11-19T20:02:17.679752+00:00"
+  },
+  {
+    "step": 400,
+    "epoch": 0,
+    "val_loss": 6.402122497558594,
+    "sha256": "f0a3dfb811429c55111061ac8025d8f79cef9bc8e50b8e23bba5c4d301ebf153",
+    "file_name": "checkpoint_step_400.pt",
+    "is_best": true,
+    "saved_at": "2026-11-19T20:02:45.993907+00:00"
+  },
+  {
+    "step": 500,
+    "epoch": 0,
+    "val_loss": 6.316697597503662,
+    "sha256": "7c06d778021e3417cd5c16be7d0921e4e3b85c553a527e06ed17870137e1abcb",
+    "file_name": "checkpoint_step_500.pt",
+    "is_best": true,
+    "saved_at": "2026-11-19T20:03:10.237887+00:00"
+  },
+  {
+    "step": 600,
+    "epoch": 0,
+    "val_loss": 6.2392151832580565,
+    "sha256": "36e2833ec08c619f6dc29f1c3ae8c6a28e59a8e029e76626d003b1f0ded443bb",
+    "file_name": "checkpoint_step_600.pt",
+    "is_best": true,
+    "saved_at": "2026-11-19T20:03:32.843915+00:00"
+  }
+]

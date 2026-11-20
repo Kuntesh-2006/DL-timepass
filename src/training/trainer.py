@@ -300,6 +300,10 @@ class Trainer:
         if data_pos and hasattr(self.train_loader, "load_state_dict"):
             self.train_loader.load_state_dict(data_pos)
 
+        b_size = getattr(self.train_loader, "batch_size", 8)
+        s_len = getattr(self.train_loader, "seq_len", 512)
+        self.total_tokens_processed = state.get("total_tokens_processed", self.current_step * b_size * s_len)
+
         return state
 
     def train(self) -> List[Dict[str, Any]]:

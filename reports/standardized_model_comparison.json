@@ -1,0 +1,90 @@
+[
+  {
+    "model": "M0b Untrained Init",
+    "path": "artifacts\\checkpoints\\checkpoint_step_0.pt",
+    "sha256": "f037632e3b5e658ccf484304efa67a6dc77b7dfebb192f7f6814a5fc3d1b8f7d",
+    "clm_val_loss": 9.7996,
+    "clm_val_ppl": 18026.71,
+    "clm_tokens": 827392,
+    "sft_val_loss": 9.7465,
+    "sft_val_ppl": 17094.88,
+    "sft_tokens": 153977
+  },
+  {
+    "model": "M1-Pilot (600 steps)",
+    "path": "artifacts\\checkpoints\\checkpoint_m1_pretrained.pt",
+    "sha256": "36e2833ec08c619f6dc29f1c3ae8c6a28e59a8e029e76626d003b1f0ded443bb",
+    "clm_val_loss": 6.1458,
+    "clm_val_ppl": 466.74,
+    "clm_tokens": 827392,
+    "sft_val_loss": 6.9641,
+    "sft_val_ppl": 1057.91,
+    "sft_tokens": 153977
+  },
+  {
+    "model": "M1-Continued (1k steps)",
+    "path": "artifacts\\checkpoints\\checkpoint_m1_continued.pt",
+    "sha256": "58f1c453a8faace6cceb29a3f9c393dd1f77adad4fb32cd2f1333cf5ff5c6ea8",
+    "clm_val_loss": 5.8773,
+    "clm_val_ppl": 356.83,
+    "clm_tokens": 827392,
+    "sft_val_loss": 6.732,
+    "sft_val_ppl": 838.78,
+    "sft_tokens": 153977
+  },
+  {
+    "model": "M1 Definitive (8 epochs)",
+    "path": "artifacts\\checkpoints\\checkpoint_m1_best.pt",
+    "sha256": "a67c679adb1c5ac1896dae6d54526d1edc02abc60f81e37b6f61bf054370c09b",
+    "clm_val_loss": 3.7833,
+    "clm_val_ppl": 43.96,
+    "clm_tokens": 827392,
+    "sft_val_loss": 4.3339,
+    "sft_val_ppl": 76.24,
+    "sft_tokens": 153977
+  },
+  {
+    "model": "M2-Init (SFT on Init)",
+    "path": "artifacts\\checkpoints\\sft\\checkpoint_m2_best.pt",
+    "sha256": "4e5362e4e4444315aa244a76f907c04468432de7d96a0d70b68f883195f80b95",
+    "clm_val_loss": 8.3298,
+    "clm_val_ppl": 4145.59,
+    "clm_tokens": 827392,
+    "sft_val_loss": 4.6092,
+    "sft_val_ppl": 100.41,
+    "sft_tokens": 153977
+  },
+  {
+    "model": "M2-Pilot (SFT on M1-Pilot)",
+    "path": "artifacts\\checkpoints\\checkpoint_m2p_best.pt",
+    "sha256": "c72226b2e56a61dc2470f6aef361e976f996a41aab2c00595650e830aa8d741c",
+    "clm_val_loss": 6.5608,
+    "clm_val_ppl": 706.84,
+    "clm_tokens": 827392,
+    "sft_val_loss": 4.5293,
+    "sft_val_ppl": 92.69,
+    "sft_tokens": 153977
+  },
+  {
+    "model": "M2-Continued (SFT on M1-Cont)",
+    "path": "artifacts\\checkpoints\\checkpoint_m2c_best.pt",
+    "sha256": "567669554e4c73d70056cbcb42931da7de496c41551c8c7d5b7d935a35f84227",
+    "clm_val_loss": 6.3375,
+    "clm_val_ppl": 565.41,
+    "clm_tokens": 827392,
+    "sft_val_loss": 4.1416,
+    "sft_val_ppl": 62.9,
+    "sft_tokens": 153977
+  },
+  {
+    "model": "M2 Definitive (SFT on M1)",
+    "path": "artifacts\\checkpoints\\checkpoint_m2_best.pt",
+    "sha256": "ce61a4950a426477ac9e55439aa4f8c17150cd8f3cc0053ee91ac27ba2d9d14b",
+    "clm_val_loss": 4.7106,
+    "clm_val_ppl": 111.12,
+    "clm_tokens": 827392,
+    "sft_val_loss": 0.3561,
+    "sft_val_ppl": 1.43,
+    "sft_tokens": 153977
+  }
+]

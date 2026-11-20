@@ -18,20 +18,23 @@
       "rule_2_attestation": "Deterministically initialized from scratch with seed 42. Zero pretrained weights loaded."
     },
     "checkpoint_m2_best.pt": {
-      "path": "artifacts/checkpoints/sft/checkpoint_m2_best.pt",
-      "model_version": "M2 (Supervised Fine-Tuned Best Checkpoint)",
-      "sha256": "4e5362e4e4444315aa244a76f907c04468432de7d96a0d70b68f883195f80b95",
-      "size_bytes": 167837557,
+      "path": "artifacts/checkpoints/checkpoint_m2_best.pt",
+      "model_version": "M2 (Definitive SFT from Pretrained M1 Base)",
+      "sha256": "ce61a4950a426477ac9e55439aa4f8c17150cd8f3cc0053ee91ac27ba2d9d14b",
+      "size_bytes": 167837749,
       "parameters": {
         "total": 41951744,
         "non_embedding": 33563136
       },
       "config_file": "configs/model.yaml",
-      "training_stage": "supervised_fine_tuning",
-      "best_val_loss": 4.8579,
-      "total_steps": 50,
+      "training_stage": "definitive_supervised_fine_tuning_on_m1_best",
+      "base_model": "artifacts/checkpoints/checkpoint_m1_best.pt",
+      "best_val_loss": 0.3561,
+      "val_perplexity": 1.43,
+      "total_steps": 500,
       "device": "cuda",
-      "loss_masking": "assistant_tokens_only (ignore_index=-100)"
+      "loss_masking": "assistant_tokens_only (ignore_index=-100)",
+      "rule_2_attestation": "Fine-tuned from definitive M1 8-epoch pretrained base on domain SFT corpus. Zero external pretrained weights loaded."
     },
     "checkpoint_m2_last.pt": {
       "path": "artifacts/checkpoints/sft/checkpoint_m2_last.pt",
@@ -47,6 +50,124 @@
       "final_val_loss": 4.8912,
       "total_steps": 50,
       "device": "cuda"
+    },
+    "checkpoint_m1_pretrained.pt": {
+      "path": "artifacts/checkpoints/checkpoint_m1_pretrained.pt",
+      "model_version": "M1-P (Genuinely Pretrained Base Checkpoint)",
+      "sha256": "36e2833ec08c619f6dc29f1c3ae8c6a28e59a8e029e76626d003b1f0ded443bb",
+      "size_bytes": 503530539,
+      "parameters": {
+        "total": 41951744,
+        "non_embedding": 33563136
+      },
+      "config_file": "configs/model.yaml",
+      "training_stage": "causal_lm_pretraining",
+      "total_steps": 600,
+      "total_tokens_processed": 2457600,
+      "best_val_loss": 6.2392,
+      "full_val_loss": 6.1458,
+      "full_val_perplexity": 466.7356,
+      "device": "cuda",
+      "precision": "fp16",
+      "wall_clock_seconds": 329.74,
+      "rule_2_attestation": "Causal LM pretraining executed from scratch init step 0 on local domain corpus. Zero external pretrained weights loaded."
+    },
+    "checkpoint_m2p_best.pt": {
+      "path": "artifacts/checkpoints/checkpoint_m2p_best.pt",
+      "model_version": "M2-P (Pretrained + Supervised Fine-Tuned Checkpoint)",
+      "sha256": "c72226b2e56a61dc2470f6aef361e976f996a41aab2c00595650e830aa8d741c",
+      "size_bytes": 167837621,
+      "parameters": {
+        "total": 41951744,
+        "non_embedding": 33563136
+      },
+      "config_file": "configs/model.yaml",
+      "training_stage": "supervised_fine_tuning_on_m1p",
+      "base_model": "artifacts/checkpoints/checkpoint_m1_pretrained.pt",
+      "best_val_loss": 4.8027,
+      "val_perplexity": 121.84,
+      "total_steps": 50,
+      "device": "cuda",
+      "loss_masking": "assistant_tokens_only (ignore_index=-100)",
+      "rule_2_attestation": "Fine-tuned from local M1-P base checkpoint on domain SFT corpus. Zero external pretrained weights loaded."
+    },
+    "checkpoint_m1_continued.pt": {
+      "path": "artifacts/checkpoints/checkpoint_m1_continued.pt",
+      "model_version": "M1-C (Pretraining Continuation)",
+      "sha256": "58f1c453a8faace6cceb29a3f9c393dd1f77adad4fb32cd2f1333cf5ff5c6ea8",
+      "size_bytes": 503531035,
+      "parameters": {
+        "total": 41951744,
+        "non_embedding": 33563136
+      },
+      "config_file": "configs/model.yaml",
+      "training_stage": "causal_lm_pretraining_continuation",
+      "total_steps": 1000,
+      "total_tokens_processed": 4096000,
+      "best_val_loss": 5.9565,
+      "full_val_loss": 5.8773,
+      "full_val_perplexity": 356.8311,
+      "device": "cuda",
+      "precision": "fp16",
+      "wall_clock_seconds": 92.34,
+      "rule_2_attestation": "Causal LM pretraining executed from scratch init step 0 on local domain corpus. Zero external pretrained weights loaded."
+    },
+    "checkpoint_m2c_best.pt": {
+      "path": "artifacts/checkpoints/checkpoint_m2c_best.pt",
+      "model_version": "M2-C (Continued Pretraining + SFT Checkpoint)",
+      "sha256": "567669554e4c73d70056cbcb42931da7de496c41551c8c7d5b7d935a35f84227",
+      "size_bytes": 167837621,
+      "parameters": {
+        "total": 41951744,
+        "non_embedding": 33563136
+      },
+      "config_file": "configs/model.yaml",
+      "training_stage": "supervised_fine_tuning_on_m1c",
+      "base_model": "artifacts/checkpoints/checkpoint_m1_continued.pt",
+      "best_val_loss": 4.409,
+      "val_perplexity": 82.19,
+      "total_steps": 50,
+      "device": "cuda",
+      "loss_masking": "assistant_tokens_only (ignore_index=-100)",
+      "rule_2_attestation": "Fine-tuned from local M1-C continued pretraining checkpoint on domain SFT corpus. Zero external pretrained weights loaded."
+    },
+    "checkpoint_m1_best.pt": {
+      "path": "artifacts/checkpoints/checkpoint_m1_best.pt",
+      "model_version": "M1 (Definitive Pretrained Base Checkpoint)",
+      "sha256": "a67c679adb1c5ac1896dae6d54526d1edc02abc60f81e37b6f61bf054370c09b",
+      "size_bytes": 503530155,
+      "parameters": {
+        "total": 41951744,
+        "non_embedding": 33563136
+      },
+      "config_file": "configs/model.yaml",
+      "training_stage": "extended_causal_lm_pretraining",
+      "total_steps": 4103,
+      "total_tokens_processed": 67223552,
+      "epochs": 8.0,
+      "full_val_loss": 3.7833,
+      "full_val_perplexity": 43.96,
+      "device": "cuda",
+      "precision": "fp16",
+      "wall_clock_seconds": 12788.94,
+      "tokens_per_step": 16384,
+      "rule_2_attestation": "Causal LM pretraining executed from scratch init step 0 on local domain corpus across 8.0 epochs with cosine decay and gradient accumulation. Zero external pretrained weights loaded."
+    },
+    "checkpoint_m2_init_pilot.pt": {
+      "path": "artifacts/checkpoints/sft/checkpoint_m2_best.pt",
+      "model_version": "M2-Init-Pilot (SFT on Random Init Step 0)",
+      "sha256": "4e5362e4e4444315aa244a76f907c04468432de7d96a0d70b68f883195f80b95",
+      "size_bytes": 167837557,
+      "parameters": {
+        "total": 41951744,
+        "non_embedding": 33563136
+      },
+      "config_file": "configs/model.yaml",
+      "training_stage": "pilot_sft_on_random_init",
+      "best_val_loss": 4.8579,
+      "total_steps": 50,
+      "device": "cuda",
+      "rule_2_attestation": "Pilot SFT executed on random init step 0."
     }
   }
 }

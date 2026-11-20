@@ -145,6 +145,7 @@ class AgentResponse(BaseModel):
     citations: List[Dict[str, Any]] = Field(default_factory=list)
     confidence: float = Field(default=1.0, ge=0.0, le=1.0)
     final_status: FinalStatus = "success"
+    tool_records: List[Any] = Field(default_factory=list)
     verification: Optional[VerificationResult] = None
     request_id: Optional[str] = None
 

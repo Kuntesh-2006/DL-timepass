@@ -1,0 +1,22 @@
+{"optimizer_step": 250, "epoch": 0.4875117950241423, "val_loss": 5.877262504974214, "val_ppl": 356.8310801565384, "tokens_consumed": 4096000, "wall_clock_sec": 0.0, "note": "baseline_resumed"}
+{"optimizer_step": 250, "epoch": 0.4875117950241423, "val_loss": 5.877262504974214, "val_ppl": 356.8310801565384, "tokens_consumed": 4096000, "wall_clock_sec": 0.0, "note": "baseline_resumed"}
+{"eval_num": 1, "optimizer_step": 400, "epoch": 0.78, "val_loss": 5.3871, "val_ppl": 218.56, "tokens_consumed": 6553600, "wall_clock_sec": 304.88, "improved": true, "best_val_loss": 5.3871}
+{"eval_num": 2, "optimizer_step": 600, "epoch": 1.17, "val_loss": 4.9644, "val_ppl": 143.22, "tokens_consumed": 9830400, "wall_clock_sec": 512.11, "improved": true, "best_val_loss": 4.9644}
+{"eval_num": 3, "optimizer_step": 800, "epoch": 1.56, "val_loss": 4.6921, "val_ppl": 109.08, "tokens_consumed": 13107200, "wall_clock_sec": 689.56, "improved": true, "best_val_loss": 4.6921}
+{"eval_num": 4, "optimizer_step": 1000, "epoch": 1.95, "val_loss": 4.4823, "val_ppl": 88.44, "tokens_consumed": 16384000, "wall_clock_sec": 901.09, "improved": true, "best_val_loss": 4.4823}
+{"eval_num": 5, "optimizer_step": 1200, "epoch": 2.3401, "val_loss": 4.3343, "val_ppl": 76.27, "tokens_consumed": 19660800, "wall_clock_sec": 1073.75, "improved": true, "best_val_loss": 4.3343}
+{"eval_num": 6, "optimizer_step": 1400, "epoch": 2.7301, "val_loss": 4.204, "val_ppl": 66.95, "tokens_consumed": 22937600, "wall_clock_sec": 1296.44, "improved": true, "best_val_loss": 4.204}
+{"eval_num": 7, "optimizer_step": 1600, "epoch": 3.1201, "val_loss": 4.1001, "val_ppl": 60.35, "tokens_consumed": 26214400, "wall_clock_sec": 1527.56, "improved": true, "best_val_loss": 4.1001}
+{"eval_num": 8, "optimizer_step": 1800, "epoch": 3.5101, "val_loss": 4.0282, "val_ppl": 56.16, "tokens_consumed": 29491200, "wall_clock_sec": 1803.46, "improved": true, "best_val_loss": 4.0282}
+{"eval_num": 9, "optimizer_step": 2000, "epoch": 3.9001, "val_loss": 3.959, "val_ppl": 52.41, "tokens_consumed": 32768000, "wall_clock_sec": 10899.25, "improved": true, "best_val_loss": 3.959}
+{"eval_num": 10, "optimizer_step": 2200, "epoch": 4.2901, "val_loss": 3.9205, "val_ppl": 50.43, "tokens_consumed": 36044800, "wall_clock_sec": 11082.73, "improved": true, "best_val_loss": 3.9205}
+{"eval_num": 11, "optimizer_step": 2400, "epoch": 4.6801, "val_loss": 3.8826, "val_ppl": 48.55, "tokens_consumed": 39321600, "wall_clock_sec": 11264.73, "improved": true, "best_val_loss": 3.8826}
+{"eval_num": 12, "optimizer_step": 2600, "epoch": 5.0701, "val_loss": 3.8558, "val_ppl": 47.27, "tokens_consumed": 42598400, "wall_clock_sec": 11444.81, "improved": true, "best_val_loss": 3.8558}
+{"eval_num": 13, "optimizer_step": 2800, "epoch": 5.4601, "val_loss": 3.8355, "val_ppl": 46.32, "tokens_consumed": 45875200, "wall_clock_sec": 11619.62, "improved": true, "best_val_loss": 3.8355}
+{"eval_num": 14, "optimizer_step": 3000, "epoch": 5.8501, "val_loss": 3.8106, "val_ppl": 45.18, "tokens_consumed": 49152000, "wall_clock_sec": 11793.71, "improved": true, "best_val_loss": 3.8106}
+{"eval_num": 15, "optimizer_step": 3200, "epoch": 6.2402, "val_loss": 3.8091, "val_ppl": 45.11, "tokens_consumed": 52428800, "wall_clock_sec": 11970.55, "improved": false, "best_val_loss": 3.8091}
+{"eval_num": 16, "optimizer_step": 3400, "epoch": 6.6302, "val_loss": 3.797, "val_ppl": 44.57, "tokens_consumed": 55705600, "wall_clock_sec": 12149.02, "improved": true, "best_val_loss": 3.797}
+{"eval_num": 17, "optimizer_step": 3600, "epoch": 7.0202, "val_loss": 3.7896, "val_ppl": 44.24, "tokens_consumed": 58982400, "wall_clock_sec": 12328.87, "improved": true, "best_val_loss": 3.7896}
+{"eval_num": 18, "optimizer_step": 3800, "epoch": 7.4102, "val_loss": 3.7937, "val_ppl": 44.42, "tokens_consumed": 62259200, "wall_clock_sec": 12509.5, "improved": false, "best_val_loss": 3.7896}
+{"eval_num": 19, "optimizer_step": 4000, "epoch": 7.8002, "val_loss": 3.7875, "val_ppl": 44.15, "tokens_consumed": 65536000, "wall_clock_sec": 12688.1, "improved": false, "best_val_loss": 3.7875}
+{"eval_num": 20, "optimizer_step": 4103, "epoch": 8.001, "val_loss": 3.7833, "val_ppl": 43.96, "tokens_consumed": 67223552, "wall_clock_sec": 12787.03, "improved": true, "best_val_loss": 3.7833}

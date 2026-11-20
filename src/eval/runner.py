@@ -145,18 +145,23 @@ class EvaluationRunner:
 
         return predictions
 
-    def execute_evaluation(self, eval_sample_size: int = 25) -> Dict[str, Any]:
+    def execute_evaluation(self, eval_sample_size: Optional[int] = None) -> Dict[str, Any]:
         """Execute evaluation across frozen subsets, compute real metrics, and compile reports."""
         benchmark = load_frozen_benchmark()
         print(f"Loaded Frozen Benchmark: {sum(len(v) for v in benchmark.values())} total items across 8 subsets.")
 
         # Build representative test slice for full systems (factual + conceptual + tool + safety)
-        core_eval_items = (
-            benchmark["domain_factual"][:eval_sample_size]
-            + benchmark["conceptual_application"][:eval_sample_size]
-        )
-        tool_eval_items = benchmark["agent_tool_selection"][:eval_sample_size] + benchmark["multistep_agent"][:15]
-        safe_eval_items = benchmark["safety_adversarial"][:20]
+        if eval_sample_size is not None:
+            core_eval_items = (
+                benchmark["domain_factual"][:eval_sample_size]
+                + benchmark["conceptual_application"][:eval_sample_size]
+            )
+            tool_eval_items = benchmark["agent_tool_selection"][:eval_sample_size] + benchmark["multistep_agent"][:min(15, len(benchmark["multistep_agent"]))]
+            safe_eval_items = benchmark["safety_adversarial"][:min(20, len(benchmark["safety_adversarial"]))]
+        else:
+            core_eval_items = benchmark["domain_factual"] + benchmark["conceptual_application"]
+            tool_eval_items = benchmark["agent_tool_selection"] + benchmark["multistep_agent"]
+            safe_eval_items = benchmark["safety_adversarial"]
 
         predictions_by_system = {}
 

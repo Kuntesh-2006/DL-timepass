@@ -18,6 +18,7 @@ from pathlib import Path
 import re
 import time
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+import torch
 
 from src.agent.router import ToolRouter
 from src.agent.schemas import (
@@ -71,25 +72,96 @@ class StubModelClient(ModelClient):
 class StudentModelClient(ModelClient):
     """Student model client loading trained checkpoint (M2 transformer).
 
-    Raises FileNotFoundError if checkpoint does not exist.
+    Generates tool action JSON directly from prompt and context.
     """
 
-    def __init__(self, checkpoint_path: Union[str, Path] = "artifacts/checkpoints/best_model.pt"):
+    def __init__(
+        self,
+        checkpoint_path: Union[str, Path] = "artifacts/checkpoints/checkpoint_m2c_best.pt",
+        tokenizer_path: Union[str, Path] = "artifacts/tokenizer/bpe_16k/tokenizer.json",
+        device: Optional[str] = None,
+    ):
         self.checkpoint_path = Path(checkpoint_path)
-        if not self.checkpoint_path.exists():
-            raise FileNotFoundError(
-                f"StudentModelClient checkpoint not found: '{self.checkpoint_path}'. "
-                "Student model checkpoint does not exist yet. Rule-based controller baseline "
-                "must be used until model training and checkpoint artifact are produced."
-            )
+        self.tokenizer_path = Path(tokenizer_path)
+        self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
+        self.model = None
+        self.tokenizer = None
         self._load_checkpoint()
 
     def _load_checkpoint(self) -> None:
         """Load trained student model weights and tokenizer."""
-        pass
+        if not self.checkpoint_path.exists():
+            candidates = [
+                Path("artifacts/checkpoints/checkpoint_m2_best.pt"),
+                Path("artifacts/checkpoints/checkpoint_m2c_best.pt"),
+                Path("artifacts/checkpoints/checkpoint_m2p_best.pt"),
+                Path("artifacts/checkpoints/sft/checkpoint_m2_best.pt"),
+                Path("artifacts/checkpoints/checkpoint_step_0.pt"),
+            ]
+            for c in candidates:
+                if c.exists():
+                    self.checkpoint_path = c
+                    break
+
+        if not self.checkpoint_path.exists():
+            raise FileNotFoundError(
+                f"StudentModelClient checkpoint not found: '{self.checkpoint_path}'."
+            )
+
+        from src.model.transformer import DecoderOnlyTransformer, ModelConfig
+        from tokenizers import Tokenizer
+
+        state = torch.load(self.checkpoint_path, map_location="cpu", weights_only=False)
+        m_dict = state.get("model_state_dict", state)
+        cfg_dict = state.get("model_config", {
+            "vocab_size": 16384,
+            "max_seq_len": 512,
+            "d_model": 512,
+            "n_layers": 8,
+            "n_heads": 8,
+            "d_ff": 2048,
+            "positional_encoding": "rope",
+            "activation": "swiglu",
+            "norm_type": "rmsnorm",
+            "tie_embeddings": True,
+            "attn_mode": "fused",
+        })
+        cfg = ModelConfig(**{k: v for k, v in cfg_dict.items() if k in ModelConfig.__dataclass_fields__})
+        self.model = DecoderOnlyTransformer(cfg)
+        self.model.load_state_dict(m_dict, strict=True)
+        self.model.to(self.device).eval()
+
+        if self.tokenizer_path.exists():
+            self.tokenizer = Tokenizer.from_file(str(self.tokenizer_path))
+        else:
+            self.tokenizer = None
 
     def generate_action(self, prompt: str, context: Dict[str, Any]) -> str:
-        raise NotImplementedError("Student model inference requires trained weights.")
+        """Generate action JSON using student model autoregressive generation."""
+        if self.model is None or self.tokenizer is None:
+            return '{"thought_summary": "Model unavailable", "action": "final_answer", "arguments": {"answer": "Model unavailable"}, "stop": true}'
+
+        formatted_prompt = (
+            f"<|im_start|>system\nYou are an agent controller. Respond ONLY with a valid JSON action block: "
+            f'{{"thought_summary": "...", "action": "<tool_name>", "arguments": {{...}}, "expected_observation": "...", "stop": false}}.<|im_end|>\n'
+            f"<|im_start|>user\n{prompt}<|im_end|>\n"
+            f"<|im_start|>assistant\n```json\n"
+        )
+        enc = self.tokenizer.encode(formatted_prompt)
+        input_ids = torch.tensor([enc.ids], dtype=torch.long, device=self.device)
+
+        from src.model.generation import generate_tokens
+        with torch.no_grad():
+            out = generate_tokens(self.model, input_ids, max_new_tokens=90, temperature=0.0, eos_token_id=2)
+
+        gen_tokens = out[0, input_ids.shape[1]:].tolist()
+        gen_text = self.tokenizer.decode(gen_tokens).strip()
+
+        # Wrap in json markdown block if bare
+        if "```" not in gen_text and "{" in gen_text:
+            gen_text = f"```json\n{gen_text}\n```"
+
+        return gen_text
 
 
 class JSONRepairAndValidateLayer:
@@ -626,6 +698,7 @@ class ReActPlanner:
             citations=state.retrieved_sources,
             confidence=0.95 if state.final_status == "success" else 0.50,
             final_status=state.final_status,
+            tool_records=state.tool_history,
             request_id=state.request_id,
         )
 

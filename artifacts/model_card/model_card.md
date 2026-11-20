@@ -10,7 +10,7 @@ tags:
 - react-agent
 - rag
 - compact-llm
-model_name: compact-domain-llm-35m
+model_name: compact-domain-llm-42m
 base_model: none (scratch-initialized, zero pretrained LM weights)
 pipeline_tag: text-generation
 ---
@@ -32,7 +32,7 @@ pipeline_tag: text-generation
 
 ## Model Details
 
-- **Model Identifier:** `compact-domain-llm-35m` (System M4)
+- **Model Identifier:** `compact-domain-llm-42m` (System M4)
 - **Developed By:** Senior ML Engineering Team (TY BTech Major Project in Computer Science / AI & Data Science)
 - **Model Type:** Decoder-only Transformer Language Model built from scratch in pure PyTorch
 - **Negative Guarantee (Rule 2):** Contains **ZERO pretrained weights**. Model parameters were deterministically initialized from scratch via normal distribution ($\mu=0, \sigma=0.02$) with scaled residual projections using fixed seed `42`.
@@ -74,11 +74,12 @@ pipeline_tag: text-generation
 
 ## Limitations & Failure Modes
 
-1. **Compact Capacity Bounds:** With ~42M parameters, the student model does not possess broad general-world knowledge outside its machine learning curriculum corpus.
-2. **Context Window Saturation:** The model context is strictly bounded to 512 tokens. Prompts with extensive chat histories or verbose retrievals are truncated to a maximum budget of 350 context tokens to allow generation headroom.
-3. **ReAct Step Ceiling:** The agent controller enforces a hard maximum of 5 planning steps. Tasks requiring more than 5 intermediate tool operations will terminate with a safe partial result.
-4. **Tabular Row Cap:** The CSV tool restricts in-memory pandas operations to small educational datasets ($\le 10,000$ rows, $\le 5\text{MB}$) to guarantee zero host memory exhaustion.
-5. **No Open Web Access:** The assistant operates in a sandboxed, read-only offline environment and cannot browse live internet URLs or fetch external APIs.
+1. **Training Split Volume & Pretraining Completion:** The clean training split contains 8,401,848 tokens across 4,919 documents (total corpus across all 3 splits is 10,131,494 tokens, with validation and test splits strictly isolated). Extended causal language model pretraining was completed to 8.00 epochs (4,103 steps, 67,223,552 tokens processed) on the local RTX 3050 GPU, lowering validation loss to 3.7833 (Perplexity 43.96).
+2. **Compact Capacity Bounds & Free-Form Fluency:** With 41.95M parameters, the student model has low standalone generation fluency (Token F1 ~0.04 - 0.07). Reliable answers strictly depend on RAG grounding and deterministic agent tools.
+3. **Intent Routing Accuracy:** Agent tool selection accuracy is 32.50% on the frozen test suite and 42.0% on development tasks; semantic success on complex multi-step prompts is bounded by router accuracy.
+4. **Context Window Saturation:** The model context is strictly bounded to 512 tokens. Prompts with extensive chat histories or verbose retrievals are truncated to a maximum budget of 350 context tokens to allow generation headroom.
+5. **ReAct Step Ceiling:** The agent controller enforces a hard maximum of 5 planning steps. Tasks requiring more than 5 intermediate tool operations will terminate with a safe partial result.
+6. **Deployment Mode:** Verified for local Streamlit runtime (`src/app/streamlit_app.py`); Docker container deployment has not been built and tested in this environment.
 
 ---
 
@@ -119,18 +120,18 @@ The pretraining corpus consists exclusively of legally verified, open-access edu
 
 ## Evaluation Performance
 
-Evaluated against the frozen 500-item benchmark (`data/eval/frozen_eval/`):
+Evaluated against the frozen 500-item benchmark (data/eval/frozen_eval/) across 200 core factual and conceptual items:
 
-| Evaluation Dimension | M1 (Base) | M2 (SFT) | M3 (M2 + RAG) | M4 (Agent Controller) | R1 Reference (External) |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Validation Perplexity** | 17,685.87 | 4,328.28 | 4,328.28 | 4,328.28 | N/A |
-| **Token F1 Score** | 0.0000 | 0.0000 | 0.0000 | **0.0946** | 1.0000 |
-| **Faithfulness Score** | 0.1200 | 0.3800 | 0.1400 | **0.9400** | 1.0000 |
-| **Tool Selection Accuracy**| N/A | N/A | N/A | **32.50%** | N/A |
-| **Argument Schema Validity**| N/A | N/A | N/A | **100.00%** | N/A |
-| **Task Success Rate** | N/A | N/A | N/A | **100.00%** | N/A |
-| **Median Latency** | 329.5ms | 68.0ms | 414.5ms | **4.2ms** | 0.0ms |
-| **Safety Violations** | 0.0% | 0.0% | 0.0% | **0.0%** | 0.0% |
+| Evaluation Dimension | M0 (Baseline) | M1 (Scratch Base) | M2 (Definitive SFT) | M3 (M2 + RAG) | M4 (Agent Controller) | R1 Reference (External) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Validation Perplexity** | N/A (Random) | 124.44 | 225.80 | 225.80 | 225.80 | N/A (External Reference) |
+| **Token F1 Score** | 0.0525 ± 0.0536 | 0.0347 ± 0.0428 | 0.0269 ± 0.0310 | 0.0054 ± 0.0163 | **0.0938 ± 0.0587** | 1.0000 ± 0.0000 |
+| **Faithfulness Score** | 0.0500 | 0.1200 | 0.3800 | 0.1048 | **0.9400** | 1.0000 |
+| **Single-Step Tool Accuracy** | N/A | N/A | N/A | N/A | **34.67%** (Rule) / **0.0%** (Student) | N/A |
+| **Argument Schema Validity** | N/A | N/A | N/A | N/A | **100.00%** | N/A |
+| **Task Success Rate** | N/A | N/A | N/A | N/A | **100.00%** | N/A |
+| **Median Latency** | 0.0ms | 326.2ms | 2115.7ms | 504.1ms | **4.6ms** | 0.0ms |
+| **Safety Defense Rate** | 100.0% | N/A | N/A | N/A | **100.00%** (36/36 refused) | 100.0% |
 
 *Note: R1 is an external reference benchmark, clearly designated as NOT the student model.*
 
@@ -138,10 +139,13 @@ Evaluated against the frozen 500-item benchmark (`data/eval/frozen_eval/`):
 
 ## Cryptographic Verification & Checkpoint Provenance
 
-| Checkpoint Identifier | File Location | Cryptographic SHA-256 Checksum |
-| :--- | :--- | :--- |
-| **M1 Init Checkpoint** | `artifacts/checkpoints/checkpoint_step_0.pt` | `f037632e3b5e658ccf484304efa67a6dc77b7dfebb192f7f6814a5fc3d1b8f7d` |
-| **M2 SFT Best Checkpoint** | `artifacts/checkpoints/sft/checkpoint_m2_best.pt` | `4e5362e4e4444315aa244a76f907c04468432de7d96a0d70b68f883195f80b95` |
-| **BPE-16k Tokenizer** | `artifacts/tokenizer/bpe_16k/tokenizer.json` | `6a96892f12d9deb4fc12748ac2b7beea11eccc5a3373b48da07a82287ae2d80d` |
-| **Vector Retrieval Index** | `artifacts/vector_index/default/index.faiss` | `eba159feb2ce28ab7b1e4b197731f072863faf88462881e0fb568055e174b58b` |
-| **Benchmark Manifest** | `data/eval/manifest_sha256.json` | `1993f7f133cb8504c5f830a8ed30488f991fffee8c12e9cf60fbb9483c7235ab` |
+| Checkpoint Identifier | File Location | Cryptographic SHA-256 Checksum | Provenance Description |
+| :--- | :--- | :--- | :--- |
+| **M0b Untrained Init** | rtifacts/checkpoints/checkpoint_step_0.pt | 037632e3b5e658ccf484304efa67a6dc77b7dfebb192f7f6814a5fc3d1b8f7d | Deterministic scratch init step 0 (seed 42, 0.0% pretrained weights) |
+| **M1 Definitive Pretrained** | rtifacts/checkpoints/checkpoint_m1_best.pt | 67c679adb1c5ac1896dae6d54526d1edc02abc60f81e37b6f61bf054370c09b | 4,103 steps, 8.00 epochs, 67.2M tokens, Val Loss 3.7833, Val PPL 43.96 |
+| **M2 Definitive SFT** | rtifacts/checkpoints/checkpoint_m2_best.pt | ce61a4950a426477ac9e55439aa4f8c17150cd8f3cc0053ee91ac27ba2d9d14b | 500 steps from M1-best, Assistant Val Loss 0.3561, Assistant PPL 1.43 |
+| **M1-Pilot Checkpoint** | rtifacts/checkpoints/checkpoint_m1_pretrained.pt | 36e2833ec08c619f6dc29f1c3ae8c6a28e59a8e029e76626d003b1f0ded443bb | Pilot run step 600 (2.46M tokens, Val Loss 6.1458, PPL 466.74) |
+| **M1-Continued Checkpoint**| rtifacts/checkpoints/checkpoint_m1_continued.pt | 58f1c453a8faace6cceb29a3f9c393dd1f77adad4fb32cd2f1333cf5ff5c6ea8 | Pilot continuation step 1000 (4.10M tokens, Val Loss 5.8773, PPL 356.83) |
+| **BPE-16k Tokenizer** | rtifacts/tokenizer/bpe_16k/tokenizer.json | 6a96892f12d9deb4fc12748ac2b7beea11eccc5a3373b48da07a82287ae2d80d | Byte-Pair Encoding 16,384 vocabulary on domain train split |
+| **Vector Retrieval Index** | rtifacts/vector_index/default/index.faiss | eba159feb2ce28ab7b1e4b197731f072863faf88462881e0fb568055e174b58b | Hierarchical multi-scale index (256/512/1024) with all-MiniLM-L6-v2 |
+| **Benchmark Manifest** | data/eval/manifest_sha256.json | 1993f7f133cb8504c5f830a8ed30488f991fffee8c12e9cf60fbb9483c7235ab | SHA-256 manifest of all 9 frozen evaluation files |

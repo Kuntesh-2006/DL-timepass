@@ -49,7 +49,7 @@ def main():
     # Step 3: Run Full Evaluation Runner (M0, M1, M2, M3, M4, R1)
     print("\n[Step 3/4] Running System Predictions & Metric Computations...")
     runner = EvaluationRunner()
-    results = runner.execute_evaluation(eval_sample_size=25)
+    results = runner.execute_evaluation(eval_sample_size=None)
 
     # Step 4: Summary Output
     print("\n[Step 4/4] Rendering Final Summary Tables...")

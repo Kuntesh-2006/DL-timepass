@@ -28,16 +28,8 @@ from tokenizers import Tokenizer
 
 DEFAULT_TOKENIZER_PATH = Path("artifacts/tokenizer/bpe_16k/tokenizer.json")
 M0B_CHECKPOINT_PATH = Path("artifacts/checkpoints/checkpoint_step_0.pt")
-M1_CHECKPOINT_PATH = (
-    Path("artifacts/checkpoints/checkpoint_m1_best.pt")
-    if Path("artifacts/checkpoints/checkpoint_m1_best.pt").exists()
-    else Path("artifacts/checkpoints/checkpoint_m1_continued.pt")
-)
-M2_CHECKPOINT_PATH = (
-    Path("artifacts/checkpoints/checkpoint_m2_best.pt")
-    if Path("artifacts/checkpoints/checkpoint_m2_best.pt").exists()
-    else Path("artifacts/checkpoints/checkpoint_m2c_best.pt")
-)
+M1_CHECKPOINT_PATH = Path("artifacts/checkpoints/checkpoint_m1_best.pt")
+M2_CHECKPOINT_PATH = Path("artifacts/checkpoints/checkpoint_m2_best.pt")
 
 
 class BaseSystem(ABC):

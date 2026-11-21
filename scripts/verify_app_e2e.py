@@ -61,7 +61,8 @@ def run_app_audit() -> Dict[str, Any]:
     try:
         registry = CheckpointRegistry()
         m2_ok = registry.verify_checkpoint_integrity("checkpoint_m2_best.pt")
-        ckpt = torch.load("artifacts/checkpoints/sft/checkpoint_m2_best.pt", map_location="cpu", weights_only=False)
+        m2_path = Path("artifacts/checkpoints/checkpoint_m2_best.pt")
+        ckpt = torch.load(m2_path, map_location="cpu", weights_only=False)
         cfg = ModelConfig(**ckpt["model_config"])
         model = DecoderOnlyTransformer(cfg)
         model.load_state_dict(ckpt["model_state_dict"])

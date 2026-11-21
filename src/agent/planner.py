@@ -77,7 +77,7 @@ class StudentModelClient(ModelClient):
 
     def __init__(
         self,
-        checkpoint_path: Union[str, Path] = "artifacts/checkpoints/checkpoint_m2c_best.pt",
+        checkpoint_path: Union[str, Path] = "artifacts/checkpoints/checkpoint_m2_best.pt",
         tokenizer_path: Union[str, Path] = "artifacts/tokenizer/bpe_16k/tokenizer.json",
         device: Optional[str] = None,
     ):

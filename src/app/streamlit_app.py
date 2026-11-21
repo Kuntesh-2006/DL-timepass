@@ -51,7 +51,7 @@ APP_VERSION = "v12.0-release"
 DATA_CORPUS_VERSION = "v5.2-corpus-freeze (5,810 docs, 10.1M tokens)"
 TOKENIZER_VERSION = "bpe_16k (SHA-256 verified)"
 STUDENT_MODEL_NAME = "compact-domain-llm-42m (M4 Controller)"
-CHECKPOINT_NAME = "checkpoint_m2c_best.pt" if (repo_root / "artifacts/checkpoints/checkpoint_m2c_best.pt").exists() else "checkpoint_m2_best.pt"
+CHECKPOINT_NAME = "checkpoint_m2_best.pt"
 VECTOR_INDEX_VERSION = "faiss_minilm_v1 (384-dim, 256/512/1024 chunks)"
 MAX_CSV_BYTES = 5 * 1024 * 1024  # 5 MB hard limit
 

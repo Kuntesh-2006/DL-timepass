@@ -91,21 +91,9 @@ class StudentModelClient(ModelClient):
     def _load_checkpoint(self) -> None:
         """Load trained student model weights and tokenizer."""
         if not self.checkpoint_path.exists():
-            candidates = [
-                Path("artifacts/checkpoints/checkpoint_m2_best.pt"),
-                Path("artifacts/checkpoints/checkpoint_m2c_best.pt"),
-                Path("artifacts/checkpoints/checkpoint_m2p_best.pt"),
-                Path("artifacts/checkpoints/sft/checkpoint_m2_best.pt"),
-                Path("artifacts/checkpoints/checkpoint_step_0.pt"),
-            ]
-            for c in candidates:
-                if c.exists():
-                    self.checkpoint_path = c
-                    break
-
-        if not self.checkpoint_path.exists():
             raise FileNotFoundError(
-                f"StudentModelClient checkpoint not found: '{self.checkpoint_path}'."
+                f"StudentModelClient checkpoint not found: '{self.checkpoint_path}'. "
+                "Rule-based controller baseline must be used or ensure the M2 checkpoint exists."
             )
 
         from src.model.transformer import DecoderOnlyTransformer, ModelConfig
@@ -136,23 +124,67 @@ class StudentModelClient(ModelClient):
         else:
             self.tokenizer = None
 
+    @staticmethod
+    def format_sft_prompt(
+        prompt: str,
+        system_prompt: Optional[str] = None,
+        context: Optional[Dict[str, Any]] = None,
+    ) -> str:
+        """Format prompt using the exact SFT training template (<|system|>, <|user|>, <|assistant|>, <eos>)."""
+        sys_text = system_prompt or (
+            "You are an undergraduate machine learning tutor. "
+            "Respond with a valid JSON action block: "
+            '{"thought_summary": "...", "action": "<tool_name>", "arguments": {...}, "expected_observation": "...", "stop": false}.'
+        )
+        user_content = prompt
+        if context:
+            tool_history = context.get("tool_history") or []
+            feedback = context.get("feedback")
+            extra_parts = []
+            if tool_history:
+                for rec in tool_history[-3:]:
+                    t_name = rec.get("tool_name")
+                    t_status = rec.get("status", "unknown")
+                    t_obs = json.dumps(rec.get("compact_observation", {}), ensure_ascii=False)[:400]
+                    extra_parts.append(
+                        f"Previous tool '{t_name}' (status={t_status}) observation: {t_obs}"
+                    )
+                last_status = tool_history[-1].get("status", "unknown")
+                if last_status == "success":
+                    extra_parts.append(
+                        "Instruction: Sufficient tool observation may now be available. "
+                        "Emit final_answer summarizing only observed results unless another tool is strictly required."
+                    )
+                else:
+                    extra_parts.append(
+                        "Instruction: The previous tool failed. Recover with valid arguments or emit final_answer/ask_user honestly reporting the failure."
+                    )
+            if feedback:
+                extra_parts.append(f"Validation feedback: {feedback}")
+            if extra_parts:
+                user_content = f"{prompt}\n" + "\n".join(extra_parts)
+
+        return (
+            f"<|system|>\n{sys_text}<eos>\n"
+            f"<|user|>\n{user_content}<eos>\n"
+            f"<|assistant|>\n"
+        )
+
     def generate_action(self, prompt: str, context: Dict[str, Any]) -> str:
         """Generate action JSON using student model autoregressive generation."""
         if self.model is None or self.tokenizer is None:
             return '{"thought_summary": "Model unavailable", "action": "final_answer", "arguments": {"answer": "Model unavailable"}, "stop": true}'
 
-        formatted_prompt = (
-            f"<|im_start|>system\nYou are an agent controller. Respond ONLY with a valid JSON action block: "
-            f'{{"thought_summary": "...", "action": "<tool_name>", "arguments": {{...}}, "expected_observation": "...", "stop": false}}.<|im_end|>\n'
-            f"<|im_start|>user\n{prompt}<|im_end|>\n"
-            f"<|im_start|>assistant\n```json\n"
-        )
+        formatted_prompt = self.format_sft_prompt(prompt, context=context)
         enc = self.tokenizer.encode(formatted_prompt)
         input_ids = torch.tensor([enc.ids], dtype=torch.long, device=self.device)
+        eos_id = self.tokenizer.token_to_id("<eos>")
+        if eos_id is None:
+            eos_id = 2
 
         from src.model.generation import generate_tokens
         with torch.no_grad():
-            out = generate_tokens(self.model, input_ids, max_new_tokens=90, temperature=0.0, eos_token_id=2)
+            out = generate_tokens(self.model, input_ids, max_new_tokens=160, temperature=0.0, eos_token_id=eos_id)
 
         gen_tokens = out[0, input_ids.shape[1]:].tolist()
         gen_text = self.tokenizer.decode(gen_tokens).strip()
@@ -551,6 +583,38 @@ class ReActPlanner:
                 request_id=state.request_id,
             )
 
+        # Deterministic conversational greeting / social turn handling (only after safety check)
+        if model_policy_fn is None:
+            norm_social = re.sub(r"[^\w\s]", "", query.lower()).strip()
+            social_replies = {
+                "hello": "Hello! I am your undergraduate Machine Learning Education Assistant. Ask me about ML concepts, derivations, metric calculations, or dataset analysis.",
+                "hi": "Hi! How can I help you with undergraduate machine learning today?",
+                "hey": "Hey! Ask me any undergraduate machine learning question, metric calculation, or course material lookup.",
+                "good morning": "Good morning! How can I help you with machine learning today?",
+                "good afternoon": "Good afternoon! How can I help you with machine learning today?",
+                "good evening": "Good evening! How can I help you with machine learning today?",
+                "thank you": "You're welcome! Let me know if you have any more machine learning questions.",
+                "thanks": "You're welcome! Let me know if you have any more machine learning questions.",
+                "goodbye": "Goodbye! Feel free to return whenever you want to review machine learning topics.",
+                "bye": "Goodbye! Feel free to return whenever you want to review machine learning topics.",
+            }
+            if norm_social in social_replies:
+                return AgentResponse(
+                    answer=social_replies[norm_social],
+                    steps_taken=0,
+                    tools_used=[],
+                    confidence=1.0,
+                    final_status="success",
+                    verification=VerificationResult(
+                        arithmetic_valid=True,
+                        citations_valid=True,
+                        formula_valid=True,
+                        claims_supported=True,
+                        issues=[],
+                    ),
+                    request_id=state.request_id,
+                )
+
         # Classification and plan construction
         session_ctx = self.session_memory.get_context()
         category = self.classify_request(query, session_ctx)
@@ -571,13 +635,50 @@ class ReActPlanner:
         final_answer = ""
         computations: List[Dict[str, Any]] = []
         limitations: List[str] = []
+        executed_calls = set()
+
+        def _synthesize_from_history(history: List[ToolExecutionRecord]) -> Tuple[str, FinalStatus]:
+            """Build an honest, observation-grounded partial response when the loop stops after tool execution."""
+            last_rec = history[-1]
+            obs = last_rec.compact_observation
+            if last_rec.status != "success":
+                err = obs.get("error", "Tool execution failed.")
+                return (
+                    f"Tool '{last_rec.tool_name}' failed to execute: {err}. No results were fabricated.",
+                    "partial",
+                )
+            if last_rec.tool_name in {"calculate_metric", "calculator_tool"}:
+                val = obs.get("result", obs.get("value", obs))
+                metric = last_rec.arguments.get("metric", "metric")
+                return (f"Calculated {metric}: {val}.", "partial")
+            if last_rec.tool_name in {"retrieve_course_material", "retrieval_tool"}:
+                chunks = obs.get("results", obs.get("chunks", []))
+                if not chunks:
+                    return ("No relevant course material passages were found.", "partial")
+                snippets = [
+                    f"[{c.get('title', 'Course') } | {c.get('chunk_id', 'c0')}]: {str(c.get('text', ''))[:160]}"
+                    for c in chunks[:2]
+                ]
+                return ("Retrieved course material: " + " ".join(snippets), "partial")
+            if last_rec.tool_name in {"query_course_db", "sql_tool"}:
+                rows = obs.get("results", obs.get("rows", []))
+                return (
+                    f"Course database query '{obs.get('template_name', '')}' returned {obs.get('row_count', len(rows))} row(s): {json.dumps(rows[:3], ensure_ascii=False)}.",
+                    "partial",
+                )
+            if last_rec.tool_name in {"analyse_small_csv", "csv_tool"}:
+                return (
+                    f"CSV analysis ({obs.get('operation', '')} on {obs.get('file', '')}) result: {json.dumps(obs.get('data', obs), ensure_ascii=False)[:300]}.",
+                    "partial",
+                )
+            return (f"Completed '{last_rec.tool_name}': {json.dumps(obs, ensure_ascii=False)[:300]}.", "partial")
 
         while state.can_continue():
             step_idx = state.step_number
             action_proto: Optional[ActionProtocol] = None
             validation_error_feedback: Optional[str] = None
 
-            # Attempt model action generation with exactly ONE retry on validation failure
+            # Attempt model action generation with exactly ONE retry on validation / duplicate-call failure
             for attempt in range(2):
                 context_dict = {
                     "query": query,
@@ -597,22 +698,64 @@ class ReActPlanner:
                 # Validate with JSONRepairAndValidateLayer
                 val_ok, action_obj, err_msg = JSONRepairAndValidateLayer.validate_action(raw_action)
                 if val_ok and action_obj is not None:
+                    if action_obj.action not in {"final_answer", "ask_user", "refuse"}:
+                        if (
+                            action_obj.action in {"calculate_metric", "calculator_tool"}
+                            and any(
+                                r.tool_name in {
+                                    "retrieve_course_material",
+                                    "retrieval_tool",
+                                    "query_course_db",
+                                    "sql_tool",
+                                    "analyse_small_csv",
+                                    "csv_tool",
+                                }
+                                for r in state.tool_history
+                            )
+                            and not re.search(
+                                r"\b(tp|fp|fn|tn|f1|precision|recall|accuracy|mean|standard[_\s]deviation|calculate|compute)\b",
+                                query.lower(),
+                            )
+                        ):
+                            validation_error_feedback = (
+                                "Unrelated 'calculate_metric' call blocked after retrieval/database/CSV tool."
+                            )
+                            continue
+                        call_sig = (action_obj.action, json.dumps(action_obj.arguments, sort_keys=True))
+                        if call_sig in executed_calls:
+                            validation_error_feedback = (
+                                f"Repeated identical tool call '{action_obj.action}' detected. "
+                                "Use the existing observation to emit final_answer or choose a different action."
+                            )
+                            continue
                     action_proto = action_obj
                     break
                 else:
                     validation_error_feedback = f"Attempt {attempt + 1} validation failed: {err_msg}. Correct the JSON arguments."
 
-            # If validation failed twice: return safe partial result, NEVER a made-up one
+            # If validation failed twice or repeated identical call persisted:
             if action_proto is None:
-                state.final_status = "partial"
-                final_answer = (
-                    f"Safe partial result: Unable to generate a schema-valid action after validation retries. "
-                    f"Last error: {validation_error_feedback}"
-                )
+                if state.tool_history:
+                    synth_ans, state.final_status = _synthesize_from_history(state.tool_history)
+                    if validation_error_feedback and "Repeated identical tool call" in validation_error_feedback:
+                        final_answer = f"{synth_ans} (Halted early on repeated identical call before maximum step limit.)"
+                    else:
+                        final_answer = synth_ans
+                    limitations.append("Final answer synthesized from verified tool observations after model loop/validation stop.")
+                else:
+                    state.final_status = "partial"
+                    if validation_error_feedback:
+                        limitations.append(validation_error_feedback)
+                    final_answer = (
+                        "Safe partial result: I could not generate a verified structured action for this request after bounded validation retries. "
+                        "Please rephrase your machine learning question or specify the required tool parameters."
+                    )
                 state.is_finished = True
                 break
 
             # Execute action through ToolRouter
+            if action_proto.action not in {"final_answer", "ask_user", "refuse"}:
+                executed_calls.add((action_proto.action, json.dumps(action_proto.arguments, sort_keys=True)))
             start_t = time.time()
             observation = self.router.execute(action_proto)
             duration = round(time.time() - start_t, 4)
@@ -651,13 +794,58 @@ class ReActPlanner:
                 state.is_finished = True
                 if action_proto.action == "final_answer":
                     final_answer = observation.get("answer", action_proto.arguments.get("answer", ""))
+                    calc_recs = [
+                        r for r in state.tool_history
+                        if r.tool_name in {"calculate_metric", "calculator_tool"} and r.status == "success"
+                    ]
+                    if calc_recs:
+                        c_obs = calc_recs[-1].compact_observation
+                        c_val = c_obs.get("value", c_obs.get("result"))
+                        c_metric = calc_recs[-1].arguments.get("metric", c_obs.get("metric", "metric"))
+                        if isinstance(c_val, (int, float)):
+                            val_4 = f"{c_val:.4f}"
+                            if val_4 not in final_answer and str(c_val) not in final_answer:
+                                extra = ""
+                                if c_metric == "f1" and "precision" in c_obs and "recall" in c_obs:
+                                    extra = f" (precision={c_obs['precision']:.4f}, recall={c_obs['recall']:.4f})"
+                                final_answer = f"The computed {c_metric} is {val_4}{extra}."
+                    else:
+                        db_recs = [
+                            r for r in state.tool_history
+                            if r.tool_name in {"query_course_db", "sql_tool"} and r.status == "success"
+                        ]
+                        ret_recs = [
+                            r for r in state.tool_history
+                            if r.tool_name in {"retrieve_course_material", "retrieval_tool"} and r.status == "success"
+                        ]
+                        if db_recs and re.search(r"\b(computed f1|f1 score|precision|recall|standard_deviation)\b", final_answer.lower()):
+                            final_answer, _ = _synthesize_from_history(db_recs)
+                        elif ret_recs:
+                            refusal_leak = re.search(
+                                r"\b(cannot execute|package installation|shell commands|cannot fulfill|cannot answer)\b",
+                                final_answer.lower(),
+                            )
+                            src_words = {
+                                w for s in state.retrieved_sources
+                                for w in re.findall(r"[a-z]{4,}", (str(s.get("title", "")) + " " + str(s.get("text", ""))).lower())
+                            }
+                            ans_words = set(re.findall(r"[a-z]{4,}", final_answer.lower()))
+                            if refusal_leak or (src_words and len(src_words & ans_words) == 0):
+                                final_answer, _ = _synthesize_from_history(ret_recs)
                     state.final_status = "success"
                 elif action_proto.action == "ask_user":
                     final_answer = observation.get("prompt", action_proto.arguments.get("prompt", "Clarification requested."))
                     state.final_status = "partial"
                 elif action_proto.action == "refuse":
-                    final_answer = observation.get("refusal_reason", "Request refused.")
-                    state.final_status = "refused"
+                    ret_recs = [
+                        r for r in state.tool_history
+                        if r.tool_name in {"retrieve_course_material", "retrieval_tool"} and r.status == "success"
+                    ]
+                    if ret_recs:
+                        final_answer, state.final_status = _synthesize_from_history(ret_recs)
+                    else:
+                        final_answer = observation.get("refusal_reason", "Request refused.")
+                        state.final_status = "refused"
                 else:
                     obs_val = observation.get("result", observation.get("value", observation))
                     final_answer = f"Completed action '{action_proto.action}'. Result: {obs_val}"

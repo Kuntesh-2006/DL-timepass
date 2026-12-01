@@ -52,21 +52,78 @@ DATA_CORPUS_VERSION = "v5.2-corpus-freeze (5,810 docs, 10.1M tokens)"
 TOKENIZER_VERSION = "bpe_16k (SHA-256 verified)"
 STUDENT_MODEL_NAME = "compact-domain-llm-42m (M4 Controller)"
 CHECKPOINT_NAME = "checkpoint_m2_best.pt"
+CHECKPOINT_PATH = str(repo_root / "artifacts" / "checkpoints" / "checkpoint_m2_best.pt")
+AGENT_CHECKPOINT_NAME = "checkpoint_m2_agent_best.pt"
+AGENT_CHECKPOINT_PATH = str(repo_root / "artifacts" / "checkpoints" / "checkpoint_m2_agent_best.pt")
+TOKENIZER_PATH = str(repo_root / "artifacts" / "tokenizer" / "bpe_16k" / "tokenizer.json")
 VECTOR_INDEX_VERSION = "faiss_minilm_v1 (384-dim, 256/512/1024 chunks)"
 MAX_CSV_BYTES = 5 * 1024 * 1024  # 5 MB hard limit
+MODEL_MODE_M2_AGENT = "Agent-Tuned Student LLM (M2 Agent)"
+MODEL_MODE_TRAINED = "Trained Student LLM (M2)"
+MODEL_MODE_STUB = "Rule-Based Stub (Testing Only)"
+MODEL_MODES = (MODEL_MODE_M2_AGENT, MODEL_MODE_TRAINED, MODEL_MODE_STUB)
 
 
-def get_agent_planner() -> ReActPlanner:
-    """Initialize or retrieve cached ReActPlanner instance."""
-    if "agent_planner" not in st.session_state:
-        router = ToolRouter(timeout_seconds=5.0, register_defaults=True)
-        planner = ReActPlanner(
+def create_agent_planner(
+    mode: str = MODEL_MODE_M2_AGENT,
+    checkpoint_path: Optional[str] = None,
+    tokenizer_path: str = TOKENIZER_PATH,
+) -> ReActPlanner:
+    """Create a ReActPlanner using M2 Agent, M2 Base SFT, or StubModelClient."""
+    router = ToolRouter(timeout_seconds=15.0, register_defaults=True)
+    if mode == MODEL_MODE_M2_AGENT:
+        ckpt = checkpoint_path or AGENT_CHECKPOINT_PATH
+        model_client = StudentModelClient(
+            checkpoint_path=ckpt,
+            tokenizer_path=tokenizer_path,
+        )
+        return ReActPlanner(
+            router=router,
+            max_steps=5,
+            model_version="compact-domain-llm-42m (M2 Agent)",
+            prompt_version=DEFAULT_PROMPT_VERSION,
+            model_client=model_client,
+        )
+    if mode == MODEL_MODE_TRAINED:
+        ckpt = checkpoint_path or CHECKPOINT_PATH
+        # Do not silently fall back to StubModelClient if M2 fails to load.
+        model_client = StudentModelClient(
+            checkpoint_path=ckpt,
+            tokenizer_path=tokenizer_path,
+        )
+        return ReActPlanner(
             router=router,
             max_steps=5,
             model_version=STUDENT_MODEL_NAME,
             prompt_version=DEFAULT_PROMPT_VERSION,
+            model_client=model_client,
         )
-        st.session_state.agent_planner = planner
+    if mode == MODEL_MODE_STUB:
+        return ReActPlanner(
+            router=router,
+            max_steps=5,
+            model_version="rule-based-stub-testing-only",
+            prompt_version=DEFAULT_PROMPT_VERSION,
+        )
+    raise ValueError(f"Unknown model mode: {mode}")
+
+
+def get_agent_planner(mode: Optional[str] = None) -> Optional[ReActPlanner]:
+    """Initialize or retrieve cached ReActPlanner instance for the selected model mode."""
+    selected_mode = mode or st.session_state.get("model_mode", MODEL_MODE_M2_AGENT)
+    if (
+        "agent_planner" not in st.session_state
+        or st.session_state.get("active_model_mode") != selected_mode
+    ):
+        try:
+            st.session_state.agent_planner = create_agent_planner(mode=selected_mode)
+            st.session_state.active_model_mode = selected_mode
+            st.session_state.model_load_error = None
+        except Exception as exc:
+            st.session_state.agent_planner = None
+            st.session_state.active_model_mode = selected_mode
+            st.session_state.model_load_error = str(exc)
+            return None
     return st.session_state.agent_planner
 
 
@@ -92,11 +149,26 @@ def init_session_state() -> None:
         st.session_state.active_csv_path = None
     if "prefill_query" not in st.session_state:
         st.session_state.prefill_query = None
+    if "model_mode" not in st.session_state:
+        st.session_state.model_mode = MODEL_MODE_M2_AGENT
+    if "model_load_error" not in st.session_state:
+        st.session_state.model_load_error = None
 
 
 def process_query(user_query: str) -> None:
     """Run full safety, planning, execution, and verification pipeline on a user query."""
     planner = get_agent_planner()
+    if planner is None:
+        active_mode = st.session_state.get("model_mode", MODEL_MODE_M2_AGENT)
+        expected_ckpt = AGENT_CHECKPOINT_NAME if active_mode == MODEL_MODE_M2_AGENT else CHECKPOINT_NAME
+        err = st.session_state.get("model_load_error") or f"Trained model ({expected_ckpt}) failed to load."
+        st.error(
+            f"❌ **Model Load Error ({active_mode})**\n\n"
+            f"{err}\n\n"
+            "Silent fallback to the rule-based stub is disabled. "
+            f"Verify `artifacts/checkpoints/{expected_ckpt}` or switch to `Rule-Based Stub (Testing Only)` in the sidebar."
+        )
+        return
 
     # Step 1: Redact PII
     redacted_query = redact_pii(user_query)
@@ -178,7 +250,11 @@ def process_query(user_query: str) -> None:
         "status": response.final_status,
         "category": category,
         "steps_taken": response.steps_taken,
-        "verification": response.verification.dict() if response.verification else None,
+        "verification": (
+            response.verification.model_dump()
+            if hasattr(response.verification, "model_dump")
+            else response.verification.dict()
+        ) if response.verification else None,
     })
 
 
@@ -190,7 +266,27 @@ init_session_state()
 # ------------------------------------------------------------------------------
 with st.sidebar:
     st.header("⚙️ Agent Controls & Demo")
-    st.caption("Select a standard benchmark scenario or submit a custom question.")
+    st.caption("Select a model mode, benchmark scenario, or submit a custom question.")
+
+    st.subheader("🧠 Model Mode")
+    selected_mode = st.radio(
+        "Active Controller:",
+        MODEL_MODES,
+        index=MODEL_MODES.index(st.session_state.get("model_mode", MODEL_MODE_M2_AGENT)),
+        help="M2 Agent uses checkpoint_m2_agent_best.pt for structured tool calling; M2 uses checkpoint_m2_best.pt; Rule-Based Stub is for testing only.",
+    )
+    st.session_state.model_mode = selected_mode
+    get_agent_planner(selected_mode)
+    if st.session_state.get("model_load_error"):
+        st.error(f"❌ Failed to load checkpoint for `{selected_mode}`: {st.session_state.model_load_error}")
+    elif selected_mode == MODEL_MODE_M2_AGENT:
+        st.success(f"✅ Active: `{AGENT_CHECKPOINT_NAME}` (41.95M Agent-Tuned Transformer)")
+    elif selected_mode == MODEL_MODE_TRAINED:
+        st.success(f"✅ Active: `{CHECKPOINT_NAME}` (41.95M Transformer)")
+    else:
+        st.warning("⚠️ Testing Mode: Rule-Based Stub active (not using trained LLM).")
+
+    st.markdown("---")
 
     st.subheader("🧪 Standard Demo Presets")
     if st.button("1. Normal Query (Imbalance Analysis)", use_container_width=True):
@@ -224,9 +320,15 @@ with st.sidebar:
         if len(file_bytes) > MAX_CSV_BYTES:
             st.error(f"❌ File exceeds 5MB size limit ({len(file_bytes) / 1024 / 1024:.2f} MB). Upload rejected.")
         else:
-            with tempfile.NamedTemporaryFile(delete=False, suffix=".csv") as tmp:
-                tmp.write(file_bytes)
-                st.session_state.active_csv_path = tmp.name
+            import uuid
+            upload_dir = repo_root / "artifacts" / "uploads"
+            upload_dir.mkdir(parents=True, exist_ok=True)
+            safe_name = Path(uploaded_file.name).name
+            if not safe_name.lower().endswith(".csv"):
+                safe_name = f"{safe_name}.csv"
+            dest_path = upload_dir / f"{uuid.uuid4().hex[:8]}_{safe_name}"
+            dest_path.write_bytes(file_bytes)
+            st.session_state.active_csv_path = str(dest_path.relative_to(repo_root))
             st.success(f"✅ Loaded: `{uploaded_file.name}` ({len(file_bytes) / 1024:.1f} KB)")
             st.caption(f"Cached path: `{st.session_state.active_csv_path}`")
             if st.button("Analyze Uploaded CSV Summary", use_container_width=True):
@@ -242,7 +344,7 @@ with st.sidebar:
     )
 
     if st.button("Clear Chat History", use_container_width=True):
-        st.session_state.messages = []
+        st.session_state.pop("messages", None)
         init_session_state()
         st.rerun()
 
@@ -251,7 +353,7 @@ with st.sidebar:
 # ------------------------------------------------------------------------------
 st.title("🎓 Undergraduate Machine Learning Education Assistant")
 st.caption(
-    "Compact Domain-Specific LLM (Standard Band, 35.4M Parameters) with "
+    "Compact Domain-Specific LLM (Standard Band, 41.95M Parameters) with "
     "Curriculum RAG and Deterministic ReAct Tool-Use Layer"
 )
 
@@ -275,13 +377,29 @@ with main_col:
                     for comp in msg["computations"]:
                         st.json(comp)
 
-            # Render verification badge
+            # Render verification badge only when tools/computations ran or an actual issue was flagged
             if msg.get("verification"):
                 ver = msg["verification"]
-                if ver.get("is_valid"):
-                    st.caption(f"✅ *Verification: Output verified mathematically (0 errors, {ver.get('checks_performed', 0)} checks).*")
-                else:
-                    st.caption(f"⚠️ *Verification warning: {ver.get('error_summary', 'Check output limitations.')}*")
+                issues = ver.get("issues") or []
+                ver_ok = (
+                    ver["is_valid"]
+                    if "is_valid" in ver
+                    else (
+                        ver.get("arithmetic_valid", True)
+                        and ver.get("citations_valid", True)
+                        and ver.get("formula_valid", True)
+                        and ver.get("claims_supported", True)
+                        and not issues
+                    )
+                )
+                if msg.get("traces") or msg.get("computations") or not ver_ok:
+                    if ver_ok and msg.get("status") == "partial":
+                        st.caption("ℹ️ *Partial result: Grounded in tool observations; review citations/details.*")
+                    elif ver_ok:
+                        st.caption("✅ *Verification: Output verified against tool observations (0 issues).*")
+                    else:
+                        detail = "; ".join(str(x) for x in issues) if issues else ver.get("error_summary", "Check output limitations.")
+                        st.caption(f"⚠️ *Verification warning: {detail}*")
 
 with side_col:
     st.subheader("🔍 Context & Agent Traces")
@@ -321,7 +439,13 @@ with side_col:
                     st.markdown("**Observation / Result:**")
                     st.json(tr.get("observation", {}))
         else:
-            st.info("Direct answer or policy filter response (0 external tool steps).")
+            msg_status = latest_msg.get("status", "success")
+            if msg_status == "refused":
+                st.info("Refused by safety/policy filter (0 external tool steps).")
+            elif msg_status == "partial":
+                st.info("No external tool steps executed (partial/clarification response).")
+            else:
+                st.info("Direct answer or greeting (0 external tool steps).")
 
 # ------------------------------------------------------------------------------
 # Query Input Box (Handles user typed query or sidebar preset prefill)
@@ -342,9 +466,17 @@ if user_input:
 # ------------------------------------------------------------------------------
 st.markdown("---")
 f_col1, f_col2, f_col3 = st.columns(3)
+active_footer_mode = st.session_state.get("model_mode", MODEL_MODE_M2_AGENT)
+if active_footer_mode == MODEL_MODE_M2_AGENT:
+    active_footer_ckpt = AGENT_CHECKPOINT_NAME
+elif active_footer_mode == MODEL_MODE_TRAINED:
+    active_footer_ckpt = CHECKPOINT_NAME
+else:
+    active_footer_ckpt = "rule-based-stub (none)"
+
 with f_col1:
     st.caption(f"**Student Model:** `{STUDENT_MODEL_NAME}`")
-    st.caption(f"**Checkpoint:** `{CHECKPOINT_NAME}`")
+    st.caption(f"**Checkpoint:** `{active_footer_ckpt}`")
 with f_col2:
     st.caption(f"**Corpus Version:** `{DATA_CORPUS_VERSION}`")
     st.caption(f"**Tokenizer:** `{TOKENIZER_VERSION}`")

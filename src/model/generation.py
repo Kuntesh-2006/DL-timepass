@@ -129,7 +129,15 @@ if __name__ == "__main__":
     tok_path = Path("artifacts/tokenizer/bpe_16k/tokenizer.json")
     tokenizer = Tokenizer.from_file(str(tok_path))
 
-    ckpt_file = "artifacts/checkpoints/sft/checkpoint_m2_best.pt" if args.system == "m2" else "artifacts/checkpoints/checkpoint_step_0.pt"
+    ckpt_file = Path(
+        "artifacts/checkpoints/checkpoint_m2_best.pt"
+        if args.system == "m2"
+        else "artifacts/checkpoints/checkpoint_m1_best.pt"
+    )
+    if not ckpt_file.exists():
+        raise FileNotFoundError(
+            f"Requested {args.system.upper()} checkpoint not found: '{ckpt_file}'."
+        )
     ckpt = torch.load(ckpt_file, map_location=device, weights_only=False)
     config = ModelConfig(**ckpt["model_config"])
     model = DecoderOnlyTransformer(config).to(device)
@@ -137,7 +145,13 @@ if __name__ == "__main__":
     model.eval()
 
     if args.system == "m2":
-        formatted_prompt = f"<|im_start|>system\nYou are a helpful ML assistant.<|im_end|>\n<|im_start|>user\n{args.prompt}<|im_end|>\n<|im_start|>assistant\n"
+        formatted_prompt = (
+            "<|system|>\n"
+            "You are an undergraduate machine learning tutor. "
+            "Provide clear, accurate, and syllabus-aligned explanations.<eos>\n"
+            f"<|user|>\n{args.prompt}<eos>\n"
+            "<|assistant|>\n"
+        )
     else:
         formatted_prompt = args.prompt
 

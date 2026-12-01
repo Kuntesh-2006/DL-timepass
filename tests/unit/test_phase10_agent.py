@@ -435,3 +435,14 @@ def test_17_student_model_client_checkpoint_missing_raises_error():
     err_msg = str(exc_info.value)
     assert "StudentModelClient checkpoint not found" in err_msg
     assert "Rule-based controller baseline must be used" in err_msg
+
+
+def test_18_student_model_client_sft_prompt_format():
+    """StudentModelClient must format prompts using SFT special tokens (<|system|>, <|user|>, <|assistant|>, <eos>)."""
+    formatted = StudentModelClient.format_sft_prompt("What is gradient descent?")
+    assert "<|system|>" in formatted
+    assert "<|user|>" in formatted
+    assert "<|assistant|>" in formatted
+    assert "<eos>" in formatted
+    assert "<|im_start|>" not in formatted
+    assert "<|im_end|>" not in formatted

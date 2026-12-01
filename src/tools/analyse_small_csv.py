@@ -69,22 +69,52 @@ class AnalyseCSVInput(BaseModel):
 class AnalyseSmallCSVTool:
     """Allowlisted read-only CSV analytical inspection tool."""
 
-    def __init__(self, allowed_root: Optional[Path] = None):
+    APPROVED_SUBDIRS = ("artifacts", "data", "reports")
+
+    def __init__(
+        self,
+        allowed_root: Optional[Path] = None,
+        approved_dirs: Optional[List[Path]] = None,
+    ):
         repo_root = Path(__file__).resolve().parent.parent.parent
         self.allowed_root = (allowed_root or repo_root).resolve()
+        if approved_dirs is not None:
+            self.approved_dirs = [Path(d).resolve() for d in approved_dirs]
+        elif allowed_root is not None:
+            # When a custom allowed_root is injected (e.g. unit test tmp_path), allow it directly
+            self.approved_dirs = [self.allowed_root]
+        else:
+            self.approved_dirs = [(self.allowed_root / sub).resolve() for sub in self.APPROVED_SUBDIRS]
 
     def _resolve_and_validate_path(self, raw_path: str) -> Path:
-        p = Path(raw_path)
-        if not p.is_absolute():
-            p = (self.allowed_root / p).resolve()
-        else:
-            p = p.resolve()
+        if not raw_path or "\x00" in raw_path:
+            raise ValueError("Invalid empty or malformed file path.")
 
-        # Check path traversal
+        raw_p = Path(raw_path)
+        candidate = (self.allowed_root / raw_p) if not raw_p.is_absolute() else raw_p
+        p = candidate.resolve()
+
+        # 1. Check workspace root containment (catches .. traversal and external symlinks)
         try:
-            p.relative_to(self.allowed_root)
+            rel = p.relative_to(self.allowed_root)
         except ValueError:
             raise PermissionError(f"Access denied: path '{raw_path}' escapes allowed workspace root.")
+
+        # 2. Reject hidden files and directories (e.g., .git/, .env, .venv/)
+        if any(part.startswith(".") for part in rel.parts) or any(
+            part.startswith(".") for part in raw_p.parts if part not in (".", "..")
+        ):
+            raise PermissionError(f"Access denied: hidden or protected path '{raw_path}' is not permitted.")
+
+        # 3. Require .csv extension strictly
+        if p.suffix.lower() != ".csv":
+            raise PermissionError(f"Access denied: only '.csv' files are permitted, got '{p.name}'.")
+
+        # 4. Require canonical path to reside inside an explicitly approved CSV directory
+        if not any(self._is_within(p, d) for d in self.approved_dirs):
+            raise PermissionError(
+                f"Access denied: path '{raw_path}' is outside approved CSV directories."
+            )
 
         if not p.exists():
             raise FileNotFoundError(f"File not found: '{raw_path}'")
@@ -98,6 +128,14 @@ class AnalyseSmallCSVTool:
             )
 
         return p
+
+    @staticmethod
+    def _is_within(path: Path, directory: Path) -> bool:
+        try:
+            path.relative_to(directory)
+            return True
+        except ValueError:
+            return False
 
     def _execute_operation(self, df: pd.DataFrame, validated: AnalyseCSVInput) -> Dict[str, Any]:
         op = validated.operation

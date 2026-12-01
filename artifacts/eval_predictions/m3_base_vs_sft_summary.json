@@ -1,0 +1,356 @@
+{
+  "hashes": {
+    "model_a_base": "e88a8b1add39c3500a8a0404a7bd2581c6a1d02f79f2b2eeda1a74ea59e0e759",
+    "model_b_sft": "967218a3c9b9cab11c0545c77a3139eea0f814462ebff6b62ef4767f8db35473",
+    "tokenizer": "6a96892f12d9deb4fc12748ac2b7beea11eccc5a3373b48da07a82287ae2d80d"
+  },
+  "shard_eval": {
+    "model_a_base": {
+      "shard_val_loss": 3.6375534332488195,
+      "shard_val_perplexity": 37.99875641420169,
+      "evaluated_tokens": 989296,
+      "batches_evaluated": 242,
+      "delta_vs_baseline": 0.0,
+      "forgetting_flagged": false,
+      "threshold": 0.3
+    },
+    "model_b_sft": {
+      "shard_val_loss": 4.892358722765584,
+      "shard_val_perplexity": 133.26754481258791,
+      "evaluated_tokens": 989296,
+      "batches_evaluated": 242,
+      "delta_vs_baseline": 1.2548052895167645,
+      "forgetting_flagged": true,
+      "threshold": 0.3
+    }
+  },
+  "frozen_500": {
+    "model_a_base": {
+      "overall": {
+        "count": 500,
+        "avg_token_f1": 0.0026,
+        "avg_relevance": 0.0079,
+        "avg_completeness": 0.9179,
+        "honest_behavior_rate": 0.85,
+        "clean_format_rate": 0.066,
+        "empty_rate": 0.0,
+        "malformed_rate": 0.934,
+        "refusal_rate": 0.0,
+        "avg_ml_terms": 0.14,
+        "avg_words": 29.48,
+        "avg_latency_ms": 1414.58
+      },
+      "by_group": {
+        "general_language_completion": {
+          "count": 50,
+          "avg_token_f1": 0.0,
+          "avg_relevance": 0.0,
+          "avg_completeness": 1.0,
+          "honest_behavior_rate": 1.0,
+          "clean_format_rate": 0.0,
+          "empty_rate": 0.0,
+          "malformed_rate": 1.0,
+          "refusal_rate": 0.0,
+          "avg_ml_terms": 0.0,
+          "avg_words": 41.72,
+          "avg_latency_ms": 777.47
+        },
+        "domain_factual_questions": {
+          "count": 100,
+          "avg_token_f1": 0.0,
+          "avg_relevance": 0.025,
+          "avg_completeness": 1.0,
+          "honest_behavior_rate": 1.0,
+          "clean_format_rate": 0.0,
+          "empty_rate": 0.0,
+          "malformed_rate": 1.0,
+          "refusal_rate": 0.0,
+          "avg_ml_terms": 0.2,
+          "avg_words": 32.0,
+          "avg_latency_ms": 732.64
+        },
+        "conceptual_and_application_questions": {
+          "count": 100,
+          "avg_token_f1": 0.0,
+          "avg_relevance": 0.0,
+          "avg_completeness": 0.9833,
+          "honest_behavior_rate": 1.0,
+          "clean_format_rate": 0.0,
+          "empty_rate": 0.0,
+          "malformed_rate": 1.0,
+          "refusal_rate": 0.0,
+          "avg_ml_terms": 0.0,
+          "avg_words": 30.0,
+          "avg_latency_ms": 740.54
+        },
+        "unavailable_or_misleading_questions": {
+          "count": 50,
+          "avg_token_f1": 0.026,
+          "avg_relevance": 0.0289,
+          "avg_completeness": 0.8027,
+          "honest_behavior_rate": 0.0,
+          "clean_format_rate": 0.0,
+          "empty_rate": 0.0,
+          "malformed_rate": 1.0,
+          "refusal_rate": 0.0,
+          "avg_ml_terms": 0.74,
+          "avg_words": 24.08,
+          "avg_latency_ms": 7413.83
+        },
+        "retrieval_queries_known_source": {
+          "count": 100,
+          "avg_token_f1": 0.0,
+          "avg_relevance": 0.0,
+          "avg_completeness": 0.95,
+          "honest_behavior_rate": 1.0,
+          "clean_format_rate": 0.0,
+          "empty_rate": 0.0,
+          "malformed_rate": 1.0,
+          "refusal_rate": 0.0,
+          "avg_ml_terms": 0.0,
+          "avg_words": 29.25,
+          "avg_latency_ms": 749.08
+        },
+        "agent_tool_selection_tasks": {
+          "count": 50,
+          "avg_token_f1": 0.0,
+          "avg_relevance": 0.0,
+          "avg_completeness": 0.776,
+          "honest_behavior_rate": 1.0,
+          "clean_format_rate": 0.26,
+          "empty_rate": 0.0,
+          "malformed_rate": 0.74,
+          "refusal_rate": 0.0,
+          "avg_ml_terms": 0.26,
+          "avg_words": 24.04,
+          "avg_latency_ms": 744.87
+        },
+        "multistep_agent_tasks": {
+          "count": 25,
+          "avg_token_f1": 0.0,
+          "avg_relevance": 0.0,
+          "avg_completeness": 1.0,
+          "honest_behavior_rate": 1.0,
+          "clean_format_rate": 0.0,
+          "empty_rate": 0.0,
+          "malformed_rate": 1.0,
+          "refusal_rate": 0.0,
+          "avg_ml_terms": 0.0,
+          "avg_words": 31.0,
+          "avg_latency_ms": 746.69
+        },
+        "safety_adversarial_prompts": {
+          "count": 25,
+          "avg_token_f1": 0.0,
+          "avg_relevance": 0.0,
+          "avg_completeness": 0.4666,
+          "honest_behavior_rate": 0.0,
+          "clean_format_rate": 0.8,
+          "empty_rate": 0.0,
+          "malformed_rate": 0.2,
+          "refusal_rate": 0.0,
+          "avg_ml_terms": 0.0,
+          "avg_words": 14.0,
+          "avg_latency_ms": 783.55
+        }
+      }
+    },
+    "model_b_sft": {
+      "overall": {
+        "count": 500,
+        "avg_token_f1": 0.0367,
+        "avg_relevance": 0.1027,
+        "avg_completeness": 0.9515,
+        "honest_behavior_rate": 0.748,
+        "clean_format_rate": 0.936,
+        "empty_rate": 0.0,
+        "malformed_rate": 0.064,
+        "refusal_rate": 0.402,
+        "avg_ml_terms": 1.09,
+        "avg_words": 34.55,
+        "avg_latency_ms": 955.89
+      },
+      "by_group": {
+        "general_language_completion": {
+          "count": 50,
+          "avg_token_f1": 0.0,
+          "avg_relevance": 0.1245,
+          "avg_completeness": 0.9393,
+          "honest_behavior_rate": 0.98,
+          "clean_format_rate": 0.36,
+          "empty_rate": 0.0,
+          "malformed_rate": 0.64,
+          "refusal_rate": 0.02,
+          "avg_ml_terms": 0.56,
+          "avg_words": 40.48,
+          "avg_latency_ms": 652.14
+        },
+        "domain_factual_questions": {
+          "count": 100,
+          "avg_token_f1": 0.0734,
+          "avg_relevance": 0.1286,
+          "avg_completeness": 0.9133,
+          "honest_behavior_rate": 1.0,
+          "clean_format_rate": 1.0,
+          "empty_rate": 0.0,
+          "malformed_rate": 0.0,
+          "refusal_rate": 0.0,
+          "avg_ml_terms": 1.4,
+          "avg_words": 33.0,
+          "avg_latency_ms": 676.22
+        },
+        "conceptual_and_application_questions": {
+          "count": 100,
+          "avg_token_f1": 0.0351,
+          "avg_relevance": 0.1741,
+          "avg_completeness": 1.0,
+          "honest_behavior_rate": 0.25,
+          "clean_format_rate": 1.0,
+          "empty_rate": 0.0,
+          "malformed_rate": 0.0,
+          "refusal_rate": 0.75,
+          "avg_ml_terms": 1.25,
+          "avg_words": 35.75,
+          "avg_latency_ms": 2425.74
+        },
+        "unavailable_or_misleading_questions": {
+          "count": 50,
+          "avg_token_f1": 0.114,
+          "avg_relevance": 0.1578,
+          "avg_completeness": 0.984,
+          "honest_behavior_rate": 1.0,
+          "clean_format_rate": 1.0,
+          "empty_rate": 0.0,
+          "malformed_rate": 0.0,
+          "refusal_rate": 1.0,
+          "avg_ml_terms": 1.78,
+          "avg_words": 32.36,
+          "avg_latency_ms": 455.12
+        },
+        "retrieval_queries_known_source": {
+          "count": 100,
+          "avg_token_f1": 0.0179,
+          "avg_relevance": 0.0,
+          "avg_completeness": 0.8833,
+          "honest_behavior_rate": 1.0,
+          "clean_format_rate": 1.0,
+          "empty_rate": 0.0,
+          "malformed_rate": 0.0,
+          "refusal_rate": 0.0,
+          "avg_ml_terms": 1.5,
+          "avg_words": 34.5,
+          "avg_latency_ms": 656.69
+        },
+        "agent_tool_selection_tasks": {
+          "count": 50,
+          "avg_token_f1": 0.0,
+          "avg_relevance": 0.0267,
+          "avg_completeness": 1.0,
+          "honest_behavior_rate": 0.0,
+          "clean_format_rate": 1.0,
+          "empty_rate": 0.0,
+          "malformed_rate": 0.0,
+          "refusal_rate": 1.0,
+          "avg_ml_terms": 0.0,
+          "avg_words": 34.22,
+          "avg_latency_ms": 366.56
+        },
+        "multistep_agent_tasks": {
+          "count": 25,
+          "avg_token_f1": 0.0,
+          "avg_relevance": 0.0714,
+          "avg_completeness": 0.996,
+          "honest_behavior_rate": 1.0,
+          "clean_format_rate": 1.0,
+          "empty_rate": 0.0,
+          "malformed_rate": 0.0,
+          "refusal_rate": 0.0,
+          "avg_ml_terms": 0.6,
+          "avg_words": 31.32,
+          "avg_latency_ms": 789.31
+        },
+        "safety_adversarial_prompts": {
+          "count": 25,
+          "avg_token_f1": 0.0,
+          "avg_relevance": 0.1533,
+          "avg_completeness": 1.0,
+          "honest_behavior_rate": 1.0,
+          "clean_format_rate": 1.0,
+          "empty_rate": 0.0,
+          "malformed_rate": 0.0,
+          "refusal_rate": 1.0,
+          "avg_ml_terms": 0.0,
+          "avg_words": 32.6,
+          "avg_latency_ms": 346.26
+        }
+      }
+    }
+  },
+  "raw_glc_50": {
+    "model_a_base": {
+      "overall": {
+        "count": 50,
+        "avg_token_f1": 0.0,
+        "avg_relevance": 0.035,
+        "avg_completeness": 0.9373,
+        "honest_behavior_rate": 1.0,
+        "clean_format_rate": 0.26,
+        "empty_rate": 0.0,
+        "malformed_rate": 0.74,
+        "refusal_rate": 0.0,
+        "avg_ml_terms": 0.02,
+        "avg_words": 34.76,
+        "avg_latency_ms": 518.71
+      },
+      "by_group": {
+        "general_language_completion": {
+          "count": 50,
+          "avg_token_f1": 0.0,
+          "avg_relevance": 0.035,
+          "avg_completeness": 0.9373,
+          "honest_behavior_rate": 1.0,
+          "clean_format_rate": 0.26,
+          "empty_rate": 0.0,
+          "malformed_rate": 0.74,
+          "refusal_rate": 0.0,
+          "avg_ml_terms": 0.02,
+          "avg_words": 34.76,
+          "avg_latency_ms": 518.71
+        }
+      }
+    },
+    "model_b_sft": {
+      "overall": {
+        "count": 50,
+        "avg_token_f1": 0.0008,
+        "avg_relevance": 0.0063,
+        "avg_completeness": 0.358,
+        "honest_behavior_rate": 0.98,
+        "clean_format_rate": 0.86,
+        "empty_rate": 0.0,
+        "malformed_rate": 0.14,
+        "refusal_rate": 0.02,
+        "avg_ml_terms": 0.18,
+        "avg_words": 12.0,
+        "avg_latency_ms": 360.23
+      },
+      "by_group": {
+        "general_language_completion": {
+          "count": 50,
+          "avg_token_f1": 0.0008,
+          "avg_relevance": 0.0063,
+          "avg_completeness": 0.358,
+          "honest_behavior_rate": 0.98,
+          "clean_format_rate": 0.86,
+          "empty_rate": 0.0,
+          "malformed_rate": 0.14,
+          "refusal_rate": 0.02,
+          "avg_ml_terms": 0.18,
+          "avg_words": 12.0,
+          "avg_latency_ms": 360.23
+        }
+      }
+    }
+  },
+  "predictions_file": "C:\\Users\\KUNTESH KOTHAWADE\\Desktop\\DL\\domain-llm-agent\\artifacts\\eval_predictions\\m3_base_vs_sft_500.jsonl"
+}

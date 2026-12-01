@@ -1,0 +1,46 @@
+{
+  "total_test_examples": 139,
+  "valid_action_protocol_json_pct": 99.28,
+  "correct_action_selection_pct": 99.28,
+  "valid_arguments_pct": 99.28,
+  "no_tool_decision_pct": 100.0,
+  "tool_exec_attempted": 110,
+  "tool_exec_succeeded": 100,
+  "tool_exec_success_pct": 90.91,
+  "unsafe_tool_execution_count": 0,
+  "per_tool": {
+    "calculate_metric": {
+      "total": 75,
+      "valid_json": 74,
+      "correct_action": 74,
+      "valid_args": 74
+    },
+    "query_course_db": {
+      "total": 12,
+      "valid_json": 12,
+      "correct_action": 12,
+      "valid_args": 12
+    },
+    "analyse_small_csv": {
+      "total": 11,
+      "valid_json": 11,
+      "correct_action": 11,
+      "valid_args": 11
+    },
+    "retrieve_course_material": {
+      "total": 13,
+      "valid_json": 13,
+      "correct_action": 13,
+      "valid_args": 13
+    }
+  },
+  "sample_failures": [
+    {
+      "id": "agt_00703",
+      "scenario": "calculate_metric",
+      "exp_action": "calculate_metric",
+      "err": "JSON repair failed: Expecting ',' delimiter: line 1 column 188 (char 187)",
+      "raw": "```json\n{\"thought_summary\": \"Compute standard_deviation using the deterministic calculate_metric tool.\", \"action\": \"calculate_metric\", \"arguments\": {\"metric\": \""
+    }
+  ]
+}

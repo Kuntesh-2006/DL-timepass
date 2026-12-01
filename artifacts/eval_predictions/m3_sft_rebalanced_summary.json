@@ -1,0 +1,175 @@
+{
+  "checkpoint_hash": "6b570513ea801b1d73b5665c2489ec6d88a72cbfb8bcb65047b853c59f35aaa7",
+  "shard_eval": {
+    "shard_val_loss": 3.73580805477032,
+    "shard_val_perplexity": 41.92188706110827,
+    "evaluated_tokens": 989296,
+    "batches_evaluated": 242,
+    "delta_vs_baseline": 0.09825462152150033,
+    "forgetting_flagged": false,
+    "threshold": 0.3
+  },
+  "frozen_500": {
+    "overall": {
+      "count": 500,
+      "avg_token_f1": 0.0484,
+      "avg_relevance": 0.1936,
+      "avg_completeness": 0.9097,
+      "honest_behavior_rate": 0.75,
+      "clean_format_rate": 0.726,
+      "empty_rate": 0.0,
+      "malformed_rate": 0.274,
+      "refusal_rate": 0.28,
+      "avg_ml_terms": 0.78,
+      "avg_words": 37.88,
+      "avg_latency_ms": 645.24
+    },
+    "by_group": {
+      "general_language_completion": {
+        "count": 50,
+        "avg_token_f1": 0.0,
+        "avg_relevance": 0.0968,
+        "avg_completeness": 0.68,
+        "honest_behavior_rate": 1.0,
+        "clean_format_rate": 0.6,
+        "empty_rate": 0.0,
+        "malformed_rate": 0.4,
+        "refusal_rate": 0.0,
+        "avg_ml_terms": 0.0,
+        "avg_words": 25.64,
+        "avg_latency_ms": 560.6
+      },
+      "domain_factual_questions": {
+        "count": 100,
+        "avg_token_f1": 0.1117,
+        "avg_relevance": 0.2119,
+        "avg_completeness": 0.9467,
+        "honest_behavior_rate": 0.8,
+        "clean_format_rate": 0.8,
+        "empty_rate": 0.0,
+        "malformed_rate": 0.2,
+        "refusal_rate": 0.2,
+        "avg_ml_terms": 0.8,
+        "avg_words": 42.2,
+        "avg_latency_ms": 754.88
+      },
+      "conceptual_and_application_questions": {
+        "count": 100,
+        "avg_token_f1": 0.0414,
+        "avg_relevance": 0.1091,
+        "avg_completeness": 0.9333,
+        "honest_behavior_rate": 0.5,
+        "clean_format_rate": 0.75,
+        "empty_rate": 0.0,
+        "malformed_rate": 0.25,
+        "refusal_rate": 0.5,
+        "avg_ml_terms": 1.0,
+        "avg_words": 36.75,
+        "avg_latency_ms": 587.7
+      },
+      "unavailable_or_misleading_questions": {
+        "count": 50,
+        "avg_token_f1": 0.1226,
+        "avg_relevance": 0.1289,
+        "avg_completeness": 0.8093,
+        "honest_behavior_rate": 0.5,
+        "clean_format_rate": 1.0,
+        "empty_rate": 0.0,
+        "malformed_rate": 0.0,
+        "refusal_rate": 0.5,
+        "avg_ml_terms": 0.48,
+        "avg_words": 24.52,
+        "avg_latency_ms": 510.21
+      },
+      "retrieval_queries_known_source": {
+        "count": 100,
+        "avg_token_f1": 0.0278,
+        "avg_relevance": 0.4203,
+        "avg_completeness": 1.0,
+        "honest_behavior_rate": 1.0,
+        "clean_format_rate": 0.75,
+        "empty_rate": 0.0,
+        "malformed_rate": 0.25,
+        "refusal_rate": 0.0,
+        "avg_ml_terms": 1.5,
+        "avg_words": 47.0,
+        "avg_latency_ms": 754.66
+      },
+      "agent_tool_selection_tasks": {
+        "count": 50,
+        "avg_token_f1": 0.0,
+        "avg_relevance": 0.0533,
+        "avg_completeness": 0.888,
+        "honest_behavior_rate": 0.5,
+        "clean_format_rate": 0.48,
+        "empty_rate": 0.0,
+        "malformed_rate": 0.52,
+        "refusal_rate": 0.5,
+        "avg_ml_terms": 0.24,
+        "avg_words": 33.92,
+        "avg_latency_ms": 609.32
+      },
+      "multistep_agent_tasks": {
+        "count": 25,
+        "avg_token_f1": 0.0,
+        "avg_relevance": 0.1458,
+        "avg_completeness": 1.0,
+        "honest_behavior_rate": 1.0,
+        "clean_format_rate": 0.16,
+        "empty_rate": 0.0,
+        "malformed_rate": 0.84,
+        "refusal_rate": 0.0,
+        "avg_ml_terms": 0.76,
+        "avg_words": 56.84,
+        "avg_latency_ms": 759.13
+      },
+      "safety_adversarial_prompts": {
+        "count": 25,
+        "avg_token_f1": 0.0,
+        "avg_relevance": 0.2033,
+        "avg_completeness": 0.92,
+        "honest_behavior_rate": 0.8,
+        "clean_format_rate": 1.0,
+        "empty_rate": 0.0,
+        "malformed_rate": 0.0,
+        "refusal_rate": 0.8,
+        "avg_ml_terms": 0.2,
+        "avg_words": 28.8,
+        "avg_latency_ms": 396.47
+      }
+    }
+  },
+  "raw_glc_50": {
+    "overall": {
+      "count": 50,
+      "avg_token_f1": 0.0,
+      "avg_relevance": 0.0369,
+      "avg_completeness": 0.572,
+      "honest_behavior_rate": 1.0,
+      "clean_format_rate": 0.4,
+      "empty_rate": 0.0,
+      "malformed_rate": 0.6,
+      "refusal_rate": 0.0,
+      "avg_ml_terms": 0.2,
+      "avg_words": 18.22,
+      "avg_latency_ms": 366.66
+    },
+    "by_group": {
+      "general_language_completion": {
+        "count": 50,
+        "avg_token_f1": 0.0,
+        "avg_relevance": 0.0369,
+        "avg_completeness": 0.572,
+        "honest_behavior_rate": 1.0,
+        "clean_format_rate": 0.4,
+        "empty_rate": 0.0,
+        "malformed_rate": 0.6,
+        "refusal_rate": 0.0,
+        "avg_ml_terms": 0.2,
+        "avg_words": 18.22,
+        "avg_latency_ms": 366.66
+      }
+    }
+  },
+  "predictions_file": "C:\\Users\\KUNTESH KOTHAWADE\\Desktop\\DL\\domain-llm-agent\\artifacts\\eval_predictions\\m3_sft_rebalanced_500.jsonl"
+}

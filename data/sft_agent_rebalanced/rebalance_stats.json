@@ -1,0 +1,25 @@
+{
+  "before_train_total": 919,
+  "before_actions": {
+    "retrieve_course_material": 90,
+    "calculate_metric": 480,
+    "final_answer": 100,
+    "query_course_db": 80,
+    "analyse_small_csv": 74,
+    "ask_user": 69,
+    "refuse": 26
+  },
+  "after_train_total": 630,
+  "after_actions": {
+    "retrieve_course_material": 90,
+    "analyse_small_csv": 74,
+    "final_answer": 104,
+    "refuse": 30,
+    "query_course_db": 88,
+    "calculate_metric": 170,
+    "ask_user": 74
+  },
+  "added_targeted_examples": 31,
+  "leakage_train_val": 0,
+  "leakage_train_test": 0
+}

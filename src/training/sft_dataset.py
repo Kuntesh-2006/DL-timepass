@@ -51,23 +51,33 @@ class SFTChatDataset(Dataset):
 
         user_content = f"{instruction}\n{inp}".strip() if inp else instruction
 
-        # Construct prompt prefix
-        prompt_str = f"<|system|>\n{system_text}<eos>\n<|user|>\n{user_content}<eos>\n<|assistant|>\n"
+        # Construct prompt prefix and trailing assistant delimiter separately so
+        # oversized user context can be truncated without losing <eos>\n<|assistant|>\n.
+        prompt_prefix_str = f"<|system|>\n{system_text}<eos>\n<|user|>\n{user_content}"
+        assistant_delim_str = "<eos>\n<|assistant|>\n"
         response_str = f"{response}<eos>"
 
-        prompt_ids = self.tokenizer.encode(prompt_str).ids
+        prefix_ids = self.tokenizer.encode(prompt_prefix_str).ids
+        delim_ids = self.tokenizer.encode(assistant_delim_str).ids
         response_ids = self.tokenizer.encode(response_str).ids
 
-        # Truncate prompt if exceptionally long
-        if len(prompt_ids) > self.max_seq_len - 32:
-            prompt_ids = prompt_ids[: self.max_seq_len - 32]
+        # Reserve space for assistant response (at least 32 tokens when max_seq_len >= 128,
+        # and at least 2 tokens for tiny test windows) so every example has >= 1 target token.
+        min_resp_budget = min(32, max(2, self.max_seq_len // 4))
+        max_prefix_len = max(0, self.max_seq_len - min_resp_budget - len(delim_ids))
+        if len(prefix_ids) > max_prefix_len:
+            prefix_ids = prefix_ids[:max_prefix_len]
 
-        # Truncate response to fit remaining context budget
-        avail_resp = self.max_seq_len - len(prompt_ids)
+        prompt_ids = prefix_ids + delim_ids
+
+        # Truncate response to fit remaining context budget while retaining <eos>.
+        avail_resp = max(1, self.max_seq_len - len(prompt_ids))
         if len(response_ids) > avail_resp:
             response_ids = response_ids[:avail_resp]
-            if not response_ids or response_ids[-1] != self.eos_token_id:
+            if response_ids[-1] != self.eos_token_id:
                 response_ids[-1] = self.eos_token_id
+        elif not response_ids:
+            response_ids = [self.eos_token_id]
 
         input_ids = prompt_ids + response_ids
         # Loss mask: -100 on prompt tokens, real token IDs on response tokens

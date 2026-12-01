@@ -1,0 +1,42 @@
+# Experiment Configuration: M3 Scratch v2 — Corrected 5-Epoch Run
+# Fresh random initialization (seed=42), optimizer-step LR, full validation.
+run_id: "m3_scratch_v2_5ep"
+seed: 42
+device: "cuda"
+
+model:
+  config_path: "configs/model.yaml"
+  name: "compact-domain-llm-42m"
+  vocab_size: 16384
+  max_seq_len: 512
+
+data:
+  tokenizer_path: "artifacts/tokenizer/bpe_16k/tokenizer.json"
+  train_shard: "data/processed_v2/shards/combined_train_tokens.bin"
+  val_shard: "data/processed_v2/shards/combined_val_tokens.bin"
+  test_shard: "data/processed_v2/shards/combined_test_tokens.bin"
+  expected_train_tokens: 10340725
+  expected_val_tokens: 992690
+  expected_test_tokens: 1044216
+
+training:
+  epochs: 5
+  micro_batch_size: 8
+  seq_len: 512
+  gradient_accumulation_steps: 4
+  expected_micro_batches_per_epoch: 2524
+  expected_total_micro_batches: 12620
+  expected_optimizer_steps: 3155
+  learning_rate: 6.0e-4
+  min_learning_rate: 6.0e-5
+  warmup_optimizer_steps: 200
+  lr_schedule: "cosine"
+  weight_decay: 0.1
+  grad_clip: 1.0
+  mixed_precision: "fp16"
+  log_interval_opt_steps: 25
+  eval_interval_opt_steps: 250
+  save_interval_opt_steps: 500
+
+checkpoints:
+  dir: "artifacts/checkpoints/m3_scratch_v2_5ep"

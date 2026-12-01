@@ -1,0 +1,38 @@
+# Experiment Configuration: Phase 7B — M3 Agentic SFT (ActionProtocol)
+# Starting checkpoint: Phase 7A-R rebalanced M3 SFT checkpoint
+run_id: "m3_sft_agent"
+seed: 42
+device: "cuda"
+
+model:
+  config_path: "configs/model.yaml"
+  name: "compact-domain-llm-42m"
+  vocab_size: 16384
+  max_seq_len: 512
+
+data:
+  tokenizer_path: "artifacts/tokenizer/bpe_16k/tokenizer.json"
+  train_data: "data/sft_agent/train.jsonl"
+  val_data: "data/sft_agent/val.jsonl"
+  test_data: "data/sft_agent/test.jsonl"
+  forgetting_val_shard: "data/processed_v2/shards/combined_val_tokens.bin"
+  forgetting_loss_increase_threshold: 0.30
+
+training:
+  epochs: 3
+  micro_batch_size: 8
+  gradient_accumulation_steps: 2
+  max_seq_len: 512
+  learning_rate: 2.0e-5
+  min_learning_rate: 5.0e-6
+  warmup_optimizer_steps: 30
+  lr_schedule: "cosine"
+  weight_decay: 0.05
+  grad_clip: 1.0
+  early_stopping_patience: 3
+  mixed_precision: "fp16"
+
+checkpoints:
+  base_checkpoint: "artifacts/checkpoints/m3_sft_rebalanced/checkpoint_best.pt"
+  expected_base_sha256: "6b570513ea801b1d73b5665c2489ec6d88a72cbfb8bcb65047b853c59f35aaa7"
+  output_dir: "artifacts/checkpoints/m3_sft_agent"

@@ -1,0 +1,102 @@
+{
+  "version": "corpus_v2",
+  "generated_at": "2026-11-30T18:26:51.258731+00:00",
+  "sources": [
+    {
+      "source_id": "SRC-V2-DOM-001",
+      "title": "Dive into Deep Learning (d2l-en)",
+      "url": "https://github.com/d2l-ai/d2l-en",
+      "commit_or_release": "commit:23d7a5aeccee (2024-03-16)",
+      "license": "CC-BY-SA-4.0",
+      "retrieval_date": "2026-11-30",
+      "file_name": "SRC-V2-DOM-001_d2l_en.txt",
+      "raw_docs_parsed": 189,
+      "size_bytes": 3144109,
+      "sha256": "b2c72c0a8e57c314cded580e116af9474e3baa8dd62f0579a137a47e57de8f74"
+    },
+    {
+      "source_id": "SRC-V2-COD-001",
+      "title": "PyTorch Official Tutorials",
+      "url": "https://github.com/pytorch/tutorials",
+      "commit_or_release": "commit:5277794075fd (2026-11-06)",
+      "license": "BSD-3-Clause",
+      "retrieval_date": "2026-11-30",
+      "file_name": "SRC-V2-COD-001_pytorch_tutorials.txt",
+      "raw_docs_parsed": 177,
+      "size_bytes": 2231422,
+      "sha256": "4a768820652bd5ccde83389d0b8309921366a259ef09b03441a94bdad5b041bb"
+    },
+    {
+      "source_id": "SRC-V2-DOM-002",
+      "title": "Scikit-Learn Full User Guide (doc/modules/)",
+      "url": "https://github.com/scikit-learn/scikit-learn",
+      "commit_or_release": "commit:99aac4ff0988 (2026-11-30)",
+      "license": "BSD-3-Clause",
+      "retrieval_date": "2026-11-30",
+      "file_name": "SRC-V2-DOM-002_sklearn_user_guide.txt",
+      "raw_docs_parsed": 45,
+      "size_bytes": 1188386,
+      "sha256": "268e9c4eaf88136d783c863482e4d7eec38cb34e09b9ed43066f9f5bc1e84d66"
+    },
+    {
+      "source_id": "SRC-V2-DOM-003",
+      "title": "SciPy User Guide (optimize & stats)",
+      "url": "https://github.com/scipy/scipy",
+      "commit_or_release": "commit:4cf116dddc7c (2026-11-30)",
+      "license": "BSD-3-Clause",
+      "retrieval_date": "2026-11-30",
+      "file_name": "SRC-V2-DOM-003_scipy_tutorials.txt",
+      "raw_docs_parsed": 159,
+      "size_bytes": 949106,
+      "sha256": "3a8565640db6abae813fd6a1f6508b48c471a273941747142eb2ba17834baf19"
+    },
+    {
+      "source_id": "SRC-V2-DOM-004",
+      "title": "arXiv cs.LG / stat.ML / math.OC Descriptive Metadata & Abstracts",
+      "url": "https://info.arxiv.org/help/api/tou.html",
+      "commit_or_release": "API TOU verified 2026-11-30",
+      "license": "CC0-1.0",
+      "retrieval_date": "2026-11-30",
+      "file_name": "SRC-V2-DOM-004_arxiv_abstracts.txt",
+      "raw_docs_parsed": 2277,
+      "size_bytes": 3343654,
+      "sha256": "3578010bb8159bdd22cc4297d04dbf12fcf0dd9b7dffd684b1e02e4c360cc452"
+    },
+    {
+      "source_id": "SRC-V2-DOM-005",
+      "title": "Wikipedia Optimization & Statistical Inference Categories",
+      "url": "https://en.wikipedia.org/wiki/Wikipedia:Copyrights",
+      "commit_or_release": "Live dump verified 2026-11-30",
+      "license": "CC-BY-SA-4.0",
+      "retrieval_date": "2026-11-30",
+      "file_name": "SRC-V2-DOM-005_wikipedia_stats_opt.txt",
+      "raw_docs_parsed": 23,
+      "size_bytes": 189108,
+      "sha256": "db4dd78eeb77abcdf6271cbc05a5a8fbc10b98f1ce3cce711002d01b36b5bf16"
+    }
+  ],
+  "pipeline_counts": {
+    "raw_parsed": 2870,
+    "language_removed": 14,
+    "quality_removed": 97,
+    "intra_v2_exact_removed": 0,
+    "intra_v2_minhash_removed": 0,
+    "cross_v1_exact_removed": 14,
+    "cross_v1_minhash_removed": 369,
+    "net_new_unique_docs": 2376
+  },
+  "pii_redactions": {
+    "email": 9,
+    "phone": 0,
+    "id": 0,
+    "ip": 5
+  },
+  "leakage_check": {
+    "eval_items_checked": 1044,
+    "v1_sealed_docs_checked": 891,
+    "exact_eval_matches": 0,
+    "exact_v1_sealed_matches": 0,
+    "max_5gram_jaccard": 0.0013,
+    "status": "PASS"
+  }
+}

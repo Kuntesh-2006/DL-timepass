@@ -1,0 +1,57 @@
+{
+  "generated_at": "2026-11-30T18:26:51.257946+00:00",
+  "tokenizer_path": "C:\\Users\\KUNTESH KOTHAWADE\\Desktop\\DL\\domain-llm-agent\\artifacts\\tokenizer\\bpe_16k\\tokenizer.json",
+  "tokenizer_vocab_size": 16384,
+  "dtype": "uint16",
+  "eos_id": 2,
+  "shards": {
+    "train_v2": {
+      "file_name": "train_v2_tokens.bin",
+      "file_path": "C:\\Users\\KUNTESH KOTHAWADE\\Desktop\\DL\\domain-llm-agent\\data\\processed_v2\\shards\\train_v2_tokens.bin",
+      "num_documents": 2022,
+      "num_tokens": 1938877,
+      "file_size_bytes": 3877754,
+      "sha256": "abec065d874736e0a57e014bda3968018fb1f55dc627e97634c0251168595fa3"
+    },
+    "val_v2": {
+      "file_name": "val_v2_tokens.bin",
+      "file_path": "C:\\Users\\KUNTESH KOTHAWADE\\Desktop\\DL\\domain-llm-agent\\data\\processed_v2\\shards\\val_v2_tokens.bin",
+      "num_documents": 177,
+      "num_tokens": 162358,
+      "file_size_bytes": 324716,
+      "sha256": "bb3d7a7b25a001bbadfef4742a801fc5e66daadf9415b9c28a11fbe854af84bf"
+    },
+    "test_v2": {
+      "file_name": "test_v2_tokens.bin",
+      "file_path": "C:\\Users\\KUNTESH KOTHAWADE\\Desktop\\DL\\domain-llm-agent\\data\\processed_v2\\shards\\test_v2_tokens.bin",
+      "num_documents": 177,
+      "num_tokens": 144902,
+      "file_size_bytes": 289804,
+      "sha256": "8e0849d54fde441d65744995b7f43bc4ee29a61f0cdd3ee89bcb434d0e261092"
+    },
+    "combined_train": {
+      "file_name": "combined_train_tokens.bin",
+      "file_path": "C:\\Users\\KUNTESH KOTHAWADE\\Desktop\\DL\\domain-llm-agent\\data\\processed_v2\\shards\\combined_train_tokens.bin",
+      "num_documents": 6941,
+      "num_tokens": 10340725,
+      "file_size_bytes": 20681450,
+      "sha256": "e872f09f72b88b138cf4800992bc2b7ff59216b09e26f2a1d62ceb74feda552a"
+    },
+    "combined_val": {
+      "file_name": "combined_val_tokens.bin",
+      "file_path": "C:\\Users\\KUNTESH KOTHAWADE\\Desktop\\DL\\domain-llm-agent\\data\\processed_v2\\shards\\combined_val_tokens.bin",
+      "num_documents": 621,
+      "num_tokens": 992690,
+      "file_size_bytes": 1985380,
+      "sha256": "8a17dc2e669fb5fd8f04e56274ac75a79aa6c1f2831195a57bb9eb94af02a770"
+    },
+    "combined_test": {
+      "file_name": "combined_test_tokens.bin",
+      "file_path": "C:\\Users\\KUNTESH KOTHAWADE\\Desktop\\DL\\domain-llm-agent\\data\\processed_v2\\shards\\combined_test_tokens.bin",
+      "num_documents": 624,
+      "num_tokens": 1044216,
+      "file_size_bytes": 2088432,
+      "sha256": "d0addee9b05eb4b0930b9ab6badb24f7c81d4eb565dc7f7a8ce8665204d026b0"
+    }
+  }
+}

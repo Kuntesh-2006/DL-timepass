@@ -1,0 +1,50 @@
+{
+  "before_train": {
+    "total": 7661,
+    "unique_responses": 3821,
+    "categories": {
+      "refusal_insufficiency": 891,
+      "application_diagnosis": 1805,
+      "definition_explanation": 1806,
+      "grounded_qa": 1340,
+      "calculation": 890,
+      "comparison": 929
+    }
+  },
+  "after_train": {
+    "total": 5017,
+    "unique_responses": 3469,
+    "categories": {
+      "definition_explanation": 1536,
+      "calculation": 890,
+      "application_diagnosis": 449,
+      "grounded_qa": 1340,
+      "comparison": 682,
+      "refusal_insufficiency": 120
+    }
+  },
+  "val_preserved": {
+    "total": 839,
+    "unique_responses": 582,
+    "overlap_with_rebalanced_train_records": 433,
+    "categories": {
+      "comparison": 71,
+      "grounded_qa": 160,
+      "definition_explanation": 194,
+      "application_diagnosis": 195,
+      "calculation": 110,
+      "refusal_insufficiency": 109
+    }
+  },
+  "val_no_overlap_diagnostic": {
+    "total": 406,
+    "unique_responses": 406,
+    "categories": {
+      "grounded_qa": 160,
+      "definition_explanation": 52,
+      "calculation": 105,
+      "refusal_insufficiency": 42,
+      "application_diagnosis": 47
+    }
+  }
+}

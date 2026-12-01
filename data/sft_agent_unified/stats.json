@@ -1,0 +1,24 @@
+{
+  "total_rows": 2263,
+  "scenario_counts": {
+    "multi_metric_final": 105,
+    "sft_comparison": 120,
+    "calculate_metric": 112,
+    "sft_definition_explanation": 450,
+    "query_course_db": 125,
+    "sft_application_diagnosis": 300,
+    "multi_metric_calc": 100,
+    "sft_grounded_qa": 400,
+    "retrieve_course_material": 90,
+    "refuse": 26,
+    "calculate_metric_accuracy": 45,
+    "analyse_small_csv": 74,
+    "agent": 31,
+    "ask_user": 69,
+    "bloom_practice_question": 56,
+    "multi_step_final": 76,
+    "refuse_invented": 36,
+    "multi_step_calc": 48
+  },
+  "leakage_blocked_checked": 342
+}

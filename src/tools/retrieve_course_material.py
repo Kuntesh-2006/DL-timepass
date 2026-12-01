@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field, ValidationError
 
 from src.retrieval.index import VectorIndex
+from src.retrieval.rerank import rerank_passages
 from src.retrieval.retrieve import BM25Retriever, retrieve_relevant_chunks
 
 MAX_QUERY_LENGTH = 256
@@ -62,6 +63,9 @@ class RetrieveCourseMaterialTool:
                 self.index.load(self.index_dir)
                 if self.bm25_retriever is None and len(self.index.metadata) > 0:
                     self.bm25_retriever = BM25Retriever(self.index.metadata)
+                # Pre-warm SentenceTransformer so first tool call never hits per-tool timeout
+                from src.retrieval.embed import embed_texts
+                embed_texts(["warmup"], dim=self.index.dim)
             except Exception:
                 self.index = None
 
@@ -101,13 +105,20 @@ class RetrieveCourseMaterialTool:
         filters = {"topic": validated.topic} if validated.topic else None
 
         try:
-            results = retrieve_relevant_chunks(
+            candidate_k = min(max(validated.top_k * 3, 10), 20)
+            candidates = retrieve_relevant_chunks(
                 query=q,
                 index=self.index,
                 bm25_retriever=self.bm25_retriever,
                 method=validated.method,
-                top_k=validated.top_k,
+                top_k=candidate_k,
                 filters=filters,
+            )
+            results = rerank_passages(
+                query=q,
+                passages=candidates,
+                top_k=validated.top_k,
+                reranker_type="lightweight",
             )
             # Sanitize and format outputs
             formatted = []

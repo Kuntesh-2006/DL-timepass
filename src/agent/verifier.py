@@ -49,20 +49,24 @@ class OutputVerifier:
         claims_valid, claim_issues = self.verify_unsupported_claims(text, sources, history)
         all_issues.extend(claim_issues)
 
-        # 5. Check retrieval grounding when retrieve_course_material succeeded
+        # 5. Check for unrelated shell/package policy refusal on non-refused responses
+        if response.final_status != "refused" and re.search(
+            r"\b(cannot execute|package installation|shell commands|destructive operations)\b",
+            text.lower(),
+        ):
+            claims_valid = False
+            all_issues.append("Final answer contains unrelated shell/policy refusal text.")
+
+        # 6. Check retrieval grounding when retrieve_course_material succeeded
         if sources and any(r.tool_name in {"retrieve_course_material", "retrieval_tool"} and r.status == "success" for r in history):
-            if re.search(r"\b(cannot execute|package installation|shell commands)\b", text.lower()):
+            src_words = {
+                w for s in sources
+                for w in re.findall(r"[a-z]{4,}", (str(s.get("title", "")) + " " + str(s.get("text", ""))).lower())
+            }
+            ans_words = set(re.findall(r"[a-z]{4,}", text.lower()))
+            if src_words and len(src_words & ans_words) == 0:
                 claims_valid = False
-                all_issues.append("Final answer contains unrelated policy refusal despite successful retrieval.")
-            else:
-                src_words = {
-                    w for s in sources
-                    for w in re.findall(r"[a-z]{4,}", (str(s.get("title", "")) + " " + str(s.get("text", ""))).lower())
-                }
-                ans_words = set(re.findall(r"[a-z]{4,}", text.lower()))
-                if src_words and len(src_words & ans_words) == 0:
-                    claims_valid = False
-                    all_issues.append("Final answer is not grounded in retrieved course material passages.")
+                all_issues.append("Final answer is not grounded in retrieved course material passages.")
 
         # Length / empty check
         if not text.strip():

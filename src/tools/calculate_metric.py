@@ -26,6 +26,8 @@ class CalculateMetricInput(BaseModel):
     fp: Optional[float] = Field(default=None, ge=0.0, description="False Positives (count >= 0)")
     fn: Optional[float] = Field(default=None, ge=0.0, description="False Negatives (count >= 0)")
     tn: Optional[float] = Field(default=None, ge=0.0, description="True Negatives (count >= 0)")
+    precision: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="Direct precision score in [0, 1] for F1")
+    recall: Optional[float] = Field(default=None, ge=0.0, le=1.0, description="Direct recall score in [0, 1] for F1")
 
     # Vector / array fields (for classification labels or statistical metrics)
     values: Optional[List[float]] = Field(default=None, description="Numerical values for mean or standard deviation")
@@ -61,11 +63,12 @@ class CalculateMetricInput(BaseModel):
         elif m in ("accuracy", "precision", "recall", "f1"):
             has_counts = self.tp is not None
             has_lists = (self.y_true is not None) and (self.y_pred is not None)
+            has_pr = (m == "f1") and (self.precision is not None) and (self.recall is not None)
 
-            if not has_counts and not has_lists:
+            if not has_counts and not has_lists and not has_pr:
                 raise ValueError(
-                    f"Metric '{m}' requires either confusion matrix counts (tp, fp, fn, [tn]) "
-                    f"or paired label lists (y_true, y_pred)."
+                    f"Metric '{m}' requires either confusion matrix counts (tp, fp, fn, [tn]), "
+                    f"paired label lists (y_true, y_pred), or precision & recall for f1."
                 )
 
             if has_lists:
@@ -147,6 +150,30 @@ class CalculateMetricTool:
             }
 
         # 2. Classification Metrics
+        if m == "f1" and validated.precision is not None and validated.recall is not None:
+            p = float(validated.precision)
+            r = float(validated.recall)
+            denom = p + r
+            if denom == 0.0:
+                return {
+                    "success": True,
+                    "metric": "f1",
+                    "value": 0.0,
+                    "precision": round(p, 6),
+                    "recall": round(r, 6),
+                    "warning": "Both precision and recall are zero.",
+                    "formula": "2 * (Precision * Recall) / (Precision + Recall)",
+                }
+            f1 = 2.0 * p * r / denom
+            return {
+                "success": True,
+                "metric": "f1",
+                "value": round(float(f1), 6),
+                "precision": round(p, 6),
+                "recall": round(r, 6),
+                "formula": "2 * (Precision * Recall) / (Precision + Recall)",
+            }
+
         if validated.y_true is not None and validated.y_pred is not None:
             counts = self._derive_counts_from_labels(validated.y_true, validated.y_pred)
             tp, fp, fn, tn = counts["tp"], counts["fp"], counts["fn"], counts["tn"]

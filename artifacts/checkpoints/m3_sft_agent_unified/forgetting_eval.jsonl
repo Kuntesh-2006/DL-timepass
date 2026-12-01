@@ -1,0 +1,3 @@
+{"epoch": 0, "optimizer_step": 0, "shard_val_loss": 3.73580805477032, "shard_val_perplexity": 41.92188706110827, "evaluated_tokens": 989296, "batches_evaluated": 242, "delta_vs_baseline": 0.0, "forgetting_flagged": false, "threshold": 0.35}
+{"epoch": 1, "optimizer_step": 142, "shard_val_loss": 3.8097801050863978, "shard_val_perplexity": 45.140511605982134, "evaluated_tokens": 989296, "batches_evaluated": 242, "delta_vs_baseline": 0.0739720503160779, "forgetting_flagged": false, "threshold": 0.35}
+{"epoch": 2, "optimizer_step": 284, "shard_val_loss": 3.8344239104877818, "shard_val_perplexity": 46.266766190222505, "evaluated_tokens": 989296, "batches_evaluated": 242, "delta_vs_baseline": 0.0986158557174619, "forgetting_flagged": false, "threshold": 0.35}

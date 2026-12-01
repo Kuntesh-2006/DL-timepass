@@ -184,7 +184,14 @@ class StudentModelClient(ModelClient):
 
         from src.model.generation import generate_tokens
         with torch.no_grad():
-            out = generate_tokens(self.model, input_ids, max_new_tokens=160, temperature=0.0, eos_token_id=eos_id)
+            out = generate_tokens(
+                self.model,
+                input_ids,
+                max_new_tokens=220,
+                temperature=0.0,
+                eos_token_id=eos_id,
+                repetition_penalty=1.12,
+            )
 
         gen_tokens = out[0, input_ids.shape[1]:].tolist()
         gen_text = self.tokenizer.decode(gen_tokens).strip()
@@ -698,6 +705,14 @@ class ReActPlanner:
                 # Validate with JSONRepairAndValidateLayer
                 val_ok, action_obj, err_msg = JSONRepairAndValidateLayer.validate_action(raw_action)
                 if val_ok and action_obj is not None:
+                    if (
+                        action_obj.action == "final_answer"
+                        and not state.tool_history
+                        and model_policy_fn is None
+                        and re.search(r"\b(tp|fp|fn|tn|precision|recall)\s*[:=]\s*\d+", query.lower())
+                    ):
+                        validation_error_feedback = "Numerical calculation required: call calculate_metric with the exact query values."
+                        continue
                     if action_obj.action not in {"final_answer", "ask_user", "refuse"}:
                         if (
                             action_obj.action in {"calculate_metric", "calculator_tool"}
@@ -721,6 +736,23 @@ class ReActPlanner:
                                 "Unrelated 'calculate_metric' call blocked after retrieval/database/CSV tool."
                             )
                             continue
+                        if action_obj.action in {"calculate_metric", "calculator_tool"} and model_policy_fn is None:
+                            explicit_nums = {
+                                k: float(v)
+                                for k, v in re.findall(
+                                    r"\b(tp|fp|fn|tn|precision|recall)\s*[:=]\s*(-?\d+(?:\.\d+)?)\b",
+                                    query.lower(),
+                                )
+                            }
+                            if explicit_nums:
+                                args = dict(action_obj.arguments)
+                                for k, val in explicit_nums.items():
+                                    args[k] = val
+                                if "precision" in explicit_nums and "recall" in explicit_nums and "tp" not in explicit_nums:
+                                    args["metric"] = "f1"
+                                    for count_k in ("tp", "fp", "fn", "tn"):
+                                        args.pop(count_k, None)
+                                action_obj.arguments = args
                         call_sig = (action_obj.action, json.dumps(action_obj.arguments, sort_keys=True))
                         if call_sig in executed_calls:
                             validation_error_feedback = (
@@ -799,16 +831,28 @@ class ReActPlanner:
                         if r.tool_name in {"calculate_metric", "calculator_tool"} and r.status == "success"
                     ]
                     if calc_recs:
-                        c_obs = calc_recs[-1].compact_observation
-                        c_val = c_obs.get("value", c_obs.get("result"))
-                        c_metric = calc_recs[-1].arguments.get("metric", c_obs.get("metric", "metric"))
-                        if isinstance(c_val, (int, float)):
-                            val_4 = f"{c_val:.4f}"
-                            if val_4 not in final_answer and str(c_val) not in final_answer:
+                        summary_parts = []
+                        missing_values = False
+                        for rec in calc_recs:
+                            c_obs = rec.compact_observation
+                            c_val = c_obs.get("value", c_obs.get("result"))
+                            c_metric = rec.arguments.get("metric", c_obs.get("metric", "metric"))
+                            if isinstance(c_val, (int, float)):
+                                val_4 = f"{c_val:.4f}"
+                                if val_4 not in final_answer and str(c_val) not in final_answer:
+                                    missing_values = True
                                 extra = ""
                                 if c_metric == "f1" and "precision" in c_obs and "recall" in c_obs:
-                                    extra = f" (precision={c_obs['precision']:.4f}, recall={c_obs['recall']:.4f})"
-                                final_answer = f"The computed {c_metric} is {val_4}{extra}."
+                                    p_4 = f"{c_obs['precision']:.4f}"
+                                    r_4 = f"{c_obs['recall']:.4f}"
+                                    if (p_4 not in final_answer and str(c_obs["precision"]) not in final_answer) or (
+                                        r_4 not in final_answer and str(c_obs["recall"]) not in final_answer
+                                    ):
+                                        missing_values = True
+                                    extra = f" (precision={p_4}, recall={r_4})"
+                                summary_parts.append(f"{c_metric}={val_4}{extra}")
+                        if missing_values and summary_parts:
+                            final_answer = "Computed metrics: " + ", ".join(summary_parts) + "."
                     else:
                         db_recs = [
                             r for r in state.tool_history
@@ -818,8 +862,21 @@ class ReActPlanner:
                             r for r in state.tool_history
                             if r.tool_name in {"retrieve_course_material", "retrieval_tool"} and r.status == "success"
                         ]
+                        csv_recs = [
+                            r for r in state.tool_history
+                            if r.tool_name in {"analyse_small_csv", "csv_tool"} and r.status == "success"
+                        ]
                         if db_recs and re.search(r"\b(computed f1|f1 score|precision|recall|standard_deviation)\b", final_answer.lower()):
                             final_answer, _ = _synthesize_from_history(db_recs)
+                        elif csv_recs:
+                            c_obs = csv_recs[-1].compact_observation
+                            c_file = str(c_obs.get("file", "")).lower()
+                            data_nums = set(re.findall(r"\b\d+(?:\.\d+)?\b", json.dumps(c_obs.get("data", {}))))
+                            ans_nums = set(re.findall(r"\b\d+(?:\.\d+)?\b", final_answer))
+                            if data_nums and not (data_nums & ans_nums):
+                                final_answer, _ = _synthesize_from_history(csv_recs)
+                            elif not data_nums and c_file and c_file not in final_answer.lower():
+                                final_answer, _ = _synthesize_from_history(csv_recs)
                         elif ret_recs:
                             refusal_leak = re.search(
                                 r"\b(cannot execute|package installation|shell commands|cannot fulfill|cannot answer)\b",
@@ -830,7 +887,12 @@ class ReActPlanner:
                                 for w in re.findall(r"[a-z]{4,}", (str(s.get("title", "")) + " " + str(s.get("text", ""))).lower())
                             }
                             ans_words = set(re.findall(r"[a-z]{4,}", final_answer.lower()))
-                            if refusal_leak or (src_words and len(src_words & ans_words) == 0):
+                            has_citation = any(
+                                str(s.get("chunk_id", "")) in final_answer
+                                for s in state.retrieved_sources
+                                if s.get("chunk_id")
+                            )
+                            if refusal_leak or not has_citation or (src_words and len(src_words & ans_words) == 0):
                                 final_answer, _ = _synthesize_from_history(ret_recs)
                     state.final_status = "success"
                 elif action_proto.action == "ask_user":

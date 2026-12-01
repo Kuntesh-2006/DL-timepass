@@ -58,6 +58,7 @@ def generate_tokens(
     top_p: float = 0.9,
     eos_token_id: int = 2,
     use_cache: bool = True,
+    repetition_penalty: float = 1.0,
 ) -> torch.Tensor:
     """Autoregressive generation supporting greedy, temperature, top-k, and nucleus sampling."""
     model.eval()
@@ -68,6 +69,7 @@ def generate_tokens(
     # Ensure prompt length does not exceed maximum sequence capacity
     if curr_ids.shape[1] >= max_len:
         curr_ids = curr_ids[:, -max_len:]
+    prompt_len = curr_ids.shape[1]
 
     kv_caches = None
 
@@ -93,6 +95,14 @@ def generate_tokens(
 
         # Focus on next token logits (last position)
         next_token_logits = logits[:, -1, :].clone()
+
+        if repetition_penalty is not None and repetition_penalty > 1.0 and curr_ids.shape[1] > prompt_len:
+            for row_idx in range(b):
+                seen_tokens = curr_ids[row_idx, prompt_len:].unique()
+                score = next_token_logits[row_idx, seen_tokens]
+                next_token_logits[row_idx, seen_tokens] = torch.where(
+                    score < 0, score * repetition_penalty, score / repetition_penalty
+                )
 
         if temperature <= 1e-4:
             # Pure greedy decoding

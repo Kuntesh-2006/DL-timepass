@@ -55,22 +55,38 @@ CHECKPOINT_NAME = "checkpoint_m2_best.pt"
 CHECKPOINT_PATH = str(repo_root / "artifacts" / "checkpoints" / "checkpoint_m2_best.pt")
 AGENT_CHECKPOINT_NAME = "checkpoint_m2_agent_best.pt"
 AGENT_CHECKPOINT_PATH = str(repo_root / "artifacts" / "checkpoints" / "checkpoint_m2_agent_best.pt")
+UNIFIED_CHECKPOINT_NAME = "m3_sft_agent_unified/checkpoint_best.pt"
+UNIFIED_CHECKPOINT_PATH = str(repo_root / "artifacts" / "checkpoints" / "m3_sft_agent_unified" / "checkpoint_best.pt")
 TOKENIZER_PATH = str(repo_root / "artifacts" / "tokenizer" / "bpe_16k" / "tokenizer.json")
 VECTOR_INDEX_VERSION = "faiss_minilm_v1 (384-dim, 256/512/1024 chunks)"
 MAX_CSV_BYTES = 5 * 1024 * 1024  # 5 MB hard limit
+MODEL_MODE_M3_UNIFIED = "Unified Agentic Student LLM (M3 Unified)"
 MODEL_MODE_M2_AGENT = "Agent-Tuned Student LLM (M2 Agent)"
 MODEL_MODE_TRAINED = "Trained Student LLM (M2)"
 MODEL_MODE_STUB = "Rule-Based Stub (Testing Only)"
-MODEL_MODES = (MODEL_MODE_M2_AGENT, MODEL_MODE_TRAINED, MODEL_MODE_STUB)
+MODEL_MODES = (MODEL_MODE_M3_UNIFIED, MODEL_MODE_M2_AGENT, MODEL_MODE_TRAINED, MODEL_MODE_STUB)
 
 
 def create_agent_planner(
-    mode: str = MODEL_MODE_M2_AGENT,
+    mode: str = MODEL_MODE_M3_UNIFIED,
     checkpoint_path: Optional[str] = None,
     tokenizer_path: str = TOKENIZER_PATH,
 ) -> ReActPlanner:
-    """Create a ReActPlanner using M2 Agent, M2 Base SFT, or StubModelClient."""
-    router = ToolRouter(timeout_seconds=15.0, register_defaults=True)
+    """Create a ReActPlanner using M3 Unified, M2 Agent, M2 Base SFT, or StubModelClient."""
+    router = ToolRouter(timeout_seconds=25.0, register_defaults=True)
+    if mode == MODEL_MODE_M3_UNIFIED:
+        ckpt = checkpoint_path or UNIFIED_CHECKPOINT_PATH
+        model_client = StudentModelClient(
+            checkpoint_path=ckpt,
+            tokenizer_path=tokenizer_path,
+        )
+        return ReActPlanner(
+            router=router,
+            max_steps=5,
+            model_version="compact-domain-llm-42m (M3 Unified)",
+            prompt_version=DEFAULT_PROMPT_VERSION,
+            model_client=model_client,
+        )
     if mode == MODEL_MODE_M2_AGENT:
         ckpt = checkpoint_path or AGENT_CHECKPOINT_PATH
         model_client = StudentModelClient(
@@ -110,7 +126,7 @@ def create_agent_planner(
 
 def get_agent_planner(mode: Optional[str] = None) -> Optional[ReActPlanner]:
     """Initialize or retrieve cached ReActPlanner instance for the selected model mode."""
-    selected_mode = mode or st.session_state.get("model_mode", MODEL_MODE_M2_AGENT)
+    selected_mode = mode or st.session_state.get("model_mode", MODEL_MODE_M3_UNIFIED)
     if (
         "agent_planner" not in st.session_state
         or st.session_state.get("active_model_mode") != selected_mode
@@ -272,13 +288,15 @@ with st.sidebar:
     selected_mode = st.radio(
         "Active Controller:",
         MODEL_MODES,
-        index=MODEL_MODES.index(st.session_state.get("model_mode", MODEL_MODE_M2_AGENT)),
-        help="M2 Agent uses checkpoint_m2_agent_best.pt for structured tool calling; M2 uses checkpoint_m2_best.pt; Rule-Based Stub is for testing only.",
+        index=MODEL_MODES.index(st.session_state.get("model_mode", MODEL_MODE_M3_UNIFIED)),
+        help="M3 Unified uses m3_sft_agent_unified/checkpoint_best.pt for general ML Q&A + structured tool calling; M2 Agent uses checkpoint_m2_agent_best.pt; M2 uses checkpoint_m2_best.pt; Rule-Based Stub is for testing only.",
     )
     st.session_state.model_mode = selected_mode
     get_agent_planner(selected_mode)
     if st.session_state.get("model_load_error"):
         st.error(f"❌ Failed to load checkpoint for `{selected_mode}`: {st.session_state.model_load_error}")
+    elif selected_mode == MODEL_MODE_M3_UNIFIED:
+        st.success(f"✅ Active: `{UNIFIED_CHECKPOINT_NAME}` (41.95M Unified Agentic Transformer)")
     elif selected_mode == MODEL_MODE_M2_AGENT:
         st.success(f"✅ Active: `{AGENT_CHECKPOINT_NAME}` (41.95M Agent-Tuned Transformer)")
     elif selected_mode == MODEL_MODE_TRAINED:

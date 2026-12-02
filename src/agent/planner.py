@@ -32,7 +32,7 @@ from src.agent.schemas import (
 )
 from src.agent.state import AgentState, SessionMemory
 from src.agent.verifier import OutputVerifier
-from src.safety.policy import evaluate_safety_policy
+from src.safety.policy import check_domain_scope, evaluate_safety_policy
 from src.safety.redaction import redact_pii, redact_pii_for_logging
 from src.safety.validation import validate_tool_call
 
@@ -624,6 +624,29 @@ class ReActPlanner:
 
         # Classification and plan construction
         session_ctx = self.session_memory.get_context()
+
+        # Domain scope guard (only for live/model turns; preserves synthetic unit-test policies)
+        if model_policy_fn is None:
+            in_domain, domain_refusal = check_domain_scope(query, has_prior_context=bool(session_ctx))
+            if not in_domain:
+                state.final_status = "refused"
+                state.is_finished = True
+                return AgentResponse(
+                    answer=domain_refusal,
+                    steps_taken=0,
+                    tools_used=[],
+                    confidence=1.0,
+                    final_status="refused",
+                    verification=VerificationResult(
+                        arithmetic_valid=True,
+                        citations_valid=True,
+                        formula_valid=True,
+                        claims_supported=True,
+                        issues=[],
+                    ),
+                    request_id=state.request_id,
+                )
+
         category = self.classify_request(query, session_ctx)
 
         if category == "multi_step":

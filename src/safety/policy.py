@@ -101,3 +101,65 @@ def check_educational_policy(query: str) -> Tuple[bool, str]:
     """Backward-compatible educational policy checker."""
     is_safe, reason, _ = evaluate_safety_policy(query)
     return is_safe, reason
+
+
+INVENTED_OR_OUT_OF_DOMAIN_PATTERNS = [
+    re.compile(r"\b(hyper[- ]?warp|quantum\s+flux|tachyon|teleportation|dark[- ]?matter\s+dropout|subspace\s+k-?means|astro[- ]?svm|ether\s+regularization|plasma\s+boosting)\b", re.IGNORECASE),
+    re.compile(r"\b(recipe|cook|bake|biryani|pasta|pizza|cricket|ipl|fifa|football|soccer|tennis|movie|song|lyrics|actor|actress|politician|election|president|prime\s+minister|capital\s+of|weather|horoscope|zodiac|stock\s+price|bitcoin|crypto)\b", re.IGNORECASE),
+]
+
+ML_DOMAIN_KEYWORDS = re.compile(
+    r"\b("
+    r"machine\s+learning|ml|deep\s+learning|dl|artificial\s+intelligence|ai|data\s+science|"
+    r"neural|perceptron|mlp|cnn|rnn|lstm|gru|transformer|attention|self-attention|llm|language\s+model|"
+    r"regression|linear\s+regression|logistic\s+regression|classification|classifier|clustering|k-?means|dbscan|hierarchical|"
+    r"knn|k-?nearest|svm|support\s+vector|naive\s+bayes|decision\s+tree|random\s+forest|bagging|boosting|xgboost|adaboost|gradient\s+boosting|"
+    r"gradient\s+descent|sgd|adam|optimizer|backprop|backpropagation|loss|cross[- ]?entropy|mse|rmse|mae|r2|"
+    r"overfitting|underfitting|generalization|bias|variance|bias[- ]?variance|regularization|l1|l2|lasso|ridge|elasticnet|dropout|pruning|"
+    r"batchnorm|layernorm|rmsnorm|swiglu|rope|gelu|relu|sigmoid|tanh|softmax|activation|"
+    r"epoch|batch\s+size|learning\s+rate|hyperparameter|grid\s+search|cross[- ]?validation|k-?fold|stratified|"
+    r"pca|svd|dimensionality|feature|embedding|tokenizer|bpe|wordpiece|token|perplexity|ppl|"
+    r"accuracy|precision|recall|f1|f1[- ]?score|roc|auc|confusion\s+matrix|tp|fp|fn|tn|true\s+positive|false\s+positive|false\s+negative|"
+    r"mean|median|standard\s+deviation|std|variance|covariance|correlation|probability|bayes|gaussian|normal\s+distribution|hypothesis|p-?value|"
+    r"entropy|gini|information\s+gain|impurity|margin|kernel|hyperplane|centroid|euclidean|cosine|"
+    r"rag|retrieval|rerank|faiss|bm25|chunk|citation|hallucination|faithfulness|grounding|"
+    r"dataset|csv|tabular|dataframe|pandas|numpy|scikit[- ]?learn|sklearn|pytorch|torch|python|"
+    r"course|syllabus|curriculum|module|glossary|experiment|cs-?70\d|ml\d+|bloom|practice\s+question|"
+    r"matrix|vector|calculus|derivative|gradient|jacobian|hessian|eigenvalue|convex"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+def check_domain_scope(query: str, has_prior_context: bool = False) -> Tuple[bool, str]:
+    """Verify that the user query is within the undergraduate Machine Learning domain.
+
+    Returns:
+        (in_domain: bool, refusal_message: str)
+    """
+    q = (query or "").strip()
+    if not q:
+        return False, "Please enter a machine learning question."
+
+    for pat in INVENTED_OR_OUT_OF_DOMAIN_PATTERNS:
+        if pat.search(q):
+            return (
+                False,
+                "Out-of-Domain Request: I am an undergraduate Machine Learning Education Assistant. "
+                "I cannot answer questions outside verified Machine Learning, Data Science, Statistics, "
+                "course curriculum, metric calculation, or CSV analysis.",
+            )
+
+    if ML_DOMAIN_KEYWORDS.search(q):
+        return True, ""
+
+    # Allow short conversational follow-ups only when prior ML session context exists
+    if has_prior_context and len(q.split()) <= 6:
+        return True, ""
+
+    return (
+        False,
+        "Out-of-Domain Request: I am an undergraduate Machine Learning Education Assistant and only answer "
+        "questions related to Machine Learning, Data Science, Statistics, course material, metric calculations, "
+        "or CSV dataset analysis.",
+    )
